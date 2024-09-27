@@ -66,6 +66,14 @@
         "documentation": {}
     },
     {
+        "label": "admin",
+        "importPath": "django.contrib",
+        "description": "django.contrib",
+        "isExtraImport": true,
+        "detail": "django.contrib",
+        "documentation": {}
+    },
+    {
         "label": "path",
         "importPath": "django.urls",
         "description": "django.urls",
@@ -178,6 +186,54 @@
         "documentation": {}
     },
     {
+        "label": "AppConfig",
+        "importPath": "django.apps",
+        "description": "django.apps",
+        "isExtraImport": true,
+        "detail": "django.apps",
+        "documentation": {}
+    },
+    {
+        "label": "models",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
+        "label": "models",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
+        "label": "TestCase",
+        "importPath": "django.test",
+        "description": "django.test",
+        "isExtraImport": true,
+        "detail": "django.test",
+        "documentation": {}
+    },
+    {
+        "label": "TestCase",
+        "importPath": "django.test",
+        "description": "django.test",
+        "isExtraImport": true,
+        "detail": "django.test",
+        "documentation": {}
+    },
+    {
+        "label": "render",
+        "importPath": "django.shortcuts",
+        "description": "django.shortcuts",
+        "isExtraImport": true,
+        "detail": "django.shortcuts",
+        "documentation": {}
+    },
+    {
         "label": "TokenObtainPairView",
         "importPath": "rest_framework_simplejwt.views",
         "description": "rest_framework_simplejwt.views",
@@ -202,19 +258,35 @@
         "documentation": {}
     },
     {
-        "label": "models",
-        "importPath": "django.db",
-        "description": "django.db",
+        "label": "STATES",
+        "importPath": "utils.constants.list_of_states",
+        "description": "utils.constants.list_of_states",
         "isExtraImport": true,
-        "detail": "django.db",
+        "detail": "utils.constants.list_of_states",
         "documentation": {}
     },
     {
-        "label": "TestCase",
-        "importPath": "django.test",
-        "description": "django.test",
+        "label": "DOCUMENT_TYPES",
+        "importPath": "utils.constants.document_types",
+        "description": "utils.constants.document_types",
         "isExtraImport": true,
-        "detail": "django.test",
+        "detail": "utils.constants.document_types",
+        "documentation": {}
+    },
+    {
+        "label": "ISSUING_INSTITUTIONS",
+        "importPath": "utils.constants.issuing_institutions",
+        "description": "utils.constants.issuing_institutions",
+        "isExtraImport": true,
+        "detail": "utils.constants.issuing_institutions",
+        "documentation": {}
+    },
+    {
+        "label": "COUNTRIES",
+        "importPath": "utils.constants.list_of_countries",
+        "description": "utils.constants.list_of_countries",
+        "isExtraImport": true,
+        "detail": "utils.constants.list_of_countries",
         "documentation": {}
     },
     {
@@ -479,6 +551,15 @@
         "documentation": {}
     },
     {
+        "label": "AssignorConfig",
+        "kind": 6,
+        "importPath": "assignor.apps",
+        "description": "assignor.apps",
+        "peekOfCode": "class AssignorConfig(AppConfig):\n    default_auto_field = 'django.db.models.BigAutoField'\n    name = 'assignor'",
+        "detail": "assignor.apps",
+        "documentation": {}
+    },
+    {
         "label": "AuthenticationConfig",
         "kind": 6,
         "importPath": "authentication.apps",
@@ -506,11 +587,38 @@
         "documentation": {}
     },
     {
+        "label": "Contract",
+        "kind": 6,
+        "importPath": "drawee.models",
+        "description": "drawee.models",
+        "peekOfCode": "class Contract(models.Model):\n  operation_code = models.IntegerField()\nclass PersonalDocument (models.Model):\n    type_doc = models.CharField(\n      max_length=150,\n      choices=DOCUMENT_TYPES\n    )\n    identification = models.CharField(max_length=250)\n    document_issuer = models.CharField(max_length=250)\n    issuer_date = models.DateField()",
+        "detail": "drawee.models",
+        "documentation": {}
+    },
+    {
+        "label": "PersonalDocumen",
+        "kind": 6,
+        "importPath": "drawee.models",
+        "description": "drawee.models",
+        "peekOfCode": "class PersonalDocument (models.Model):\n    type_doc = models.CharField(\n      max_length=150,\n      choices=DOCUMENT_TYPES\n    )\n    identification = models.CharField(max_length=250)\n    document_issuer = models.CharField(max_length=250)\n    issuer_date = models.DateField()\n    issuer_state = models.CharField(\n      max_length=50,",
+        "detail": "drawee.models",
+        "documentation": {}
+    },
+    {
+        "label": "Person",
+        "kind": 6,
+        "importPath": "drawee.models",
+        "description": "drawee.models",
+        "peekOfCode": "class Person(models.Model):\n    full_name = models.CharField(max_length=250)\n    birth_data = models.DateField()\n    Birthplace = models.CharField(\n      max_length=250,\n      choices=COUNTRIES\n    )\nclass Drawee(models.Model):\n    email = models.EmailField()\n    phone = models.CharField(max_length=15)",
+        "detail": "drawee.models",
+        "documentation": {}
+    },
+    {
         "label": "Drawee",
         "kind": 6,
         "importPath": "drawee.models",
         "description": "drawee.models",
-        "peekOfCode": "class Drawee(models.Model):\n    name = models.CharField(max_length=100)\n    email = models.EmailField()\n    phone = models.CharField(max_length=15)",
+        "peekOfCode": "class Drawee(models.Model):\n    email = models.EmailField()\n    phone = models.CharField(max_length=15)",
         "detail": "drawee.models",
         "documentation": {}
     },
@@ -548,6 +656,42 @@
         "description": "drawee.views",
         "peekOfCode": "class DraweeCreateListView(generics.ListCreateAPIView):\n    permission_classes = (\n      permissions.IsAuthenticated,\n      DraweePermission\n    )\n    queryset = Drawee.objects.all()\n    serializer_class = DraweeSerializer",
         "detail": "drawee.views",
+        "documentation": {}
+    },
+    {
+        "label": "DOCUMENT_TYPES",
+        "kind": 5,
+        "importPath": "utils.constants.document_types",
+        "description": "utils.constants.document_types",
+        "peekOfCode": "DOCUMENT_TYPES = (\n    ('RG', 'Registro Civil'),\n    ('CPF', 'Cadastro de Pessoa Física'),\n    ('CNH', 'Carteira Nacional de Habilitação'),\n    ('PASS', 'Passaporte'),\n)",
+        "detail": "utils.constants.document_types",
+        "documentation": {}
+    },
+    {
+        "label": "ISSUING_INSTITUTIONS",
+        "kind": 5,
+        "importPath": "utils.constants.issuing_institutions",
+        "description": "utils.constants.issuing_institutions",
+        "peekOfCode": "ISSUING_INSTITUTIONS = (\n    ('SSP','Secretaria de Segurança Pública'),\n    ('PM','Polícia Militar'),\n    ('PC','Polícia Civil'),\n    ('DIC','Diretoria de Identificação Civil'),\n    ('MTE','Ministério do Trabalho e Emprego'),\n    ('MMA','Ministério da Marinha'),\n    ('MAE','Ministério da Aeronáutica'),\n    ('MEX','Ministério do Exército'),\n    ('POF','Polícia Federal'),",
+        "detail": "utils.constants.issuing_institutions",
+        "documentation": {}
+    },
+    {
+        "label": "COUNTRIES",
+        "kind": 5,
+        "importPath": "utils.constants.list_of_countries",
+        "description": "utils.constants.list_of_countries",
+        "peekOfCode": "COUNTRIES = (\n    ('AF', 'Afeganistão'),\n    ('ZA', 'África do Sul'),\n    ('AL', 'Albânia'),\n    ('DZ', 'Argélia'),\n    ('DE', 'Alemanha'),\n    ('AD', 'Andorra'),\n    ('AO', 'Angola'),\n    ('AI', 'Anguilla'),\n    ('AG', 'Antígua e Barbuda'),",
+        "detail": "utils.constants.list_of_countries",
+        "documentation": {}
+    },
+    {
+        "label": "STATES",
+        "kind": 5,
+        "importPath": "utils.constants.list_of_states",
+        "description": "utils.constants.list_of_states",
+        "peekOfCode": "STATES = (\n    ('AC', 'Acre'),\n    ('AL', 'Alagoas'),\n    ('AP', 'Amapá'),\n    ('AM', 'Amazonas'),\n    ('BA', 'Bahia'),\n    ('CE', 'Ceará'),\n    ('DF', 'Distrito Federal'),\n    ('ES', 'Espírito Santo'),\n    ('GO', 'Goiás'),",
+        "detail": "utils.constants.list_of_states",
         "documentation": {}
     },
     {

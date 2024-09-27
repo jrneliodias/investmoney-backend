@@ -1,0 +1,16 @@
+ISSUING_INSTITUTIONS = (
+    ('SSP','Secretaria de Segurança Pública'),
+    ('PM','Polícia Militar'),
+    ('PC','Polícia Civil'),
+    ('DIC','Diretoria de Identificação Civil'),
+    ('MTE','Ministério do Trabalho e Emprego'),
+    ('MMA','Ministério da Marinha'),
+    ('MAE','Ministério da Aeronáutica'),
+    ('MEX','Ministério do Exército'),
+    ('POF','Polícia Federal'),
+    ('POM','Polícia Militar'),
+    ('SES','Carteira de Estrangeiro'),
+    ('SJS','Secretaria da Justiça e Segurança'),
+    ('SJTS','Secretaria da Justiça do Trabalho e Segurança'),
+    ('OUT','Outros'),
+)
