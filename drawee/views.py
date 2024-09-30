@@ -1,12 +1,19 @@
 from rest_framework import generics, permissions
-from .models import Drawee
-from .serializers import DraweeSerializer
+from .models import Person
+from .serializers import PersonSerializer
 from .permissions import DraweePermission
+
 
 class DraweeCreateListView(generics.ListCreateAPIView):
     permission_classes = (
-      permissions.IsAuthenticated,
-      DraweePermission
+        permissions.IsAuthenticated,
+        DraweePermission
     )
-    queryset = Drawee.objects.all()
-    serializer_class = DraweeSerializer
+    queryset = Person.objects.all()
+    serializer_class = PersonSerializer
+
+
+class DraweeUpdateView(generics.RetrieveUpdateAPIView):
+    queryset = Person.objects.all()
+    serializer_class = PersonSerializer
+    lookup_field = 'id'
