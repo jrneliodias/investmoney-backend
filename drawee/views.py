@@ -1,8 +1,17 @@
-from rest_framework import generics, permissions,status, serializers  
+from rest_framework import generics, permissions, status, serializers
+from rest_framework.response import Response
 from .models import Person
 from .serializers import PersonSerializer
 from .permissions import DraweePermission
 from django.db import IntegrityError
+from utils.constants.list_of_states import STATES
+from utils.constants.document_types import DOCUMENT_TYPES
+from utils.constants.issuing_institutions import ISSUING_INSTITUTIONS
+from utils.constants.list_of_countries import COUNTRIES
+from rest_framework.views import APIView
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
+from .schemas import constants_response_schema, example_constants_response
 
 
 class DraweeCreateListView(generics.ListCreateAPIView):
@@ -31,11 +40,46 @@ class DraweeUpdateView(generics.RetrieveUpdateAPIView):
     queryset = Person.objects.all()
     serializer_class = PersonSerializer
     lookup_field = 'id'
-    
+
     def perform_update(self, serializer):
         try:
             serializer.save()
         except IntegrityError as e:
             if 'duplicate key value violates unique constraint' in str(e):
-                raise serializers.ValidationError({'error': 'A person with this identification already exists.'})
-            raise serializers.ValidationError({'error': 'An integrity error occurred. Please check your data.'})
+                raise serializers.ValidationError(
+                    {'error': 'A person with this identification already exists.'})
+            raise serializers.ValidationError(
+                {'error': 'An integrity error occurred. Please check your data.'})
+
+
+class ConstantsListView(APIView):
+    """
+    API view to return all constants (STATES, DOCUMENT_TYPES, ISSUING_INSTITUTIONS, COUNTRIES)
+    as a list of objects with label and value.
+    """
+
+    @swagger_auto_schema(
+        responses={200: openapi.Response(
+            description="A list of constants including states, document types, issuing institutions, and countries.",
+            schema=constants_response_schema,
+            examples={
+                'application/json': example_constants_response
+            }
+        )}
+    )
+    def get(self, request, *args, **kwargs):
+        constants_data = {
+            'states': self.format_constant(STATES),
+            'document_types': self.format_constant(DOCUMENT_TYPES),
+            'issuing_institutions': self.format_constant(ISSUING_INSTITUTIONS),
+            'countries': self.format_constant(COUNTRIES),
+        }
+
+        return Response(constants_data, status=status.HTTP_200_OK)
+
+    def format_constant(self, constant):
+        """
+        Helper method to format each constant as an object with label and value.
+        """
+
+        return [{'label': label, 'value': value} for label, value in constant]
