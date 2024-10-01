@@ -50,7 +50,8 @@ class Person(models.Model):
         max_length=10, blank=True, null=True)
     mother_name = models.CharField(max_length=255,)
     father_name = models.CharField(max_length=255, blank=True, null=True)
-    additional_phone = models.CharField(max_length=20, blank=True, null=True)
+    additional_phone = models.CharField(max_length=11, blank=True, null=True)
+    phone = models.CharField(max_length=11, default='')
     email = models.EmailField()
 
     def __str__(self):
@@ -93,7 +94,6 @@ class Address(models.Model):
     state = models.CharField(max_length=2)
     country = models.CharField(max_length=100)
     postal_code = models.CharField(max_length=20)
-    phone = models.CharField(max_length=20)
 
     def __str__(self):
         return self.address_line

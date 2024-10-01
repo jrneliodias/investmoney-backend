@@ -1,9 +1,12 @@
 
 from django.db import transaction
 from rest_framework import serializers
-from drf_yasg.utils import swagger_auto_schema
-from drf_yasg import openapi
 from .models import Person, Spouse, Business, Address, PersonalDocument
+from .validations import validate_phone_number, validate_cpf, validate_cnpj, validate_cep
+from utils.constants.list_of_states import STATES
+from utils.constants.document_types import DOCUMENT_TYPES
+from utils.constants.issuing_institutions import ISSUING_INSTITUTIONS
+from django.utils import timezone
 
 
 class PersonalDocumentSerializer(serializers.ModelSerializer):
@@ -14,6 +17,64 @@ class PersonalDocumentSerializer(serializers.ModelSerializer):
         model = PersonalDocument
         fields = ['id', 'type_doc', 'identification', 'document_issuer',
                   'issuer_date', 'issuer_state', 'issuing_institution', 'user_id', 'spouse_id']
+
+    def validate(self, data):
+        """
+        Perform custom validation based on the `type_doc` field.
+        If the document type is CPF, validate the `identification` field as CPF.
+        """
+        type_doc = data.get('type_doc')
+        identification = data.get('identification')
+
+        # Check if the document type is CPF
+        if type_doc == 'CPF':
+            validate_cpf(identification)
+
+        return data
+
+    def validate_issuer_state(self, value):
+        """
+        Custom validation for issuer_state to ensure it's a valid choice from list_of_states.
+        """
+
+        valid_states = [state[0] for state in STATES]
+        if value not in valid_states:
+            raise serializers.ValidationError(f"{value} is not a valid state.")
+        return value
+
+    def validate_issuing_institution(self, value):
+        """
+        Custom validation for issuing_institution to ensure it's a valid choice from list_of_states.
+        """
+
+        valid_is_institution = [is_institution[0]
+                                for is_institution in ISSUING_INSTITUTIONS]
+        if value not in valid_is_institution:
+            raise serializers.ValidationError(
+                f"{value} is not a valid issuing institution.")
+        return value
+
+    def validate_type_doc(self, value):
+        """
+        Custom validation for type_doc to ensure it's a valid choice from list_of_states.
+        """
+
+        valid_document_types = [document_type[0]
+                                for document_type in DOCUMENT_TYPES]
+        if value not in valid_document_types:
+            raise serializers.ValidationError(
+                f"{value} is not a valid document type.")
+        return value
+
+    def validate_issuer_date(self, value):
+        """
+        Custom validation for issuer_date to ensure it's a valid date (not in the future).
+        """
+        today = timezone.now().date()
+        if value > today:
+            raise serializers.ValidationError(
+                f"{value} is not a valid date. Issuer date cannot be in the future.")
+        return value
 
 
 class SpouseSerializer(serializers.ModelSerializer):
@@ -30,11 +91,28 @@ class BusinessSerializer(serializers.ModelSerializer):
 
         exclude = ['person']
 
+    def validate_cnpj(self, value):
+        validate_cnpj(value)
+        return value
+
+    def validate_phone(self, value):
+        return validate_phone_number(value)
+
+    def validate_admission_date(self, value):
+        today = timezone.now().date()
+        if value > today:
+            raise serializers.ValidationError(
+                "Admission date cannot be in the future.")
+        return value
+
 
 class AddressSerializer(serializers.ModelSerializer):
     class Meta:
         model = Address
         exclude = ['person']
+
+    def validate_postal_code(self, value):
+        return validate_cep(value)
 
 
 class PersonSerializer(serializers.ModelSerializer):
@@ -43,6 +121,9 @@ class PersonSerializer(serializers.ModelSerializer):
     business = BusinessSerializer(many=True)
     addresses = AddressSerializer(many=True)
     personal_documents = PersonalDocumentSerializer(many=True)
+
+    def validate_phone(self, value):
+        return validate_phone_number(value)
 
     class Meta:
         model = Person
