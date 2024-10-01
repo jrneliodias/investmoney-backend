@@ -1,7 +1,8 @@
 
 from django.db import transaction
 from rest_framework import serializers
-
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
 from .models import Person, Spouse, Business, Address, PersonalDocument
 
 
