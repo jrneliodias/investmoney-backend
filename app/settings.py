@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     'drf_yasg',
 
     'authentication',
+    'drawee',
+    'assignor',
 ]
 
 MIDDLEWARE = [
@@ -122,9 +124,10 @@ REST_FRAMEWORK = {
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'pt-br'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Sao_Paulo'
+
 
 USE_I18N = True
 
@@ -136,7 +139,6 @@ TIME_INPUT_FORMATS = [
 ]
 
 DATE_FORMAT = "d/M/Y"
-
 
 
 # Static files (CSS, JavaScript, Images)
@@ -152,6 +154,6 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+    "ACCESS_TOKEN_LIFETIME": timedelta(days=7),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }

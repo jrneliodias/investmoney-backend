@@ -10,7 +10,7 @@ schema_view = get_schema_view(
       title="Invest Money API",
       default_version='v1',
       description="Gestão de contrato e analise de crédito",
-      terms_of_service="https://www.google.com/policies/terms/",
+      terms_of_service="#",
       contact=openapi.Contact(email="contato@investmoneysa.com.br"),
       license=openapi.License(name="Licença BSD"),
    ),
@@ -22,8 +22,9 @@ schema_view = get_schema_view(
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/', include('authentication.urls')),
+    path('api/v1/', include('drawee.urls')),
 
     # DOCS API
     path('', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
-    path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
+    path('api/docs/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
 ]

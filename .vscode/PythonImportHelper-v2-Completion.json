@@ -58,6 +58,22 @@
         "documentation": {}
     },
     {
+        "label": "admin",
+        "importPath": "django.contrib",
+        "description": "django.contrib",
+        "isExtraImport": true,
+        "detail": "django.contrib",
+        "documentation": {}
+    },
+    {
+        "label": "admin",
+        "importPath": "django.contrib",
+        "description": "django.contrib",
+        "isExtraImport": true,
+        "detail": "django.contrib",
+        "documentation": {}
+    },
+    {
         "label": "path",
         "importPath": "django.urls",
         "description": "django.urls",
@@ -79,6 +95,46 @@
         "description": "django.urls",
         "isExtraImport": true,
         "detail": "django.urls",
+        "documentation": {}
+    },
+    {
+        "label": "path",
+        "importPath": "django.urls",
+        "description": "django.urls",
+        "isExtraImport": true,
+        "detail": "django.urls",
+        "documentation": {}
+    },
+    {
+        "label": "permissions",
+        "importPath": "rest_framework",
+        "description": "rest_framework",
+        "isExtraImport": true,
+        "detail": "rest_framework",
+        "documentation": {}
+    },
+    {
+        "label": "permissions",
+        "importPath": "rest_framework",
+        "description": "rest_framework",
+        "isExtraImport": true,
+        "detail": "rest_framework",
+        "documentation": {}
+    },
+    {
+        "label": "serializers",
+        "importPath": "rest_framework",
+        "description": "rest_framework",
+        "isExtraImport": true,
+        "detail": "rest_framework",
+        "documentation": {}
+    },
+    {
+        "label": "generics",
+        "importPath": "rest_framework",
+        "description": "rest_framework",
+        "isExtraImport": true,
+        "detail": "rest_framework",
         "documentation": {}
     },
     {
@@ -122,6 +178,62 @@
         "documentation": {}
     },
     {
+        "label": "AppConfig",
+        "importPath": "django.apps",
+        "description": "django.apps",
+        "isExtraImport": true,
+        "detail": "django.apps",
+        "documentation": {}
+    },
+    {
+        "label": "AppConfig",
+        "importPath": "django.apps",
+        "description": "django.apps",
+        "isExtraImport": true,
+        "detail": "django.apps",
+        "documentation": {}
+    },
+    {
+        "label": "models",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
+        "label": "models",
+        "importPath": "django.db",
+        "description": "django.db",
+        "isExtraImport": true,
+        "detail": "django.db",
+        "documentation": {}
+    },
+    {
+        "label": "TestCase",
+        "importPath": "django.test",
+        "description": "django.test",
+        "isExtraImport": true,
+        "detail": "django.test",
+        "documentation": {}
+    },
+    {
+        "label": "TestCase",
+        "importPath": "django.test",
+        "description": "django.test",
+        "isExtraImport": true,
+        "detail": "django.test",
+        "documentation": {}
+    },
+    {
+        "label": "render",
+        "importPath": "django.shortcuts",
+        "description": "django.shortcuts",
+        "isExtraImport": true,
+        "detail": "django.shortcuts",
+        "documentation": {}
+    },
+    {
         "label": "TokenObtainPairView",
         "importPath": "rest_framework_simplejwt.views",
         "description": "rest_framework_simplejwt.views",
@@ -143,6 +255,38 @@
         "description": "rest_framework_simplejwt.views",
         "isExtraImport": true,
         "detail": "rest_framework_simplejwt.views",
+        "documentation": {}
+    },
+    {
+        "label": "STATES",
+        "importPath": "utils.constants.list_of_states",
+        "description": "utils.constants.list_of_states",
+        "isExtraImport": true,
+        "detail": "utils.constants.list_of_states",
+        "documentation": {}
+    },
+    {
+        "label": "DOCUMENT_TYPES",
+        "importPath": "utils.constants.document_types",
+        "description": "utils.constants.document_types",
+        "isExtraImport": true,
+        "detail": "utils.constants.document_types",
+        "documentation": {}
+    },
+    {
+        "label": "ISSUING_INSTITUTIONS",
+        "importPath": "utils.constants.issuing_institutions",
+        "description": "utils.constants.issuing_institutions",
+        "isExtraImport": true,
+        "detail": "utils.constants.issuing_institutions",
+        "documentation": {}
+    },
+    {
+        "label": "COUNTRIES",
+        "importPath": "utils.constants.list_of_countries",
+        "description": "utils.constants.list_of_countries",
+        "isExtraImport": true,
+        "detail": "utils.constants.list_of_countries",
         "documentation": {}
     },
     {
@@ -285,7 +429,7 @@
         "kind": 5,
         "importPath": "app.settings",
         "description": "app.settings",
-        "peekOfCode": "REST_FRAMEWORK = {\n    'DEFAULT_AUTHENTICATION_CLASSES': (\n        'rest_framework_simplejwt.authentication.JWTAuthentication',\n    )\n}\n# Internationalization\n# https://docs.djangoproject.com/en/5.1/topics/i18n/\nLANGUAGE_CODE = 'en-us'\nTIME_ZONE = 'UTC'\nUSE_I18N = True",
+        "peekOfCode": "REST_FRAMEWORK = {\n    'DEFAULT_AUTHENTICATION_CLASSES': (\n        'rest_framework_simplejwt.authentication.JWTAuthentication',\n    )\n}\n# Internationalization\n# https://docs.djangoproject.com/en/5.1/topics/i18n/\nLANGUAGE_CODE = 'pt-br'\nTIME_ZONE = 'America/Sao_Paulo'\nUSE_I18N = True",
         "detail": "app.settings",
         "documentation": {}
     },
@@ -294,7 +438,7 @@
         "kind": 5,
         "importPath": "app.settings",
         "description": "app.settings",
-        "peekOfCode": "LANGUAGE_CODE = 'en-us'\nTIME_ZONE = 'UTC'\nUSE_I18N = True\nUSE_TZ = True\nTIME_INPUT_FORMATS = [\n    '%H:%M:%S',     # '14:30:59'\n    '%H:%M',        # '14:30'\n]\nDATE_FORMAT = \"d/M/Y\"\n# Static files (CSS, JavaScript, Images)",
+        "peekOfCode": "LANGUAGE_CODE = 'pt-br'\nTIME_ZONE = 'America/Sao_Paulo'\nUSE_I18N = True\nUSE_TZ = True\nTIME_INPUT_FORMATS = [\n    '%H:%M:%S',     # '14:30:59'\n    '%H:%M',        # '14:30'\n]\nDATE_FORMAT = \"d/M/Y\"\n# Static files (CSS, JavaScript, Images)",
         "detail": "app.settings",
         "documentation": {}
     },
@@ -303,7 +447,7 @@
         "kind": 5,
         "importPath": "app.settings",
         "description": "app.settings",
-        "peekOfCode": "TIME_ZONE = 'UTC'\nUSE_I18N = True\nUSE_TZ = True\nTIME_INPUT_FORMATS = [\n    '%H:%M:%S',     # '14:30:59'\n    '%H:%M',        # '14:30'\n]\nDATE_FORMAT = \"d/M/Y\"\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.1/howto/static-files/",
+        "peekOfCode": "TIME_ZONE = 'America/Sao_Paulo'\nUSE_I18N = True\nUSE_TZ = True\nTIME_INPUT_FORMATS = [\n    '%H:%M:%S',     # '14:30:59'\n    '%H:%M',        # '14:30'\n]\nDATE_FORMAT = \"d/M/Y\"\n# Static files (CSS, JavaScript, Images)\n# https://docs.djangoproject.com/en/5.1/howto/static-files/",
         "detail": "app.settings",
         "documentation": {}
     },
@@ -384,7 +528,7 @@
         "kind": 5,
         "importPath": "app.urls",
         "description": "app.urls",
-        "peekOfCode": "schema_view = get_schema_view(\n   openapi.Info(\n      title=\"Invest Money API\",\n      default_version='v1',\n      description=\"Gestão de contrato e analise de crédito\",\n      terms_of_service=\"https://www.google.com/policies/terms/\",\n      contact=openapi.Contact(email=\"contato@investmoneysa.com.br\"),\n      license=openapi.License(name=\"Licença BSD\"),\n   ),\n   public=True,",
+        "peekOfCode": "schema_view = get_schema_view(\n   openapi.Info(\n      title=\"Invest Money API\",\n      default_version='v1',\n      description=\"Gestão de contrato e analise de crédito\",\n      terms_of_service=\"#\",\n      contact=openapi.Contact(email=\"contato@investmoneysa.com.br\"),\n      license=openapi.License(name=\"Licença BSD\"),\n   ),\n   public=True,",
         "detail": "app.urls",
         "documentation": {}
     },
@@ -393,7 +537,7 @@
         "kind": 5,
         "importPath": "app.urls",
         "description": "app.urls",
-        "peekOfCode": "urlpatterns = [\n    path('admin/', admin.site.urls),\n    path('api/v1/', include('authentication.urls')),\n    # DOCS API\n    path('', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),\n    path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),\n]",
+        "peekOfCode": "urlpatterns = [\n    path('admin/', admin.site.urls),\n    path('api/v1/', include('authentication.urls')),\n    path('api/v1/', include('drawee.urls')),\n    # DOCS API\n    path('', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),\n    path('api/docs/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),\n]",
         "detail": "app.urls",
         "documentation": {}
     },
@@ -404,6 +548,15 @@
         "description": "app.wsgi",
         "peekOfCode": "application = get_wsgi_application()",
         "detail": "app.wsgi",
+        "documentation": {}
+    },
+    {
+        "label": "AssignorConfig",
+        "kind": 6,
+        "importPath": "assignor.apps",
+        "description": "assignor.apps",
+        "peekOfCode": "class AssignorConfig(AppConfig):\n    default_auto_field = 'django.db.models.BigAutoField'\n    name = 'assignor'",
+        "detail": "assignor.apps",
         "documentation": {}
     },
     {
@@ -422,6 +575,123 @@
         "description": "authentication.urls",
         "peekOfCode": "urlpatterns = [\n  path('authentication/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),\n  path('authentication/refresh/', TokenRefreshView.as_view(), name='token_refresh'),\n  path('authentication/token/verify/', TokenVerifyView.as_view(), name='token_verify'),\n]",
         "detail": "authentication.urls",
+        "documentation": {}
+    },
+    {
+        "label": "DraweeConfig",
+        "kind": 6,
+        "importPath": "drawee.apps",
+        "description": "drawee.apps",
+        "peekOfCode": "class DraweeConfig(AppConfig):\n    default_auto_field = 'django.db.models.BigAutoField'\n    name = 'drawee'",
+        "detail": "drawee.apps",
+        "documentation": {}
+    },
+    {
+        "label": "Contract",
+        "kind": 6,
+        "importPath": "drawee.models",
+        "description": "drawee.models",
+        "peekOfCode": "class Contract(models.Model):\n  operation_code = models.IntegerField()\nclass PersonalDocument (models.Model):\n    type_doc = models.CharField(\n      max_length=150,\n      choices=DOCUMENT_TYPES\n    )\n    identification = models.CharField(max_length=250)\n    document_issuer = models.CharField(max_length=250)\n    issuer_date = models.DateField()",
+        "detail": "drawee.models",
+        "documentation": {}
+    },
+    {
+        "label": "PersonalDocumen",
+        "kind": 6,
+        "importPath": "drawee.models",
+        "description": "drawee.models",
+        "peekOfCode": "class PersonalDocument (models.Model):\n    type_doc = models.CharField(\n      max_length=150,\n      choices=DOCUMENT_TYPES\n    )\n    identification = models.CharField(max_length=250)\n    document_issuer = models.CharField(max_length=250)\n    issuer_date = models.DateField()\n    issuer_state = models.CharField(\n      max_length=50,",
+        "detail": "drawee.models",
+        "documentation": {}
+    },
+    {
+        "label": "Person",
+        "kind": 6,
+        "importPath": "drawee.models",
+        "description": "drawee.models",
+        "peekOfCode": "class Person(models.Model):\n    full_name = models.CharField(max_length=250)\n    birth_data = models.DateField()\n    Birthplace = models.CharField(\n      max_length=250,\n      choices=COUNTRIES\n    )\nclass Drawee(models.Model):\n    email = models.EmailField()\n    phone = models.CharField(max_length=15)",
+        "detail": "drawee.models",
+        "documentation": {}
+    },
+    {
+        "label": "Drawee",
+        "kind": 6,
+        "importPath": "drawee.models",
+        "description": "drawee.models",
+        "peekOfCode": "class Drawee(models.Model):\n    email = models.EmailField()\n    phone = models.CharField(max_length=15)",
+        "detail": "drawee.models",
+        "documentation": {}
+    },
+    {
+        "label": "DraweePermission",
+        "kind": 6,
+        "importPath": "drawee.permissions",
+        "description": "drawee.permissions",
+        "peekOfCode": "class DraweePermission(permissions.BasePermission):\n  def has_permission(self, request, view):\n       return False\n  def has_object_permission(self, request, view, obj):\n    pass",
+        "detail": "drawee.permissions",
+        "documentation": {}
+    },
+    {
+        "label": "DraweeSerializer",
+        "kind": 6,
+        "importPath": "drawee.serializers",
+        "description": "drawee.serializers",
+        "peekOfCode": "class DraweeSerializer(serializers.ModelSerializer):\n  class Meta:\n        model = Drawee\n        fields = '__all__'",
+        "detail": "drawee.serializers",
+        "documentation": {}
+    },
+    {
+        "label": "urlpatterns",
+        "kind": 5,
+        "importPath": "drawee.urls",
+        "description": "drawee.urls",
+        "peekOfCode": "urlpatterns = [\n   path('drawee/', views.DraweeCreateListView.as_view(), name='drawee-create-list'),\n]",
+        "detail": "drawee.urls",
+        "documentation": {}
+    },
+    {
+        "label": "DraweeCreateListView",
+        "kind": 6,
+        "importPath": "drawee.views",
+        "description": "drawee.views",
+        "peekOfCode": "class DraweeCreateListView(generics.ListCreateAPIView):\n    permission_classes = (\n      permissions.IsAuthenticated,\n      DraweePermission\n    )\n    queryset = Drawee.objects.all()\n    serializer_class = DraweeSerializer",
+        "detail": "drawee.views",
+        "documentation": {}
+    },
+    {
+        "label": "DOCUMENT_TYPES",
+        "kind": 5,
+        "importPath": "utils.constants.document_types",
+        "description": "utils.constants.document_types",
+        "peekOfCode": "DOCUMENT_TYPES = (\n    ('RG', 'Registro Civil'),\n    ('CPF', 'Cadastro de Pessoa Física'),\n    ('CNH', 'Carteira Nacional de Habilitação'),\n    ('PASS', 'Passaporte'),\n)",
+        "detail": "utils.constants.document_types",
+        "documentation": {}
+    },
+    {
+        "label": "ISSUING_INSTITUTIONS",
+        "kind": 5,
+        "importPath": "utils.constants.issuing_institutions",
+        "description": "utils.constants.issuing_institutions",
+        "peekOfCode": "ISSUING_INSTITUTIONS = (\n    ('SSP','Secretaria de Segurança Pública'),\n    ('PM','Polícia Militar'),\n    ('PC','Polícia Civil'),\n    ('DIC','Diretoria de Identificação Civil'),\n    ('MTE','Ministério do Trabalho e Emprego'),\n    ('MMA','Ministério da Marinha'),\n    ('MAE','Ministério da Aeronáutica'),\n    ('MEX','Ministério do Exército'),\n    ('POF','Polícia Federal'),",
+        "detail": "utils.constants.issuing_institutions",
+        "documentation": {}
+    },
+    {
+        "label": "COUNTRIES",
+        "kind": 5,
+        "importPath": "utils.constants.list_of_countries",
+        "description": "utils.constants.list_of_countries",
+        "peekOfCode": "COUNTRIES = (\n    ('AF', 'Afeganistão'),\n    ('ZA', 'África do Sul'),\n    ('AL', 'Albânia'),\n    ('DZ', 'Argélia'),\n    ('DE', 'Alemanha'),\n    ('AD', 'Andorra'),\n    ('AO', 'Angola'),\n    ('AI', 'Anguilla'),\n    ('AG', 'Antígua e Barbuda'),",
+        "detail": "utils.constants.list_of_countries",
+        "documentation": {}
+    },
+    {
+        "label": "STATES",
+        "kind": 5,
+        "importPath": "utils.constants.list_of_states",
+        "description": "utils.constants.list_of_states",
+        "peekOfCode": "STATES = (\n    ('AC', 'Acre'),\n    ('AL', 'Alagoas'),\n    ('AP', 'Amapá'),\n    ('AM', 'Amazonas'),\n    ('BA', 'Bahia'),\n    ('CE', 'Ceará'),\n    ('DF', 'Distrito Federal'),\n    ('ES', 'Espírito Santo'),\n    ('GO', 'Goiás'),",
+        "detail": "utils.constants.list_of_states",
         "documentation": {}
     },
     {
