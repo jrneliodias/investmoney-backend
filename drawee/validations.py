@@ -25,7 +25,7 @@ def validate_cep(cep):
         raise serializers.ValidationError(
             "The cep number must have exactly 8 characters.")
 
-    if not re.match(r'^\d{11}$', cep):
+    if not re.match(r'^\d{8}$', cep):
         raise serializers.ValidationError(
             "The cep number must contain only digits.")
 
@@ -44,12 +44,12 @@ def validate_cpf(cpf):
     # CPF must be 11 digits long
     if len(cpf) != 11:
         raise serializers.ValidationError(
-            {"identification": "CPF must have exactly 11 digits."})
+            {"identification_number": "CPF must have exactly 11 digits."})
 
     # Check if CPF is a sequence of the same number (which is invalid)
     if cpf == cpf[0] * len(cpf):
         raise serializers.ValidationError(
-            {"identification": "Invalid CPF: it contains repeated digits."})
+            {"identification_number": "Invalid CPF: it contains repeated digits."})
 
     # Calculate the first verification digit
     sum_1 = sum(int(cpf[i]) * (10 - i) for i in range(9))
@@ -62,7 +62,7 @@ def validate_cpf(cpf):
     # Validate the verification digits
     if not (first_digit == int(cpf[9]) and second_digit == int(cpf[10])):
         raise serializers.ValidationError(
-            {"identification": "Invalid CPF: verification digits do not match."})
+            {"identification_number": "Invalid CPF: verification digits do not match."})
 
     return cpf
 
@@ -109,3 +109,41 @@ def validate_cnpj(cnpj):
             {"cnpj": "Invalid CNPJ: second verification digit does not match."})
 
     return cnpj
+
+
+def validate_CPF_and_RG_is_present(documents):
+    """
+    Custom validation to ensure that personal_documents contains at least one valid CPF and RG.
+    """
+    has_cpf = False
+    has_rg = False
+
+    # Check each document in personal_documents
+    for document in documents:
+        doc_type = document.get('type_doc')
+        identification_number = document.get('identification_number')
+
+        if doc_type == 'CPF':
+            # Validate CPF format and check logic
+            # Assuming you have a `validate_cpf` function
+            if validate_cpf(identification_number):
+                has_cpf = True
+            else:
+                raise serializers.ValidationError(
+                    {"CPF": "Invalid CPF number."})
+
+        elif doc_type == 'RG':
+            # Validate RG (you can add more checks if needed)
+            if identification_number and len(identification_number) > 0:
+                has_rg = True
+            else:
+                raise serializers.ValidationError({"RG": "Invalid RG number."})
+
+    # Ensure both CPF and RG are present
+    if not has_cpf:
+        raise serializers.ValidationError(
+            "At least one valid CPF is required.")
+    if not has_rg:
+        raise serializers.ValidationError("At least one valid RG is required.")
+
+    return documents  # Return the validated documents

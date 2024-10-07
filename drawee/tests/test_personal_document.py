@@ -7,101 +7,55 @@ class PersonalDocumentSerializerTests(APITestCase):
     def setUp(self):
         self.valid_cpf_payload = {
             "type_doc": "CPF",
-            "identification": "12345678909",  # A valid CPF
-            "document_issuer": "Government",
+            "identification_number": "12345678909",  # A valid CPF
             "issuer_date": "2021-01-01",
             "issuer_state": "SP",
             "issuing_institution": "SSP"
         }
 
         self.invalid_cpf_payload = {
-            "type_doc": "CPF",
-            "identification": "12345678900",  # Invalid CPF
-            "document_issuer": "Government",
-            "issuer_date": "2021-01-01",
-            "issuer_state": "SP",
-            "issuing_institution": "SSP"
+            **self.valid_cpf_payload,  # Spread valid_cpf_payload values
+            "identification_number": "12345678900",  # Invalid CPF overrides the valid one
         }
 
         self.valid_date_payload = {
-            "type_doc": "CPF",
-            "identification": "12345678909",
-            "document_issuer": "Government",
+            **self.valid_cpf_payload,  # Spread valid_cpf_payload values
             "issuer_date": "2020-01-01",  # Valid date in the past
-            "issuer_state": "SP",
-            "issuing_institution": "SSP"
         }
 
         self.future_date_payload = {
-            "type_doc": "CPF",
-            "identification": "12345678909",
-            "document_issuer": "Government",
+            **self.valid_cpf_payload,
             "issuer_date": "2050-01-01",  # Invalid date in the future
-            "issuer_state": "SP",
-            "issuing_institution": "SSP"
         }
+
         self.valid_state_payload = {
-            "type_doc": "CPF",
-            "identification": "12345678909",
-            "document_issuer": "Government",
-            "issuer_date": "2020-01-01",
+            **self.valid_cpf_payload,
             "issuer_state": "SP",  # Valid state
-            "issuing_institution": "SSP"
         }
 
         self.invalid_state_payload = {
-            "type_doc": "CPF",
-            "identification": "12345678909",
-            "document_issuer": "Government",
-            "issuer_date": "2020-01-01",
+            **self.valid_cpf_payload,
             "issuer_state": "XX",  # Invalid state
-            "issuing_institution": "SSP"
         }
 
         self.valid_institution_payload = {
-            "type_doc": "CPF",
-            "identification": "12345678909",
-            "document_issuer": "Government",
-            "issuer_date": "2020-01-01",
-            "issuer_state": "SP",
+            **self.valid_cpf_payload,
             "issuing_institution": "SSP",  # Valid issuing institution
         }
 
         self.invalid_institution_payload = {
-            "type_doc": "CPF",
-            "identification": "12345678909",
-            "document_issuer": "Government",
-            "issuer_date": "2020-01-01",
-            "issuer_state": "SP",
+            **self.valid_cpf_payload,
             "issuing_institution": "INVALID",  # Invalid issuing institution
         }
         self.valid_payload = {
-            "type_doc": "CPF",
-            "identification": "12345678909",
-            "document_issuer": "Government",
-            "issuer_date": "2020-01-01",  # Valid past date
-            "issuer_state": "SP",
-            "issuing_institution": "SSP",
+            **self.valid_cpf_payload,
         }
 
         # Invalid payload with invalid type_doc and invalid issuer_date (in the future)
         self.invalid_type_doc_payload = {
-            "type_doc": "INVALID_DOC_TYPE",  # Invalid document type
-            "identification": "12345678909",
-            "document_issuer": "Government",
-            "issuer_date": "2020-01-01",
-            "issuer_state": "SP",
-            "issuing_institution": "SSP",
-        }
+            **self.valid_cpf_payload,
+            "type_doc": "INVALID_DOC_TYPE"  # Invalid document type
 
-        # Invalid payload with future date
-        self.future_issuer_date_payload = {
-            "type_doc": "CPF",
-            "identification": "12345678909",
-            "document_issuer": "Government",
-            "issuer_date": "2050-01-01",  # Invalid future date
-            "issuer_state": "SP",
-            "issuing_institution": "SSP",
         }
 
     def test_valid_cpf(self):
@@ -118,7 +72,7 @@ class PersonalDocumentSerializerTests(APITestCase):
         serializer = PersonalDocumentSerializer(data=self.invalid_cpf_payload)
         self.assertFalse(serializer.is_valid())
         self.assertIn("Invalid CPF: verification digits do not match.",
-                      serializer.errors["identification"])
+                      serializer.errors["identification_number"])
 
     def test_valid_issuer_date(self):
         """

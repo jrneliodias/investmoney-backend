@@ -2,7 +2,7 @@
 from django.db import transaction
 from rest_framework import serializers
 from .models import Person, Spouse, Business, Address, PersonalDocument
-from .validations import validate_phone_number, validate_cpf, validate_cnpj, validate_cep
+from .validations import validate_phone_number, validate_cpf, validate_cnpj, validate_cep, validate_CPF_and_RG_is_present
 from utils.constants.list_of_states import STATES
 from utils.constants.document_types import DOCUMENT_TYPES
 from utils.constants.issuing_institutions import ISSUING_INSTITUTIONS
@@ -15,20 +15,20 @@ class PersonalDocumentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PersonalDocument
-        fields = ['id', 'type_doc', 'identification', 'document_issuer',
+        fields = ['id', 'type_doc', 'identification_number',
                   'issuer_date', 'issuer_state', 'issuing_institution', 'user_id', 'spouse_id']
 
     def validate(self, data):
         """
         Perform custom validation based on the `type_doc` field.
-        If the document type is CPF, validate the `identification` field as CPF.
+        If the document type is CPF, validate the `identification_number` field as CPF.
         """
         type_doc = data.get('type_doc')
-        identification = data.get('identification')
+        identification_number = data.get('identification_number')
 
         # Check if the document type is CPF
         if type_doc == 'CPF':
-            validate_cpf(identification)
+            validate_cpf(identification_number)
 
         return data
 
@@ -117,13 +117,16 @@ class AddressSerializer(serializers.ModelSerializer):
 
 class PersonSerializer(serializers.ModelSerializer):
 
-    spouse = SpouseSerializer()
+    spouse = SpouseSerializer(required=False)
     business = BusinessSerializer(many=True)
     addresses = AddressSerializer(many=True)
     personal_documents = PersonalDocumentSerializer(many=True)
 
     def validate_phone(self, value):
         return validate_phone_number(value)
+
+    def validate_personal_documents(self, value):
+        return validate_CPF_and_RG_is_present(value)
 
     class Meta:
         model = Person
