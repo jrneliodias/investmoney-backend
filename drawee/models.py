@@ -3,6 +3,7 @@ from utils.constants.list_of_states import STATES
 from utils.constants.document_types import DOCUMENT_TYPES
 from utils.constants.issuing_institutions import ISSUING_INSTITUTIONS
 from utils.constants.list_of_countries import COUNTRIES
+from utils.constants.marital_status import MARITAL_STATUS
 
 
 class Contract(models.Model):
@@ -14,16 +15,17 @@ class PersonalDocument (models.Model):
         max_length=150,
         choices=DOCUMENT_TYPES
     )
-    identification = models.CharField(max_length=250, unique=True)
-    document_issuer = models.CharField(max_length=250)
-    issuer_date = models.DateField()
+    identification_number = models.CharField(max_length=250, unique=True)
+    issuer_date = models.DateField(null=True)
     issuer_state = models.CharField(
         max_length=50,
-        choices=STATES
+        choices=STATES,
+        null=True
     )
     issuing_institution = models.CharField(
         max_length=150,
-        choices=ISSUING_INSTITUTIONS
+        choices=ISSUING_INSTITUTIONS,
+        null=True
     )
 
     user = models.ForeignKey(
@@ -37,13 +39,11 @@ class Person(models.Model):
     birth_date = models.DateField()
     birthplace = models.CharField(
         max_length=250,
-        choices=COUNTRIES
     )
-    nationality = models.CharField(max_length=100)
-    age = models.IntegerField()
+    nationality = models.CharField(max_length=100, choices=COUNTRIES)
     profession = models.CharField(max_length=100)
     income = models.DecimalField(max_digits=10, decimal_places=2)
-    marital_status = models.CharField(max_length=50)
+    marital_status = models.CharField(max_length=50, choices=MARITAL_STATUS)
     email_confirmation_code = models.CharField(
         max_length=10, blank=True, null=True)
     phone_confirmation_code = models.CharField(
@@ -60,9 +60,9 @@ class Person(models.Model):
 
 class Spouse(models.Model):
     user = models.OneToOneField(
-        Person, on_delete=models.CASCADE, related_name='spouse')
+        Person, on_delete=models.CASCADE, related_name='spouse', null=True, blank=True)
     name = models.CharField(max_length=255)
-    nacionality = models.CharField(max_length=100)
+    nationality = models.CharField(max_length=100, choices=COUNTRIES)
     birthplace = models.CharField(
         max_length=250
     )
@@ -75,11 +75,9 @@ class Business(models.Model):
     person = models.ForeignKey(
         Person, on_delete=models.CASCADE, related_name='business')
     employer_name = models.CharField(max_length=255)
-    cnpj = models.CharField(max_length=18, blank=True, null=True)
+    cnpj = models.CharField(max_length=18)
     phone = models.CharField(max_length=20, blank=True, null=True)
     admission_date = models.DateField()
-    residence_time = models.IntegerField(
-        help_text="Time in residence in years")
     housing_type = models.CharField(max_length=50)
 
     def __str__(self):
@@ -91,8 +89,8 @@ class Address(models.Model):
         Person, on_delete=models.CASCADE, related_name='addresses')
     address_line = models.CharField(max_length=255)
     city = models.CharField(max_length=100)
-    state = models.CharField(max_length=2)
-    country = models.CharField(max_length=100)
+    state = models.CharField(max_length=2, choices=STATES)
+    country = models.CharField(max_length=100, choices=COUNTRIES)
     postal_code = models.CharField(max_length=20)
 
     def __str__(self):
