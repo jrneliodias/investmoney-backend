@@ -147,3 +147,12 @@ def validate_CPF_and_RG_is_present(documents):
         raise serializers.ValidationError("At least one valid RG is required.")
 
     return documents  # Return the validated documents
+
+
+def validate_email(email):
+    """
+    Validate email format.
+    """
+    if not re.match(r"[^@]+@[^@]+\.[^@]+", email):
+        raise serializers.ValidationError("Invalid email format.")
+    return email

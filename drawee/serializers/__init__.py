@@ -3,3 +3,4 @@ from .spouse_serializer import SpouseSerializer
 from .business_serializer import BusinessSerializer
 from .address_serializer import AddressSerializer
 from .person_serializer import PersonSerializer
+from .pre_register_serializer import PreRegisterSerializer

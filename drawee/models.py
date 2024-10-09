@@ -124,5 +124,11 @@ class Drawee(models.Model):
 
 
 class PreRegister(models.Model):
-    drawee = models.ForeignKey(
-        Drawee, on_delete=models.CASCADE, related_name='pre_registers')
+    # drawee = models.ForeignKey(
+    #     Drawee, on_delete=models.CASCADE, related_name='pre_register', null=True)
+    name = models.CharField(max_length=255)
+    email = models.EmailField()
+    phone = models.CharField(max_length=11)
+    register_link = models.CharField(max_length=255)
+    status = models.CharField(max_length=50, choices=(
+        ('pending', 'Pending'), ('accepted', 'Accepted'), ('rejected', 'Rejected')), default='pending')
