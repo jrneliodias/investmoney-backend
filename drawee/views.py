@@ -1,7 +1,7 @@
 from rest_framework import generics, permissions, status, serializers
 from rest_framework.response import Response
 from .models import Person
-from .serializers import PersonSerializer
+from drawee.serializers import PersonSerializer
 from .permissions import DraweePermission
 from django.db import IntegrityError
 from utils.constants.list_of_states import STATES

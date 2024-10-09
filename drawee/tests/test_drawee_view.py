@@ -25,7 +25,7 @@ class DraweeCreateListViewTest(APITestCase):
             "nationality": "BR",
             "profession": "Software Engineer",
             "income": "75000.00",
-            "marital_status": "Married",
+            "marital_status": "married",
             "email_confirmation_code": "ABC123",
             "phone_confirmation_code": "XYZ987",
             "mother_name": "Jane Doe",
@@ -123,7 +123,9 @@ class DraweeCreateListViewTest(APITestCase):
                 {
                     "type_doc": "CPF",
                     "identification_number": "12345678909",
-                    "issuer_date": "2005-06-30"
+                    "issuer_date": None,
+                    "issuer_state": None,
+                    "issuing_institution": None
                 }
             ]
         }
@@ -145,6 +147,15 @@ class DraweeCreateListViewTest(APITestCase):
             **self.business_data,
             **self.address_data,
             **self.personal_document_data
+
+        }
+        self.valid_payload_null_spouse = {
+
+            **self.person_data,
+            **self.business_data,
+            **self.address_data,
+            **self.personal_document_data,
+            "spouse": None
 
         }
         self.payload_missing_cpf = {
@@ -186,6 +197,18 @@ class DraweeCreateListViewTest(APITestCase):
 
         response = self.client.post(
             self.list_url, self.valid_payload_no_spouse, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEquals(Person.objects.count(), 1)
+        self.assertEqual(Person.objects.get().full_name, 'John Doe')
+
+    def test_create_drawee_sucess_with_null_spouse(self):
+        """
+        Ensure we can create a new drawee with valid data.
+        """
+
+        response = self.client.post(
+            self.list_url, self.valid_payload_null_spouse, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEquals(Person.objects.count(), 1)

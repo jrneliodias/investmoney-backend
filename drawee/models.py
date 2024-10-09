@@ -10,7 +10,7 @@ class Contract(models.Model):
     operation_code = models.IntegerField()
 
 
-class PersonalDocument (models.Model):
+class PersonalDocument(models.Model):
     type_doc = models.CharField(
         max_length=150,
         choices=DOCUMENT_TYPES
@@ -121,3 +121,8 @@ class Operation(models.Model):
 class Drawee(models.Model):
     person = models.ForeignKey(
         Person, on_delete=models.CASCADE, related_name='drawees')
+
+
+class PreRegister(models.Model):
+    drawee = models.ForeignKey(
+        Drawee, on_delete=models.CASCADE, related_name='pre_registers')
