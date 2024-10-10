@@ -105,6 +105,8 @@ class Drawee(models.Model):
         Person, on_delete=models.CASCADE, related_name='drawee')
     assignor = models.ForeignKey(
         'assignor.Assignor', on_delete=models.CASCADE, related_name='drawee')
+    pre_register = models.OneToOneField(
+        'PreRegister', on_delete=models.CASCADE, related_name='drawee', db_column='pre_register_id')
 
     def __str__(self):
         return self.person.full_name
@@ -132,11 +134,10 @@ class Operation(models.Model):
 
 
 class PreRegister(models.Model):
-    drawee = models.OneToOneField(
-        Drawee, on_delete=models.CASCADE, related_name='pre_register', null=True)
     name = models.CharField(max_length=255)
     email = models.EmailField()
+    cpf = models.CharField(max_length=11, unique=True)
     phone = models.CharField(max_length=11)
     register_link = models.CharField(max_length=255)
     status = models.CharField(max_length=50, choices=(
-        ('pending', 'Pending'), ('accepted', 'Accepted'), ('rejected', 'Rejected')), default='pending')
+        ('pending', 'Pending'), ('registred', 'Registred'), ('rejected', 'Rejected')), default='pending')
