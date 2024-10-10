@@ -8,5 +8,6 @@ urlpatterns = [
     path('constants/', views.ConstantsListView.as_view(), name='constants-list'),
     path('pre-register/', views.PreRegisterView.as_view(),
          name='pre-register-create-list'),
-    path('pre-register/<int:id>/', views.PreRegisterUpdateView.as_view()),
+    path('pre-register/<int:id>/', views.PreRegisterUpdateView.as_view(),
+         name='pre-register-update'),
 ]

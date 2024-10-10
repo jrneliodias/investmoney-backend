@@ -4,79 +4,105 @@ from django.urls import reverse
 from drawee.models import PreRegister, Drawee, Address
 from assignor.models import Assignor
 from django.contrib.auth.models import User
+from rest_framework_simplejwt.tokens import RefreshToken
+from utils.helpers import generate_cpf
 
 
 class PreRegisterCreateListViewTest(APITestCase):
     def setUp(self):
         self.client = APIClient()
-
-        # Create a user
-        self.user = User.objects.create_user(
-            username='testuser', password='testpass')
-
         # Authenticate the client using force_authenticate
-        self.client.force_authenticate(user=self.user)
 
-        self.list_url = reverse('drawee-create-list')
+        self.user = User.objects.create_user(
+            username='jrneliodias', password='admin@2024')
+        refresh = RefreshToken.for_user(self.user)
+        self.access_token = str(refresh.access_token)
 
-     # Create a Drawee instance to be linked to the PreRegister
-        # Create related Address and Assignor
-        address = Address.objects.create(
-            person_id=1,
-            street='123 Main St',
-            city='São Paulo',
-            state='SP',
-            country='BR',
-            postal_code='01000-000'
-        )
-
-        self.assignor = Assignor.objects.create(
-            fantasy_name="Test Assignor",
-            social_reason="Assignor Ltd",
-            cnpj="12345678000195",
-            address=address,
-            phone="5555555555",
-            email="assignor@example.com"
-        )
-
-        # Create a Drawee instance linked to the Assignor
-        self.drawee = Drawee.objects.create(
-            person_id=1,
-            assignor=self.assignor,
-            status='pending'
-        )
-
-        # Define valid payload for PreRegister
-        self.valid_payload = {
-            "drawee": self.drawee.id,
+        # Authenticate the client using the JWT token
+        self.client.credentials(
+            HTTP_AUTHORIZATION='Bearer ' + self.access_token)
+        # Authenticate the client
+        # self.client.force_authenticate(user=self.user)
+        # Base valid payload for PreRegister
+        self.valid_preregister_payload = {
             "name": "John Doe",
             "email": "johndoe@example.com",
-            "phone": "12345678901",
-            "register_link": "https://example.com/register/123",
+            "cpf": generate_cpf(),  # A valid CPF
+            "phone": "11987654321",
+            "register_link": "http://example.com/register",
             "status": "pending"
         }
 
-        # Define invalid payload (invalid email, invalid phone)
-        self.invalid_payload = {
-            "drawee": self.drawee.id,
-            "name": "Jane Doe",
-            "email": "invalid-email",  # Invalid email
-            "phone": "123",            # Invalid phone
-            "register_link": "https://example.com/register/123",
-            "status": "pending"
+        # Invalid CPF (invalid because it has fewer than 11 characters)
+        self.invalid_cpf_payload = {
+            **self.valid_preregister_payload,  # Spread valid payload
+            "cpf": "123456789",  # Invalid CPF (too short)
         }
 
-        # Replace with your actual URL name
-        self.create_url = reverse('pre-register-create')
+        # Missing required field (email)
+        self.missing_email_payload = {
+            **self.valid_preregister_payload,
+            "email": None,
+        }
 
-    def test_create_pre_register_success(self):
+        # Invalid phone number (too short)
+        self.invalid_phone_payload = {
+            **self.valid_preregister_payload,
+            "phone": "12345",  # Invalid phone number (too short)
+        }
+
+        # Duplicate CPF payload (will trigger unique constraint violation)
+        self.duplicate_cpf_payload = {
+            **self.valid_preregister_payload,
+        }
+
+    def test_create_preregister_success(self):
+        """
+        Ensure a PreRegister can be created successfully with valid data.
+        """
         response = self.client.post(
-            self.create_url, data=self.valid_payload, format='json')
+            reverse('pre-register-create-list'), self.valid_preregister_payload, format='json')
+        print(response.data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(PreRegister.objects.count(), 1)
 
-    def test_create_pre_register_invalid(self):
+    def test_create_preregister_invalid_cpf(self):
+        """
+        Ensure creating a PreRegister with invalid CPF fails.
+        """
         response = self.client.post(
-            self.create_url, data=self.invalid_payload, format='json')
+            reverse('pre-register-create-list'), self.invalid_cpf_payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(PreRegister.objects.count(), 0)
+        self.assertIn('cpf', response.data)
+
+    def test_create_preregister_missing_email(self):
+        """
+        Ensure creating a PreRegister without an email fails.
+        """
+        response = self.client.post(
+            reverse('pre-register-create-list'), self.missing_email_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('email', response.data)
+
+    def test_create_preregister_invalid_phone(self):
+        """
+        Ensure creating a PreRegister with an invalid phone number fails.
+        """
+        response = self.client.post(
+            reverse('pre-register-create-list'), self.invalid_phone_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('phone', response.data)
+
+    def test_create_preregister_duplicate_cpf(self):
+        """
+        Ensure creating a PreRegister with a duplicate CPF fails.
+        """
+        # First, create a valid PreRegister
+        self.client.post(reverse('pre-register-create-list'),
+                         self.valid_preregister_payload, format='json')
+
+        # Try to create another PreRegister with the same CPF
+        response = self.client.post(
+            reverse('pre-register-create-list'), self.duplicate_cpf_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('cpf', response.data)
