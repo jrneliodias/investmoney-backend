@@ -1,11 +1,10 @@
 from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
 from django.urls import reverse
-from drawee.models import PreRegister, Drawee, Address
+from drawee.models import Address
 from assignor.models import Assignor
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
-from utils.helpers import generate_cpf
 
 
 class AssignorCreateListViewTest(APITestCase):

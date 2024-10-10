@@ -10,7 +10,7 @@ class PersonSerializer(serializers.ModelSerializer):
 
     spouse = SpouseSerializer(required=False, allow_null=True)
     business = BusinessSerializer(many=True)
-    addresses = AddressSerializer(many=True)
+    address = AddressSerializer()
     personal_documents = PersonalDocumentSerializer(many=True)
 
     def validate_phone(self, value):
@@ -28,11 +28,14 @@ class PersonSerializer(serializers.ModelSerializer):
 
         spouse_data = validated_data.pop('spouse', None)
         business_data = validated_data.pop('business', [])
-        addresses_data = validated_data.pop('addresses', [])
+        addresses_data = validated_data.pop('address')
         personal_documents_data = validated_data.pop('personal_documents', [])
 
+        address = Address.objects.create(**addresses_data)
+
         # Create Person
-        person = Person.objects.create(**validated_data)
+        person = Person.objects.create(address=address, **validated_data
+                                       )
 
         if spouse_data:
             spouse_documents_data = spouse_data.pop('spouse_documents', [])
@@ -46,9 +49,6 @@ class PersonSerializer(serializers.ModelSerializer):
 
         for employment_data in business_data:
             Business.objects.create(person=person, **employment_data)
-
-        for address_data in addresses_data:
-            Address.objects.create(person=person, **address_data)
 
         return person
 

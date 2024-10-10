@@ -133,7 +133,7 @@ class Operation(models.Model):
                                   ])
 
     def __str__(self):
-        return self.code
+        return self.operation_code
 
 
 class PreRegister(models.Model):

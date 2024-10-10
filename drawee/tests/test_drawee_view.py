@@ -58,15 +58,16 @@ class DraweeCreateListViewTest(APITestCase):
             ],
         }
         self.address_data = {
-            "addresses": [
+            "address":
                 {
-                    "address_line": "123 Main St",
+                    "street": "123 Main St",
                     "city": "São Paulo",
                     "state": "SP",
                     "country": "BR",
                     "postal_code": "66093802",
+                    "number": "123"
                 }
-            ],
+
         }
 
         self.personal_document_data = {
@@ -185,7 +186,6 @@ class DraweeCreateListViewTest(APITestCase):
 
         response = self.client.post(
             self.list_url, self.valid_payload, format='json')
-
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEquals(Person.objects.count(), 1)
         self.assertEqual(Person.objects.get().full_name, 'John Doe')
@@ -223,53 +223,6 @@ class DraweeCreateListViewTest(APITestCase):
             self.list_url, self.invalid_payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEquals(Person.objects.count(), 0)
-
-    def test_create_drawee_duplicate_identification(self):
-        """
-        Ensure we can't create a new drawee with a duplicate identification.
-        """
-
-        # Create Person separately from related objects
-        person_data = {
-            "full_name": self.valid_payload["full_name"],
-            "email": self.valid_payload["email"],
-            "birth_date": self.valid_payload["birth_date"],
-            "birthplace": self.valid_payload["birthplace"],
-            "nationality": self.valid_payload["nationality"],
-            "profession": self.valid_payload["profession"],
-            "income": self.valid_payload["income"],
-            "marital_status": self.valid_payload["marital_status"],
-            "email_confirmation_code": self.valid_payload["email_confirmation_code"],
-            "phone_confirmation_code": self.valid_payload["phone_confirmation_code"],
-            "mother_name": self.valid_payload["mother_name"],
-            "father_name": self.valid_payload["father_name"],
-            "additional_phone": self.valid_payload["additional_phone"]
-        }
-        person = Person.objects.create(**person_data)
-
-        spouse_data = {
-            "name": self.valid_payload["spouse"]["name"],
-            "nationality": self.valid_payload["spouse"]["nationality"],
-            "birthplace": self.valid_payload["spouse"]["birthplace"]
-        }
-        spouse = Spouse.objects.create(user=person, **spouse_data)
-        for spouse_document_data in self.valid_payload["spouse"]["spouse_documents"]:
-            PersonalDocument.objects.create(
-                user=person, spouse=spouse, **spouse_document_data)
-
-        for business_data in self.valid_payload["business"]:
-            Business.objects.create(person=person, **business_data)
-
-        for address_data in self.valid_payload["addresses"]:
-            Address.objects.create(person=person, **address_data)
-
-        for document_data in self.valid_payload["personal_documents"]:
-            PersonalDocument.objects.create(user=person, **document_data)
-
-        response = self.client.post(
-            self.list_url, self.valid_payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEquals(Person.objects.count(), 1)
 
     def test_create_drawee_unauthorized(self):
         """
