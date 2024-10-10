@@ -6,16 +6,16 @@ from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
 
 schema_view = get_schema_view(
-   openapi.Info(
-      title="Invest Money API",
-      default_version='v1',
-      description="Gestão de contrato e analise de crédito",
-      terms_of_service="#",
-      contact=openapi.Contact(email="contato@investmoneysa.com.br"),
-      license=openapi.License(name="Licença BSD"),
-   ),
-   public=True,
-   permission_classes=(permissions.AllowAny,),
+    openapi.Info(
+        title="Invest Money API",
+        default_version='v1',
+        description="Gestão de contrato e analise de crédito",
+        terms_of_service="#",
+        contact=openapi.Contact(email="contato@investmoneysa.com.br"),
+        license=openapi.License(name="Licença BSD"),
+    ),
+    public=True,
+    permission_classes=(permissions.AllowAny,),
 )
 
 
@@ -23,8 +23,11 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/v1/', include('authentication.urls')),
     path('api/v1/', include('drawee.urls')),
+    path('api/v1/', include('assignor.urls')),
 
     # DOCS API
-    path('', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
-    path('api/docs/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
+    path('', schema_view.with_ui('swagger', cache_timeout=0),
+         name='schema-swagger-ui'),
+    path('api/docs/', schema_view.with_ui('redoc',
+         cache_timeout=0), name='schema-redoc'),
 ]

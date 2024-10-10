@@ -1,125 +1,16 @@
 
 from django.db import transaction
 from rest_framework import serializers
-from .models import Person, Spouse, Business, Address, PersonalDocument
-from .validations import validate_phone_number, validate_cpf, validate_cnpj, validate_cep, validate_CPF_and_RG_is_present
-from utils.constants.list_of_states import STATES
-from utils.constants.document_types import DOCUMENT_TYPES
-from utils.constants.issuing_institutions import ISSUING_INSTITUTIONS
-from django.utils import timezone
-
-
-class PersonalDocumentSerializer(serializers.ModelSerializer):
-    user_id = serializers.IntegerField(source='user.id', read_only=True)
-    spouse_id = serializers.IntegerField(source='spouse.id', read_only=True)
-
-    class Meta:
-        model = PersonalDocument
-        fields = ['id', 'type_doc', 'identification_number',
-                  'issuer_date', 'issuer_state', 'issuing_institution', 'user_id', 'spouse_id']
-
-    def validate(self, data):
-        """
-        Perform custom validation based on the `type_doc` field.
-        If the document type is CPF, validate the `identification_number` field as CPF.
-        """
-        type_doc = data.get('type_doc')
-        identification_number = data.get('identification_number')
-
-        # Check if the document type is CPF
-        if type_doc == 'CPF':
-            validate_cpf(identification_number)
-
-        return data
-
-    def validate_issuer_state(self, value):
-        """
-        Custom validation for issuer_state to ensure it's a valid choice from list_of_states.
-        """
-
-        valid_states = [state[0] for state in STATES]
-        if value not in valid_states:
-            raise serializers.ValidationError(f"{value} is not a valid state.")
-        return value
-
-    def validate_issuing_institution(self, value):
-        """
-        Custom validation for issuing_institution to ensure it's a valid choice from list_of_states.
-        """
-
-        valid_is_institution = [is_institution[0]
-                                for is_institution in ISSUING_INSTITUTIONS]
-        if value not in valid_is_institution:
-            raise serializers.ValidationError(
-                f"{value} is not a valid issuing institution.")
-        return value
-
-    def validate_type_doc(self, value):
-        """
-        Custom validation for type_doc to ensure it's a valid choice from list_of_states.
-        """
-
-        valid_document_types = [document_type[0]
-                                for document_type in DOCUMENT_TYPES]
-        if value not in valid_document_types:
-            raise serializers.ValidationError(
-                f"{value} is not a valid document type.")
-        return value
-
-    def validate_issuer_date(self, value):
-        """
-        Custom validation for issuer_date to ensure it's a valid date (not in the future).
-        """
-        today = timezone.now().date()
-        if value > today:
-            raise serializers.ValidationError(
-                f"{value} is not a valid date. Issuer date cannot be in the future.")
-        return value
-
-
-class SpouseSerializer(serializers.ModelSerializer):
-    spouse_documents = PersonalDocumentSerializer(many=True)
-
-    class Meta:
-        model = Spouse
-        exclude = ['user']
-
-
-class BusinessSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Business
-
-        exclude = ['person']
-
-    def validate_cnpj(self, value):
-        validate_cnpj(value)
-        return value
-
-    def validate_phone(self, value):
-        return validate_phone_number(value)
-
-    def validate_admission_date(self, value):
-        today = timezone.now().date()
-        if value > today:
-            raise serializers.ValidationError(
-                "Admission date cannot be in the future.")
-        return value
-
-
-class AddressSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Address
-        exclude = ['person']
-
-    def validate_postal_code(self, value):
-        return validate_cep(value)
+from drawee.models import Person, Spouse, Business, Address, PersonalDocument
+from drawee.validations import validate_phone_number, validate_CPF_and_RG_is_present
+from . import PersonalDocumentSerializer, SpouseSerializer, BusinessSerializer, AddressSerializer
 
 
 class PersonSerializer(serializers.ModelSerializer):
 
-    spouse = SpouseSerializer(required=False)
+    spouse = SpouseSerializer(required=False, allow_null=True)
     business = BusinessSerializer(many=True)
-    addresses = AddressSerializer(many=True)
+    address = AddressSerializer()
     personal_documents = PersonalDocumentSerializer(many=True)
 
     def validate_phone(self, value):
@@ -137,11 +28,14 @@ class PersonSerializer(serializers.ModelSerializer):
 
         spouse_data = validated_data.pop('spouse', None)
         business_data = validated_data.pop('business', [])
-        addresses_data = validated_data.pop('addresses', [])
+        addresses_data = validated_data.pop('address')
         personal_documents_data = validated_data.pop('personal_documents', [])
 
+        address = Address.objects.create(**addresses_data)
+
         # Create Person
-        person = Person.objects.create(**validated_data)
+        person = Person.objects.create(address=address, **validated_data
+                                       )
 
         if spouse_data:
             spouse_documents_data = spouse_data.pop('spouse_documents', [])
@@ -155,9 +49,6 @@ class PersonSerializer(serializers.ModelSerializer):
 
         for employment_data in business_data:
             Business.objects.create(person=person, **employment_data)
-
-        for address_data in addresses_data:
-            Address.objects.create(person=person, **address_data)
 
         return person
 

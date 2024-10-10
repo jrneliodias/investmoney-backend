@@ -10,7 +10,7 @@ class Contract(models.Model):
     operation_code = models.IntegerField()
 
 
-class PersonalDocument (models.Model):
+class PersonalDocument(models.Model):
     type_doc = models.CharField(
         max_length=150,
         choices=DOCUMENT_TYPES
@@ -53,9 +53,12 @@ class Person(models.Model):
     additional_phone = models.CharField(max_length=11, blank=True, null=True)
     phone = models.CharField(max_length=11, default='')
     email = models.EmailField()
+    address = models.ForeignKey(
+        'Address', on_delete=models.CASCADE, related_name='residents'
+    )
 
     def __str__(self):
-        return self.name
+        return self.full_name
 
 
 class Spouse(models.Model):
@@ -85,23 +88,38 @@ class Business(models.Model):
 
 
 class Address(models.Model):
-    person = models.ForeignKey(
-        Person, on_delete=models.CASCADE, related_name='addresses')
-    address_line = models.CharField(max_length=255)
+    street = models.CharField(max_length=255)
+    number = models.CharField(max_length=10)
     city = models.CharField(max_length=100)
     state = models.CharField(max_length=2, choices=STATES)
     country = models.CharField(max_length=100, choices=COUNTRIES)
     postal_code = models.CharField(max_length=20)
 
     def __str__(self):
-        return self.address_line
+        return self.street
+
+
+class Drawee(models.Model):
+    status = models.CharField(max_length=50, choices=(
+        ('pending', 'Pending'), ('accepted', 'Accepted'), ('rejected', 'Rejected')), default='pending')
+    person = models.OneToOneField(
+        Person, on_delete=models.CASCADE, related_name='drawee')
+    assignor = models.ForeignKey(
+        'assignor.Assignor', on_delete=models.CASCADE, related_name='drawee')
+    pre_register = models.OneToOneField(
+        'PreRegister', on_delete=models.CASCADE, related_name='drawee', db_column='pre_register_id')
+    operation = models.ForeignKey(
+        'Operation', on_delete=models.CASCADE, related_name='drawee')
+
+    def __str__(self):
+        return self.person.full_name
 
 
 class Operation(models.Model):
     operation_code = models.CharField(max_length=100, unique=True)
-    person = models.ForeignKey(
-        Person, on_delete=models.CASCADE, related_name='operations')
-    assignor = models.CharField(max_length=255)
+    assignor = models.ForeignKey(
+        'assignor.Assignor', on_delete=models.CASCADE, related_name='operations')
+
     free_consultations = models.BooleanField(default=False)
     needs_proofs = models.BooleanField(default=False)
     has_previous_assignor = models.BooleanField(default=False)
@@ -115,9 +133,14 @@ class Operation(models.Model):
                                   ])
 
     def __str__(self):
-        return self.code
+        return self.operation_code
 
 
-class Drawee(models.Model):
-    person = models.ForeignKey(
-        Person, on_delete=models.CASCADE, related_name='drawees')
+class PreRegister(models.Model):
+    name = models.CharField(max_length=255)
+    email = models.EmailField()
+    cpf = models.CharField(max_length=11, unique=True)
+    phone = models.CharField(max_length=11)
+    register_link = models.CharField(max_length=255)
+    status = models.CharField(max_length=50, choices=(
+        ('pending', 'Pending'), ('registred', 'Registred'), ('rejected', 'Rejected')), default='pending')

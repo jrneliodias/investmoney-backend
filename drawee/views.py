@@ -1,7 +1,7 @@
 from rest_framework import generics, permissions, status, serializers
 from rest_framework.response import Response
-from .models import Person
-from .serializers import PersonSerializer
+from .models import Person, PreRegister
+from drawee.serializers import PersonSerializer, PreRegisterSerializer
 from .permissions import DraweePermission
 from django.db import IntegrityError
 from utils.constants.list_of_states import STATES
@@ -37,6 +37,10 @@ class DraweeCreateListView(generics.ListCreateAPIView):
 
 
 class DraweeUpdateView(generics.RetrieveUpdateAPIView):
+    permission_classes = (
+        permissions.IsAuthenticated,
+        DraweePermission
+    )
     queryset = Person.objects.all()
     serializer_class = PersonSerializer
     lookup_field = 'id'
@@ -83,3 +87,22 @@ class ConstantsListView(APIView):
         """
 
         return [{'label': label, 'value': value} for label, value in constant]
+
+
+class PreRegisterView(generics.ListCreateAPIView):
+    permission_classes = (
+        permissions.IsAuthenticated,
+        DraweePermission
+    )
+    queryset = PreRegister.objects.all()
+    serializer_class = PreRegisterSerializer
+
+
+class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):
+    permission_classes = (
+        permissions.IsAuthenticated,
+        DraweePermission
+    )
+    queryset = PreRegister.objects.all()
+    serializer_class = PreRegisterSerializer
+    lookup_field = 'id'

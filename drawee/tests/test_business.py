@@ -1,6 +1,6 @@
 from rest_framework.test import APITestCase, APIClient
 
-from drawee.serializers import BusinessSerializer, PersonalDocumentSerializer
+from drawee.serializers import BusinessSerializer
 
 
 class BusinessSerializerTests(APITestCase):
