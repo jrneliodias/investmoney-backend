@@ -117,7 +117,9 @@ class Drawee(models.Model):
 
 class Operation(models.Model):
     operation_code = models.CharField(max_length=100, unique=True)
-    assignor = models.CharField(max_length=255)
+    assignor = models.ForeignKey(
+        'assignor.Assignor', on_delete=models.CASCADE, related_name='operations')
+
     free_consultations = models.BooleanField(default=False)
     needs_proofs = models.BooleanField(default=False)
     has_previous_assignor = models.BooleanField(default=False)

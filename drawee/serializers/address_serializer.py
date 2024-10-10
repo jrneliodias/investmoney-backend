@@ -6,7 +6,7 @@ from drawee.models import Address
 class AddressSerializer(serializers.ModelSerializer):
     class Meta:
         model = Address
-        exclude = ['person']
+        fields = '__all__'
 
     def validate_postal_code(self, value):
         return validate_cep(value)
