@@ -96,3 +96,13 @@ class PreRegisterView(generics.ListCreateAPIView):
     )
     queryset = PreRegister.objects.all()
     serializer_class = PreRegisterSerializer
+
+
+class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):
+    permission_classes = (
+        permissions.IsAuthenticated,
+        DraweePermission
+    )
+    queryset = PreRegister.objects.all()
+    serializer_class = PreRegisterSerializer
+    lookup_field = 'id'
