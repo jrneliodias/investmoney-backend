@@ -21,30 +21,34 @@ class AssignorCreateListViewTest(APITestCase):
         self.client.credentials(
             HTTP_AUTHORIZATION='Bearer ' + self.access_token)
 
-        # Create a related Address instance
-        self.address = Address.objects.create(
-            street="Test Street",
-            number="123",
-            city="Test City",
-            state="SP",
-            country="Test Country",
-            postal_code="12345678"
-        )
-
         self.valid_assignor_payload = {
             "fantasy_name": "Invest Money",
             "social_reason": "Invest Money",
             "cnpj": "15436940000448",
-            "address": self.address.id,
             "phone": "11987654321",
             "email": "u2R3M@example.com",
+            "address": {
+                "street": "Tv Curuzu 1810",
+                "number": 345,
+                "city": "São Paulo",
+                "state": "SP",
+                "country": "BR",
+                "postal_code": "01000000"
+            }
         }
 
         self.invalid_assignor_payload = {
             "fantasy_name": "",
             "social_reason": "",
             "cnpj": "12.345.678/0001-95",
-            "address": self.address.id,
+            "address": {
+                "street": "Tv Curuzu 1810",
+                "number": 345,
+                "city": "São Paulo",
+                "state": "SP",
+                "country": "BR",
+                "postal_code": "01000000"
+            },
             "phone": "",
             "email": "testcompany@example.com"
         }

@@ -25,7 +25,6 @@ class PreRegisterUpdateViewTest(APITestCase):
             email="johndoe@example.com",
             cpf=generate_cpf(),
             phone="11987654321",
-            register_link="http://example.com/register",
             status="pending"
         )
 
@@ -35,7 +34,6 @@ class PreRegisterUpdateViewTest(APITestCase):
             "email": "janedoe@example.com",
             "phone": "11998765432",
             "cpf": generate_cpf(),
-            "register_link": "http://example.com/new_register",
             "status": "pending"
         }
         self.valid_update_only_status = {

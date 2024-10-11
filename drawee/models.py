@@ -195,8 +195,7 @@ class PreRegister(models.Model):
     name = models.CharField(max_length=255, verbose_name=_('Nome'))
     email = models.EmailField(verbose_name=_('E-mail'))
     cpf = models.CharField(max_length=11, unique=True, verbose_name=_('CPF'))
-    phone = models.CharField(max_length=11, blank=True,
-                             null=True, verbose_name=_('Telefone'))
+    phone = models.CharField(max_length=11, verbose_name=_('Telefone'))
     register_link = models.CharField(
         max_length=255, verbose_name=_('Link do Cadastro'))
     status = models.CharField(max_length=50, choices=(

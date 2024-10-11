@@ -29,7 +29,6 @@ class PreRegisterCreateListViewTest(APITestCase):
             "email": "johndoe@example.com",
             "cpf": generate_cpf(),  # A valid CPF
             "phone": "11987654321",
-            "register_link": "http://example.com/register",
             "status": "pending"
         }
 
@@ -62,7 +61,6 @@ class PreRegisterCreateListViewTest(APITestCase):
         """
         response = self.client.post(
             reverse('pre-register-create-list'), self.valid_preregister_payload, format='json')
-        print(response.data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(PreRegister.objects.count(), 1)
 
