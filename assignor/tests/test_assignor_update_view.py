@@ -48,7 +48,14 @@ class AssignorUpdateListViewTest(APITestCase):
             "fantasy_name": "Updated Invest Money",
             "social_reason": "Updated Invest Money",
             "cnpj": "15436940000448",
-            "address": self.address.id,
+            "address": {
+                "street": "Tv Curuzu 1810",
+                "number": 345,
+                "city": "São Paulo",
+                "state": "SP",
+                "country": "BR",
+                "postal_code": "01000000"
+            },
             "phone": "11999999999",
             "email": "updated@example.com"
         }
@@ -58,7 +65,14 @@ class AssignorUpdateListViewTest(APITestCase):
             "fantasy_name": "",
             "social_reason": "",
             "cnpj": "123",  # Invalid CNPJ
-            "address": self.address.id,
+            "address": {
+                "street": "Tv Curuzu 1810",
+                "number": 345,
+                "city": "São Paulo",
+                "state": "SP",
+                "country": "BR",
+                "postal_code": "01000000"
+            },
             "phone": "",
             "email": "invalid-email"
         }
