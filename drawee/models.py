@@ -39,6 +39,10 @@ class PersonalDocument(models.Model):
     spouse = models.ForeignKey(
         'Spouse', on_delete=models.CASCADE, related_name='spouse_documents', null=True, verbose_name=_('Cônjuge'))
 
+    class Meta:
+        verbose_name = _('Documento Pessoal')
+        verbose_name_plural = _('Documentos Pessoais')
+
 
 class Person(models.Model):
     full_name = models.CharField(
@@ -75,6 +79,10 @@ class Person(models.Model):
     def __str__(self):
         return self.full_name
 
+    class Meta:
+        verbose_name = _('Pessoa')
+        verbose_name_plural = _('Pessoas')
+
 
 class Spouse(models.Model):
     user = models.OneToOneField(
@@ -89,6 +97,10 @@ class Spouse(models.Model):
 
     def __str__(self):
         return self.name
+
+    class Meta:
+        verbose_name = _('Cônjuge')
+        verbose_name_plural = _('Cônjuges')
 
 
 class Business(models.Model):
@@ -105,6 +117,10 @@ class Business(models.Model):
     def __str__(self):
         return self.employer_name
 
+    class Meta:
+        verbose_name = _('Empresa')
+        verbose_name_plural = _('Empresas')
+
 
 class Address(models.Model):
     street = models.CharField(max_length=255, verbose_name=_('Rua'))
@@ -118,6 +134,10 @@ class Address(models.Model):
 
     def __str__(self):
         return self.street
+
+    class Meta:
+        verbose_name = _('Endereço')
+        verbose_name_plural = _('Endereços')
 
 
 class Drawee(models.Model):
@@ -134,6 +154,10 @@ class Drawee(models.Model):
 
     def __str__(self):
         return self.person.full_name
+
+    class Meta:
+        verbose_name = _('Sacado')
+        verbose_name_plural = _('Sacados')
 
 
 class Operation(models.Model):
@@ -162,6 +186,10 @@ class Operation(models.Model):
     def __str__(self):
         return self.operation_code
 
+    class Meta:
+        verbose_name = _('Operação')
+        verbose_name_plural = _('Operações')
+
 
 class PreRegister(models.Model):
     name = models.CharField(max_length=255, verbose_name=_('Nome'))
@@ -173,3 +201,7 @@ class PreRegister(models.Model):
         max_length=255, verbose_name=_('Link do Cadastro'))
     status = models.CharField(max_length=50, choices=(
         ('pending', 'Pending'), ('registred', 'Registred'), ('rejected', 'Rejected')), default='pending', verbose_name=_('Status'))
+
+    class Meta:
+        verbose_name = _('Pré-cadastro')
+        verbose_name_plural = _('Pré-cadastros')

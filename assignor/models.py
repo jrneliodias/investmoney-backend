@@ -16,3 +16,7 @@ class Assignor(models.Model):
 
     def __str__(self):
         return self.fantasy_name
+
+    class Meta:
+        verbose_name = _('Cedente')
+        verbose_name_plural = _('Cedentes')
