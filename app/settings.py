@@ -38,6 +38,7 @@ CSRF_TRUSTED_ORIGINS = ['https://*.fly.dev']
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -146,8 +147,12 @@ DATE_FORMAT = "d/M/Y"
 
 STATIC_URL = 'static/'
 
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
+# Ensure your app knows where to find static files
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, 'static'),
+]
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
@@ -156,4 +161,58 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(days=7),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+}
+JAZZMIN_SETTINGS = {
+    # title of the window (Will default to current_admin_site.site_title if absent or None)
+    "site_title": "Investmoney",
+
+    # Title on the login screen (19 chars max) (defaults to current_admin_site.site_header if absent or None)
+    "site_header": "INVESTMONEY SA",
+
+    # Title on the brand (19 chars max) (defaults to current_admin_site.site_header if absent or None)
+    "site_brand": "INVESTMONEY",
+
+    # Logo to use for your site, must be present in static files, used for brand on top left
+    "site_logo": "Investmoney-shield-white.png",
+
+    # Logo to use for your site, must be present in static files, used for login form logo (defaults to site_logo)
+    "login_logo": "Investmoney-black.png",
+
+    # Logo to use for login form in dark themes (defaults to login_logo)
+    "login_logo_dark": "logo-shield.svg",
+
+    # CSS classes that are applied to the logo above
+    "site_logo_classes": "img-circle",
+
+    # Relative path to a favicon for your site, will default to site_logo if absent (ideally 32x32 px)
+    "site_icon": None,
+
+    # Welcome text on the login screen
+    "welcome_sign": "Bem-vindo a Administração Investmoney SA",
+
+    # Copyright on the footer
+    "copyright": "Invest Money Ltd",
+
+    # List of model admins to search from the search bar, search bar omitted if excluded
+    # If you want to use a single search field you dont need to use a list, you can use a simple string
+    "search_model": ["auth.User", "auth.Group"],
+
+    # Field name on user model that contains avatar ImageField/URLField/Charfield or a callable that receives the user
+    "user_avatar": None,
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
+
+        # Ícones personalizados para o app `explorer`
+        "drawee": "fas fa-globe",  # Ícone para o app drawee
+        "drawee.Address": "fas fa-map-marker-alt",
+        "drawee.Business": "fas fa-utensils",
+        "drawee.Drawee": "fas fa-user",
+        "drawee.Operation": "fas fa-file",
+        "drawee.PersonalDocument": "fas fa-passport",
+        "drawee.Person": "fas fa-users",
+        "drawee.Spouse": "fas fa-male",
+        "assignor.Assignor": "fas fa-hospital-user",
+    },
 }
