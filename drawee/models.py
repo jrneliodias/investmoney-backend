@@ -4,6 +4,7 @@ from utils.constants.document_types import DOCUMENT_TYPES
 from utils.constants.issuing_institutions import ISSUING_INSTITUTIONS
 from utils.constants.list_of_countries import COUNTRIES
 from utils.constants.marital_status import MARITAL_STATUS
+from django.utils.translation import gettext_lazy as _
 
 
 class Contract(models.Model):
@@ -13,48 +14,62 @@ class Contract(models.Model):
 class PersonalDocument(models.Model):
     type_doc = models.CharField(
         max_length=150,
-        choices=DOCUMENT_TYPES
+        choices=DOCUMENT_TYPES,
+        verbose_name=_('Documentos Pessoais'),
     )
-    identification_number = models.CharField(max_length=250, unique=True)
-    issuer_date = models.DateField(null=True)
+    identification_number = models.CharField(
+        max_length=250, unique=True, verbose_name=_('Número de identificação'))
+    issuer_date = models.DateField(
+        null=True, verbose_name=_('Data de emissão'))
     issuer_state = models.CharField(
         max_length=50,
         choices=STATES,
-        null=True
+        null=True,
+        verbose_name=_('Estado de emissão')
     )
     issuing_institution = models.CharField(
         max_length=150,
         choices=ISSUING_INSTITUTIONS,
-        null=True
+        null=True,
+        verbose_name=_('Instituição de emissão')
     )
 
     user = models.ForeignKey(
-        'Person', on_delete=models.CASCADE, related_name='personal_documents', null=True)
+        'Person', on_delete=models.CASCADE, related_name='personal_documents', null=True, verbose_name=_('Pessoa'))
     spouse = models.ForeignKey(
-        'Spouse', on_delete=models.CASCADE, related_name='spouse_documents', null=True)
+        'Spouse', on_delete=models.CASCADE, related_name='spouse_documents', null=True, verbose_name=_('Cônjuge'))
 
 
 class Person(models.Model):
-    full_name = models.CharField(max_length=250)
-    birth_date = models.DateField()
+    full_name = models.CharField(
+        max_length=250, verbose_name=_('Nome Completo'))
+    birth_date = models.DateField(verbose_name=_('Data de Nascimento'))
     birthplace = models.CharField(
         max_length=250,
+        verbose_name=_('Naturalidade')
     )
-    nationality = models.CharField(max_length=100, choices=COUNTRIES)
-    profession = models.CharField(max_length=100)
-    income = models.DecimalField(max_digits=10, decimal_places=2)
-    marital_status = models.CharField(max_length=50, choices=MARITAL_STATUS)
+    nationality = models.CharField(
+        max_length=100, choices=COUNTRIES, verbose_name=_('Nacionalidade'))
+    profession = models.CharField(max_length=100, verbose_name=_('Profissão'))
+    income = models.DecimalField(
+        max_digits=10, decimal_places=2, verbose_name=_('Renda'))
+    marital_status = models.CharField(
+        max_length=50, choices=MARITAL_STATUS, verbose_name=_('Estado Civil'))
     email_confirmation_code = models.CharField(
-        max_length=10, blank=True, null=True)
+        max_length=10, blank=True, null=True, verbose_name=_('Código de confirmação de email'))
     phone_confirmation_code = models.CharField(
-        max_length=10, blank=True, null=True)
-    mother_name = models.CharField(max_length=255,)
-    father_name = models.CharField(max_length=255, blank=True, null=True)
-    additional_phone = models.CharField(max_length=11, blank=True, null=True)
-    phone = models.CharField(max_length=11, default='')
-    email = models.EmailField()
+        max_length=10, blank=True, null=True, verbose_name=_('Código de confirmação de telefone'))
+    mother_name = models.CharField(
+        max_length=255, verbose_name=_('Nome da Mãe'))
+    father_name = models.CharField(
+        max_length=255, blank=True, null=True, verbose_name=_('Nome do Pai'))
+    additional_phone = models.CharField(
+        max_length=11, blank=True, null=True, verbose_name=_('Telefone adicional'))
+    phone = models.CharField(max_length=11, default='',
+                             verbose_name=_('Telefone'))
+    email = models.EmailField(verbose_name=_('E-mail'))
     address = models.ForeignKey(
-        'Address', on_delete=models.CASCADE, related_name='residents'
+        'Address', on_delete=models.CASCADE, related_name='residents', verbose_name=_('Endereço')
     )
 
     def __str__(self):
@@ -63,11 +78,13 @@ class Person(models.Model):
 
 class Spouse(models.Model):
     user = models.OneToOneField(
-        Person, on_delete=models.CASCADE, related_name='spouse', null=True, blank=True)
-    name = models.CharField(max_length=255)
-    nationality = models.CharField(max_length=100, choices=COUNTRIES)
+        Person, on_delete=models.CASCADE, related_name='spouse', null=True, blank=True, verbose_name=_('Pessoa'))
+    name = models.CharField(max_length=255, verbose_name=_('Nome do Cônjuge'))
+    nationality = models.CharField(
+        max_length=100, choices=COUNTRIES, verbose_name=_('Nacionalidade'))
     birthplace = models.CharField(
-        max_length=250
+        max_length=250,
+        verbose_name=_('Naturalidade')
     )
 
     def __str__(self):
@@ -76,24 +93,28 @@ class Spouse(models.Model):
 
 class Business(models.Model):
     person = models.ForeignKey(
-        Person, on_delete=models.CASCADE, related_name='business')
-    employer_name = models.CharField(max_length=255)
-    cnpj = models.CharField(max_length=18)
-    phone = models.CharField(max_length=20, blank=True, null=True)
-    admission_date = models.DateField()
-    housing_type = models.CharField(max_length=50)
+        Person, on_delete=models.CASCADE, related_name='business', verbose_name=_('Pessoa'))
+    employer_name = models.CharField(
+        max_length=255, verbose_name=_('Nome da Empresa'))
+    cnpj = models.CharField(max_length=18, unique=True, verbose_name=_('CNPJ'))
+    phone = models.CharField(max_length=20, blank=True,
+                             null=True, verbose_name=_('Telefone'))
+    admission_date = models.DateField(verbose_name=_('Data de Admissão'))
+    housing_type = models.CharField(max_length=50, verbose_name=_('Vinculo'))
 
     def __str__(self):
         return self.employer_name
 
 
 class Address(models.Model):
-    street = models.CharField(max_length=255)
-    number = models.CharField(max_length=10)
-    city = models.CharField(max_length=100)
-    state = models.CharField(max_length=2, choices=STATES)
-    country = models.CharField(max_length=100, choices=COUNTRIES)
-    postal_code = models.CharField(max_length=20)
+    street = models.CharField(max_length=255, verbose_name=_('Rua'))
+    number = models.CharField(max_length=10, verbose_name=_('Número'))
+    city = models.CharField(max_length=100, verbose_name=_('Cidade'))
+    state = models.CharField(
+        max_length=2, choices=STATES, verbose_name=_('Estado'))
+    country = models.CharField(
+        max_length=100, choices=COUNTRIES, verbose_name=_('Pais'))
+    postal_code = models.CharField(max_length=20, verbose_name=_('CEP'))
 
     def __str__(self):
         return self.street
@@ -101,46 +122,54 @@ class Address(models.Model):
 
 class Drawee(models.Model):
     status = models.CharField(max_length=50, choices=(
-        ('pending', 'Pending'), ('accepted', 'Accepted'), ('rejected', 'Rejected')), default='pending')
+        ('pending', 'Pending'), ('accepted', 'Accepted'), ('rejected', 'Rejected')), default='pending', verbose_name=_('Status'))
     person = models.OneToOneField(
-        Person, on_delete=models.CASCADE, related_name='drawee')
+        Person, on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Pessoa'))
     assignor = models.ForeignKey(
-        'assignor.Assignor', on_delete=models.CASCADE, related_name='drawee')
+        'assignor.Assignor', on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Cedente'))
     pre_register = models.OneToOneField(
-        'PreRegister', on_delete=models.CASCADE, related_name='drawee', db_column='pre_register_id')
+        'PreRegister', on_delete=models.CASCADE, related_name='drawee', db_column='pre_register_id', verbose_name=_('Pré-cadastro'))
     operation = models.ForeignKey(
-        'Operation', on_delete=models.CASCADE, related_name='drawee')
+        'Operation', on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Operação'))
 
     def __str__(self):
         return self.person.full_name
 
 
 class Operation(models.Model):
-    operation_code = models.CharField(max_length=100, unique=True)
+    operation_code = models.CharField(
+        max_length=100, unique=True, verbose_name=_('Código da Operação'))
     assignor = models.ForeignKey(
-        'assignor.Assignor', on_delete=models.CASCADE, related_name='operations')
+        'assignor.Assignor', on_delete=models.CASCADE, related_name='operations', verbose_name=_('Cedente'))
 
-    free_consultations = models.BooleanField(default=False)
-    needs_proofs = models.BooleanField(default=False)
-    has_previous_assignor = models.BooleanField(default=False)
-    previous_procedure = models.TextField(blank=True, null=True)
-    is_continuous = models.BooleanField(default=False)
+    free_consultations = models.BooleanField(
+        default=False, verbose_name=_('Consultas Gratuitas'))
+    needs_proofs = models.BooleanField(
+        default=False, verbose_name=_('Precisa de Documentos'))
+    has_previous_assignor = models.BooleanField(
+        default=False, verbose_name=_('Possui Credenciamento Anterior'))
+    previous_procedure = models.TextField(
+        blank=True, null=True, verbose_name=_('Procedimento Anterior'))
+    is_continuous = models.BooleanField(
+        default=False, verbose_name=_('Operação Contínua'))
     im_contact = models.CharField(max_length=255,
                                   choices=[
                                       ("email", "Email"),
                                       ("phone", "Phone"),
                                       ("whatsapp", "WhatsApp")
-                                  ])
+                                  ], default="email", verbose_name=_('Contato IM'))
 
     def __str__(self):
         return self.operation_code
 
 
 class PreRegister(models.Model):
-    name = models.CharField(max_length=255)
-    email = models.EmailField()
-    cpf = models.CharField(max_length=11, unique=True)
-    phone = models.CharField(max_length=11)
-    register_link = models.CharField(max_length=255)
+    name = models.CharField(max_length=255, verbose_name=_('Nome'))
+    email = models.EmailField(verbose_name=_('E-mail'))
+    cpf = models.CharField(max_length=11, unique=True, verbose_name=_('CPF'))
+    phone = models.CharField(max_length=11, blank=True,
+                             null=True, verbose_name=_('Telefone'))
+    register_link = models.CharField(
+        max_length=255, verbose_name=_('Link do Cadastro'))
     status = models.CharField(max_length=50, choices=(
-        ('pending', 'Pending'), ('registred', 'Registred'), ('rejected', 'Rejected')), default='pending')
+        ('pending', 'Pending'), ('registred', 'Registred'), ('rejected', 'Rejected')), default='pending', verbose_name=_('Status'))
