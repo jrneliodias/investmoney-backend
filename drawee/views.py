@@ -12,6 +12,10 @@ from rest_framework.views import APIView
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from .schemas import constants_response_schema, example_constants_response
+from utils.pagination import CustomPagination
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
+from utils.inspector import LimitOffsetPaginatorInspectorClass
 
 
 class DraweeCreateListView(generics.ListCreateAPIView):
@@ -21,6 +25,11 @@ class DraweeCreateListView(generics.ListCreateAPIView):
     )
     queryset = Person.objects.all()
     serializer_class = PersonSerializer
+    pagination_class = CustomPagination
+
+    @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         try:
@@ -96,6 +105,11 @@ class PreRegisterView(generics.ListCreateAPIView):
     )
     queryset = PreRegister.objects.all()
     serializer_class = PreRegisterSerializer
+    pagination_class = CustomPagination
+
+    @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
 
 class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):
