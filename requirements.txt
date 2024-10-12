@@ -3,6 +3,7 @@ dj-database-url==2.2.0
 Django==5.1.1
 django-jazzmin==3.0.1
 djangorestframework==3.15.2
+djangorestframework-simplejwt==5.3.1
 djrestframework==5.16.0
 djrestframework-simplejwt==1.22.0
 drf-yasg==1.21.7
