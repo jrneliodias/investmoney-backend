@@ -16,6 +16,7 @@ from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from utils.inspector import LimitOffsetPaginatorInspectorClass
+from django.db.models import Count
 
 
 class DraweeCreateListView(generics.ListCreateAPIView):
@@ -120,3 +121,36 @@ class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):
     queryset = PreRegister.objects.all()
     serializer_class = PreRegisterSerializer
     lookup_field = 'id'
+
+
+class PreRegisterStatusSummaryView(APIView):
+    """
+    API view to return the status summary of pre-register.
+    """
+    @swagger_auto_schema(
+        responses={200: openapi.Response(
+            description="The status summary of pre-register.",
+            schema=openapi.Schema(
+                type=openapi.TYPE_OBJECT,
+                properties={
+                    'pending': openapi.Schema(type=openapi.TYPE_INTEGER),
+                    'registred': openapi.Schema(type=openapi.TYPE_INTEGER),
+                    'rejected': openapi.Schema(type=openapi.TYPE_INTEGER),
+                }
+            ),
+            examples={
+                'application/json': {
+                    'pending': 1,
+                    'registred': 1,
+                    'rejected': 1
+                }
+            }
+        )}
+    )
+    def get(self, request, *args, **kwargs):
+        pre_register_summary = PreRegister.objects.values(
+            'status').annotate(count=Count('status'))
+        status_summary = {item['status']: item['count']
+                          for item in pre_register_summary}
+
+        return Response(status_summary, status=status.HTTP_200_OK)

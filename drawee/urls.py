@@ -10,4 +10,6 @@ urlpatterns = [
          name='pre-register-create-list'),
     path('pre-register/<int:id>/', views.PreRegisterUpdateView.as_view(),
          name='pre-register-update'),
+    path("pre-register/status-summary/", views.PreRegisterStatusSummaryView.as_view(),
+         name="pre-register-status-summary"),
 ]

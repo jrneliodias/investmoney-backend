@@ -4,6 +4,7 @@ from rest_framework import serializers
 from drawee.models import Person, Spouse, Business, Address, PersonalDocument
 from drawee.validations import validate_phone_number, validate_CPF_and_RG_is_present
 from . import PersonalDocumentSerializer, SpouseSerializer, BusinessSerializer, AddressSerializer
+from datetime import datetime
 
 
 class PersonSerializer(serializers.ModelSerializer):
@@ -28,7 +29,7 @@ class PersonSerializer(serializers.ModelSerializer):
 
         spouse_data = validated_data.pop('spouse', None)
         business_data = validated_data.pop('business', [])
-        addresses_data = validated_data.pop('address')
+        addresses_data = validated_data.pop('address', None)
         personal_documents_data = validated_data.pop('personal_documents', [])
 
         address = Address.objects.create(**addresses_data)
@@ -56,19 +57,20 @@ class PersonSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         # Update the Person instance fields
         spouse_data = validated_data.pop('spouse', None)
-        employments_data = validated_data.pop('employments', [])
-        addresses_data = validated_data.pop('addresses', [])
+        business_data = validated_data.pop('business', [])
+        addresses_data = validated_data.pop('address', [])
         personal_documents_data = validated_data.pop('personal_documents', [])
 
         instance.full_name = validated_data.get(
             'full_name', instance.full_name)
+        instance.email = validated_data.get('email', instance.email)
+        instance.phone = validated_data.get('phone', instance.phone)
         instance.birth_date = validated_data.get(
             'birth_date', instance.birth_date)
         instance.birthplace = validated_data.get(
             'birthplace', instance.birthplace)
         instance.nationality = validated_data.get(
             'nationality', instance.nationality)
-        instance.age = validated_data.get('age', instance.age)
         instance.profession = validated_data.get(
             'profession', instance.profession)
         instance.income = validated_data.get('income', instance.income)
@@ -93,21 +95,33 @@ class PersonSerializer(serializers.ModelSerializer):
             spouse_documents_data = spouse_data.pop('spouse_documents', [])
             for document_data in spouse_documents_data:
                 PersonalDocument.objects.update_or_create(
-                    spouse=spouse, user=instance, defaults=document_data)
+                    spouse=spouse, defaults=document_data)
 
         # Update or create Employment instances
-        for employment_data in employments_data:
+        for employment_data in business_data:
             Business.objects.update_or_create(
                 person=instance, defaults=employment_data)
 
         # Update or create Address instances
-        for address_data in addresses_data:
-            Address.objects.update_or_create(
-                person=instance, defaults=address_data)
+        if addresses_data:
+            if instance.address:
+                for key, value in addresses_data.items():
+                    setattr(instance.address, key, value)
+                instance.address.save()
+            else:
+                new_address = Address.objects.create(**addresses_data)
+                instance.address = new_address
+                instance.save()
 
         # Update or create Personal Documents for the Person
         for document_data in personal_documents_data:
+            type_doc = document_data.get('type_doc')
+
+        # Update or create based on the 'type_doc' and 'user'
             PersonalDocument.objects.update_or_create(
-                user=instance, defaults=document_data)
+                user=instance,
+                type_doc=type_doc,  # Ensure we match the type of document
+                defaults=document_data  # Update the rest of the fields
+            )
 
         return instance
