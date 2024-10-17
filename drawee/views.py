@@ -142,15 +142,26 @@ class PreRegisterStatusSummaryView(APIView):
                 'application/json': {
                     'pending': 1,
                     'registred': 1,
-                    'rejected': 1
+                    'rejected': 1,
+                    'total': 3
                 }
             }
         )}
     )
     def get(self, request, *args, **kwargs):
+
+        all_statuses = ['pending', 'registred', 'rejected']
+
+        pre_register_count = PreRegister.objects.count()
+
         pre_register_summary = PreRegister.objects.values(
             'status').annotate(count=Count('status'))
-        status_summary = {item['status']: item['count']
-                          for item in pre_register_summary}
+
+        status_summary = {status: 0 for status in all_statuses}
+
+        for item in pre_register_summary:
+            status_summary[item['status']] = item['count']
+
+        status_summary['total'] = pre_register_count
 
         return Response(status_summary, status=status.HTTP_200_OK)

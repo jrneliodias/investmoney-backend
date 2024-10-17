@@ -39,6 +39,12 @@ class OperationAdmin(admin.ModelAdmin):
                     'has_previous_assignor', 'previous_procedure', 'is_continuous', 'im_contact')
 
 
+class PreRegisterAdmin(admin.ModelAdmin):
+
+    list_display = ('name', 'email', 'cpf', 'phone', 'status')
+
+
+admin.site.register(PreRegister, PreRegisterAdmin)
 admin.site.register(Operation, OperationAdmin)
 
 admin.site.register(PersonalDocument, PersonalDocumentAdmin)
