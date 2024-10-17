@@ -59,54 +59,57 @@ class PersonSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
-        # Update the Person instance fields
+        # Extract related data
         spouse_data = validated_data.pop('spouse', None)
         business_data = validated_data.pop('business', [])
         addresses_data = validated_data.pop('address', [])
         personal_documents_data = validated_data.pop('personal_documents', [])
 
-        instance.full_name = validated_data.get(
-            'full_name', instance.full_name)
-        instance.email = validated_data.get('email', instance.email)
-        instance.phone = validated_data.get('phone', instance.phone)
-        instance.birth_date = validated_data.get(
-            'birth_date', instance.birth_date)
-        instance.birthplace = validated_data.get(
-            'birthplace', instance.birthplace)
-        instance.nationality = validated_data.get(
-            'nationality', instance.nationality)
-        instance.profession = validated_data.get(
-            'profession', instance.profession)
-        instance.income = validated_data.get('income', instance.income)
-        instance.marital_status = validated_data.get(
-            'marital_status', instance.marital_status)
-        instance.email_confirmation_code = validated_data.get(
-            'email_confirmation_code', instance.email_confirmation_code)
-        instance.phone_confirmation_code = validated_data.get(
-            'phone_confirmation_code', instance.phone_confirmation_code)
-        instance.mother_name = validated_data.get(
-            'mother_name', instance.mother_name)
-        instance.father_name = validated_data.get(
-            'father_name', instance.father_name)
-        instance.additional_phone = validated_data.get(
-            'additional_phone', instance.additional_phone)
+        # Update main person fields
+        self._update_person(instance, validated_data)
+
+        # Update related models
+        self._update_spouse(instance, spouse_data)
+        self._update_business(instance, business_data)
+        self._update_address(instance, addresses_data)
+        self._update_personal_documents(instance, personal_documents_data)
+
+        return instance
+
+    def _update_person(self, instance, validated_data):
+        """Update the Person fields."""
+        fields = [
+            'full_name', 'email', 'phone', 'birth_date', 'birthplace',
+            'nationality', 'profession', 'income', 'marital_status',
+            'email_confirmation_code', 'phone_confirmation_code',
+            'mother_name', 'father_name', 'additional_phone'
+        ]
+
+        for field in fields:
+            setattr(instance, field, validated_data.get(
+                field, getattr(instance, field)))
+
         instance.save()
 
-        # Update or create the Spouse instance
+    def _update_spouse(self, instance, spouse_data):
+        """Update or create the Spouse instance."""
         if spouse_data:
             spouse, created = Spouse.objects.update_or_create(
                 user=instance, defaults=spouse_data)
             spouse_documents_data = spouse_data.pop('spouse_documents', [])
+
             for document_data in spouse_documents_data:
                 PersonalDocument.objects.update_or_create(
                     spouse=spouse, defaults=document_data)
 
-        # Update or create Employment instances
+    def _update_business(self, instance, business_data):
+        """Update or create Employment instances."""
         for employment_data in business_data:
             Business.objects.update_or_create(
                 person=instance, defaults=employment_data)
 
-        # Update or create Address instances
+    def _update_address(self, instance, addresses_data):
+        """Update or create Address instance."""
         if addresses_data:
             if instance.address:
                 for key, value in addresses_data.items():
@@ -117,15 +120,12 @@ class PersonSerializer(serializers.ModelSerializer):
                 instance.address = new_address
                 instance.save()
 
-        # Update or create Personal Documents for the Person
+    def _update_personal_documents(self, instance, personal_documents_data):
+        """Update or create Personal Documents for the Person."""
         for document_data in personal_documents_data:
             type_doc = document_data.get('type_doc')
-
-        # Update or create based on the 'type_doc' and 'user'
             PersonalDocument.objects.update_or_create(
                 user=instance,
                 type_doc=type_doc,  # Ensure we match the type of document
                 defaults=document_data  # Update the rest of the fields
             )
-
-        return instance
