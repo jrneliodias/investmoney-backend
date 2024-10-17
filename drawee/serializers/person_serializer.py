@@ -18,7 +18,11 @@ class PersonSerializer(serializers.ModelSerializer):
         return validate_phone_number(value)
 
     def validate_personal_documents(self, value):
-        return validate_CPF_and_RG_is_present(value)
+        request_method = self.context.get('request').method
+
+        if request_method == 'POST':
+            return validate_CPF_and_RG_is_present(value)
+        return value
 
     class Meta:
         model = Person
