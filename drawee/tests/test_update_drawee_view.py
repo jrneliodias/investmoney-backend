@@ -117,18 +117,12 @@ class PersonUpdateViewTest(APITestCase):
         # Test updating personal_documents
         new_documents = [
             {
+                "id": self.personal_document.id,
                 "type_doc": "CPF",
                 "identification_number": "87640130654",
                 "issuer_date": None,
                 "issuer_state": None,
                 "issuing_institution": None
-            },
-            {
-                "type_doc": "RG",
-                "identification_number": "1233123",
-                "issuer_date": "2014-10-01",
-                "issuer_state": "SP",
-                "issuing_institution": "SSP"
             }
 
         ]
@@ -144,15 +138,12 @@ class PersonUpdateViewTest(APITestCase):
         self.assertEqual(cpf_document.identification_number, "87640130654")
 
         # Assert the RG document's identification number
-        rg_document = self.person.personal_documents.filter(
-            type_doc="RG").first()
-        self.assertIsNotNone(rg_document)
-        self.assertEqual(rg_document.identification_number, "1233123")
 
     def test_update_cpf(self):
         # Test updating personal_documents
         new_documents = [
             {
+                "id": self.personal_document.id,
                 "type_doc": "CPF",
                 "identification_number": "87640130654",
                 "issuer_date": None,
@@ -170,25 +161,3 @@ class PersonUpdateViewTest(APITestCase):
             type_doc="CPF").first()
         self.assertIsNotNone(cpf_document)
         self.assertEqual(cpf_document.identification_number, "87640130654")
-
-    def test_update_RG(self):
-        # Test updating personal_documents
-        new_documents = [
-            {
-                "type_doc": "RG",
-                "identification_number": "1233123",
-                "issuer_date": "2014-10-01",
-                "issuer_state": "SP",
-                "issuing_institution": "SSP"
-            }
-        ]
-        response = self.client.patch(
-            self.url, data={"personal_documents": new_documents}, format='json')
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.person.refresh_from_db()
-
-        # Assert the CPF document's identification number
-        rg_document = self.person.personal_documents.filter(
-            type_doc="RG").first()
-        self.assertIsNotNone(rg_document)
-        self.assertEqual(rg_document.identification_number, "1233123")

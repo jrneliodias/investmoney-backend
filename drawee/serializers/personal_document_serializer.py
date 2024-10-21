@@ -26,6 +26,11 @@ class PersonalDocumentSerializer(serializers.ModelSerializer):
     issuing_institution = serializers.CharField(
         allow_null=True, required=False)
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context.update({"request": self.request})  # Pass request in context
+        return context
+
     def validate(self, data):
         """
         Perform custom validation based on the `type_doc` field.
@@ -34,7 +39,8 @@ class PersonalDocumentSerializer(serializers.ModelSerializer):
         type_doc = data.get('type_doc')
 
         # If type_doc is 'RG', ensure issuer_date, issuer_state, and issuing_institution are not null
-        request_method = self.context.get('request').method
+        request_method = self.context.get(
+            'request').method if 'request' in self.context else None
 
         def validate_rg_fields():
             """Validate the required fields for RG documents."""
