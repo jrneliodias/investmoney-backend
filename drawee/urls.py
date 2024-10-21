@@ -1,15 +1,16 @@
 from django.urls import path
-from . import views
-
+from drawee.views.drawee_view import DraweeUpdateView, DraweeCreateListView
+from drawee.views.pre_register_view import PreRegisterStatusSummaryView, PreRegisterUpdateView, PreRegisterView
+from drawee.views.constants_view import ConstantsListView
 urlpatterns = [
-    path('drawee/', views.DraweeCreateListView.as_view(),
+    path('drawee/', DraweeCreateListView.as_view(),
          name='drawee-create-list'),
-    path('drawee/<int:id>/', views.DraweeUpdateView.as_view(), name='drawee-update'),
-    path('constants/', views.ConstantsListView.as_view(), name='constants-list'),
-    path('pre-register/', views.PreRegisterView.as_view(),
+    path('drawee/<int:id>/', DraweeUpdateView.as_view(), name='drawee-update'),
+    path('constants/', ConstantsListView.as_view(), name='constants-list'),
+    path('pre-register/', PreRegisterView.as_view(),
          name='pre-register-create-list'),
-    path('pre-register/<int:id>/', views.PreRegisterUpdateView.as_view(),
+    path('pre-register/<int:id>/', PreRegisterUpdateView.as_view(),
          name='pre-register-update'),
-    path("pre-register/status-summary/", views.PreRegisterStatusSummaryView.as_view(),
+    path("pre-register/status-summary/", PreRegisterStatusSummaryView.as_view(),
          name="pre-register-status-summary"),
 ]

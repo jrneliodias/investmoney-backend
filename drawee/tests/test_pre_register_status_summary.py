@@ -23,4 +23,5 @@ class PreRegisterStatusCountViewTest(APITestCase):
             'pending': 1,
             'registred': 1,
             'rejected': 1,
+            'total': 3
         })
