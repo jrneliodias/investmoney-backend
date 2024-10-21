@@ -11,6 +11,7 @@ from rest_framework.exceptions import ValidationError
 
 
 class PersonalDocumentSerializer(serializers.ModelSerializer):
+    id = serializers.IntegerField(required=False)  # Add id explicitly
     user_id = serializers.IntegerField(source='user.id', read_only=True)
     spouse_id = serializers.IntegerField(source='spouse.id', read_only=True)
 
@@ -25,6 +26,11 @@ class PersonalDocumentSerializer(serializers.ModelSerializer):
     issuing_institution = serializers.CharField(
         allow_null=True, required=False)
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context.update({"request": self.request})  # Pass request in context
+        return context
+
     def validate(self, data):
         """
         Perform custom validation based on the `type_doc` field.
@@ -33,30 +39,38 @@ class PersonalDocumentSerializer(serializers.ModelSerializer):
         type_doc = data.get('type_doc')
 
         # If type_doc is 'RG', ensure issuer_date, issuer_state, and issuing_institution are not null
-        if type_doc == 'RG':
-            if not data.get('issuer_date'):
-                raise serializers.ValidationError({
-                    'issuer_date': 'Issuer date is required for RG.'
-                })
-            if not data.get('issuer_state'):
-                raise serializers.ValidationError({
-                    'issuer_state': 'Issuer state is required for RG.'
-                })
-            if not data.get('issuing_institution'):
-                raise serializers.ValidationError({
-                    'issuing_institution': 'Issuing institution is required for RG.'
-                })
-        else:
-            # For non-RG documents, set issuer fields to null if they are not provided
+        request_method = self.context.get(
+            'request').method if 'request' in self.context else None
+
+        def validate_rg_fields():
+            """Validate the required fields for RG documents."""
+            required_fields = {
+                'issuer_date': 'Issuer date is required for RG.',
+                'issuer_state': 'Issuer state is required for RG.',
+                'issuing_institution': 'Issuing institution is required for RG.'
+            }
+            # Check for missing required fields and raise validation error
+            errors = {field: message for field,
+                      message in required_fields.items() if not data.get(field)}
+            if errors:
+                raise serializers.ValidationError(errors)
+
+        def handle_issuer_fields():
+            """Ensure issuer fields are set to None if they are not provided."""
             data['issuer_date'] = data.get('issuer_date', None)
             data['issuer_state'] = data.get('issuer_state', None)
             data['issuing_institution'] = data.get('issuing_institution', None)
 
-        # Check if the document type is CPF and validate CPF
+        # Handle RG validation for POST requests
+        if request_method == 'POST' and type_doc == 'RG':
+            validate_rg_fields()
+        else:
+            handle_issuer_fields()
+
+        # Handle CPF validation
         if type_doc == 'CPF':
             identification_number = data.get('identification_number')
             validate_cpf(identification_number)  # Custom CPF validation
-
         return data
 
     def validate_issuer_state(self, value):

@@ -13,10 +13,10 @@ class Command(BaseCommand):
         seeder = Seed.seeder()
 
         # Then, create Assignor instances and link them to the Address instances
-        seeder.add_entity(PreRegister, 10, {
+        seeder.add_entity(PreRegister, 100, {
             'name': lambda x: seeder.faker.name(),
-            'cpf': lambda x: seeder.faker.ssn(),
-            'phone': lambda x: seeder.faker.phone_number(),
+            'cpf': lambda x: seeder.faker.numerify('###########'),
+            'phone': lambda x: seeder.faker.numerify('###########'),
             'email': lambda x: seeder.faker.email(),
             'register_link': lambda x: seeder.faker.url(),
             'status': lambda x: seeder.faker.random_element(elements=('pending', 'registred', 'rejected')),
