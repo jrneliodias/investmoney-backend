@@ -79,3 +79,12 @@ class PreRegisterFilterTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['phone'], '1234567890')
+
+    def test_filter_by_q(self):
+        """Test filtering by the 'q' parameter across multiple fields."""
+        url = reverse(
+            'pre-register-create-list')  # Update with your actual URL name
+        response = self.client.get(url, {'q': '009'}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # Both records should match '009'
+        self.assertEqual(len(response.data), 2)
