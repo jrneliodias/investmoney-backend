@@ -7,6 +7,8 @@ from drf_yasg.utils import swagger_auto_schema
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
 from utils.inspector import LimitOffsetPaginatorInspectorClass
+from django_filters.rest_framework import DjangoFilterBackend
+from drawee.filters.drawee_filter import DraweeFilter
 
 
 class DraweeCreateListView(generics.ListCreateAPIView):
@@ -17,6 +19,8 @@ class DraweeCreateListView(generics.ListCreateAPIView):
     queryset = Person.objects.all()
     serializer_class = PersonSerializer
     pagination_class = CustomPagination
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = DraweeFilter
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):
