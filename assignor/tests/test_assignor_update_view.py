@@ -5,6 +5,7 @@ from drawee.models import Address
 from assignor.models import Assignor
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.test import TestCase
 
 
 class AssignorUpdateListViewTest(APITestCase):
