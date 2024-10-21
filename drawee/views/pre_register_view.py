@@ -11,6 +11,8 @@ from drf_yasg import openapi
 from django.db.models import Count
 from utils.pagination import CustomPagination
 from utils.inspector import LimitOffsetPaginatorInspectorClass
+from django_filters.rest_framework import DjangoFilterBackend
+from drawee.filters.pre_register_filter import PreRegisterFilter
 
 
 class PreRegisterView(generics.ListCreateAPIView):
@@ -21,6 +23,8 @@ class PreRegisterView(generics.ListCreateAPIView):
     queryset = PreRegister.objects.all()
     serializer_class = PreRegisterSerializer
     pagination_class = CustomPagination
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = PreRegisterFilter
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):
