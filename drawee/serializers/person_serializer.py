@@ -47,7 +47,7 @@ class PersonSerializer(serializers.ModelSerializer):
             spouse = Spouse.objects.create(user=person, **spouse_data)
             for document_data in spouse_documents_data:
                 PersonalDocument.objects.create(
-                    user=person, spouse=spouse, **document_data)
+                    spouse=spouse, **document_data)
 
         for document_data in personal_documents_data:
             PersonalDocument.objects.create(user=person, **document_data)
@@ -59,6 +59,7 @@ class PersonSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
+
         # Extract related data
         spouse_data = validated_data.pop('spouse', None)
         business_data = validated_data.pop('business', [])
@@ -73,6 +74,9 @@ class PersonSerializer(serializers.ModelSerializer):
         self._update_business(instance, business_data)
         self._update_address(instance, addresses_data)
         self._update_personal_documents(instance, personal_documents_data)
+        if spouse_data:
+            spouse_documents_data = spouse_data.pop('spouse_documents', [])
+            self._update_spouse_documents(instance, spouse_documents_data)
 
         return instance
 
@@ -96,11 +100,6 @@ class PersonSerializer(serializers.ModelSerializer):
         if spouse_data:
             spouse, created = Spouse.objects.update_or_create(
                 user=instance, defaults=spouse_data)
-            spouse_documents_data = spouse_data.pop('spouse_documents', [])
-
-            for document_data in spouse_documents_data:
-                PersonalDocument.objects.update_or_create(
-                    spouse=spouse, defaults=document_data)
 
     def _update_business(self, instance, business_data):
         """Update or create Employment instances."""
@@ -123,9 +122,47 @@ class PersonSerializer(serializers.ModelSerializer):
     def _update_personal_documents(self, instance, personal_documents_data):
         """Update or create Personal Documents for the Person."""
         for document_data in personal_documents_data:
-            type_doc = document_data.get('type_doc')
-            PersonalDocument.objects.update_or_create(
-                user=instance,
-                type_doc=type_doc,  # Ensure we match the type of document
-                defaults=document_data  # Update the rest of the fields
+            document_id = document_data.get('id')
+
+            try:
+                personal_document = PersonalDocument.objects.get(
+                    user=instance,
+                    id=document_id
+                )
+                for key, value in document_data.items():
+                    setattr(personal_document, key, value)
+                personal_document.save()
+
+            except PersonalDocument.DoesNotExist:
+                raise serializers.ValidationError(
+                    f"PersonalDocument with id {document_id} does not exist.")
+
+    def _update_spouse_documents(self, instance, spouse_documents_data):
+
+        user_spouse = Spouse.objects.get(user=instance)
+
+        """Update or create Personal Documents for the Person."""
+        for document_data in spouse_documents_data:
+            document_id = document_data.get('id')
+
+        if not document_id:
+            # If no document ID is provided, create a new document for the spouse
+            PersonalDocument.objects.create(
+                spouse=user_spouse,  # Associate the spouse instance
+                **document_data  # Include other document data
             )
+        else:
+            try:
+                # If document ID exists, try to find and update the document
+                personal_document = PersonalDocument.objects.get(
+                    spouse=user_spouse,
+                    id=document_id
+                )
+                # Update fields on the existing document
+                for key, value in document_data.items():
+                    setattr(personal_document, key, value)
+                personal_document.save()
+
+            except PersonalDocument.DoesNotExist:
+                raise serializers.ValidationError(
+                    f"PersonalDocument with id {document_id} does not exist.")
