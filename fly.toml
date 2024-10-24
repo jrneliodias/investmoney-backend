@@ -1,4 +1,4 @@
-# fly.toml app configuration file generated for investm-backend on 2024-09-13T12:10:47-03:00
+# fly.toml app configuration file generated for investm-backend on 2024-10-24T15:21:19-03:00
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
@@ -24,9 +24,7 @@ console_command = '/code/manage.py shell'
   processes = ['app']
 
 [[vm]]
-  memory = '1gb'
-  cpu_kind = 'shared'
-  cpus = 1
+  size = 'shared-cpu-1x'
 
 [[statics]]
   guest_path = '/code/static'
