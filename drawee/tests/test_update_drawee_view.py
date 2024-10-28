@@ -108,7 +108,6 @@ class PersonUpdateViewTest(APITestCase):
         ]
         response = self.client.patch(
             self.url, data={"business": new_business}, format='json')
-        print(response.data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.person.refresh_from_db()
         self.assertEqual(

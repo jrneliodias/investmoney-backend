@@ -1,8 +1,8 @@
 from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
 from django.urls import reverse
-from drawee.models import PreRegister, Drawee, Address
-from assignor.models import Assignor
+from drawee.models import PreRegister
+from assignor.models import Procedure, ProcedureCategory
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
 from utils.helpers import generate_cpf
@@ -18,6 +18,18 @@ class PreRegisterCreateListViewTest(APITestCase):
         refresh = RefreshToken.for_user(self.user)
         self.access_token = str(refresh.access_token)
 
+        self.category = ProcedureCategory.objects.create(
+            name="Test Category"
+        )
+
+        self.procedure = Procedure.objects.create(
+            name="Test Procedure",
+            description="Test Procedure Description",
+            isActive=True,
+            category_id=self.category.id,
+            price=100.00
+        )
+
         # Authenticate the client using the JWT token
         self.client.credentials(
             HTTP_AUTHORIZATION='Bearer ' + self.access_token)
@@ -29,7 +41,8 @@ class PreRegisterCreateListViewTest(APITestCase):
             "email": "johndoe@example.com",
             "cpf": generate_cpf(),  # A valid CPF
             "phone": "11987654321",
-            "status": "pending"
+            "status": "pending",
+            "procedure": self.procedure.id
         }
 
         # Invalid CPF (invalid because it has fewer than 11 characters)

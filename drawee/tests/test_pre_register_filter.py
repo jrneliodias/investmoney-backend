@@ -2,6 +2,7 @@ from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
 from django.urls import reverse
 from drawee.models import PreRegister
+from assignor.models import Procedure, ProcedureCategory
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -13,8 +14,22 @@ class PreRegisterFilterTest(APITestCase):
 
         self.user = User.objects.create_user(
             username='jrneliodias', password='admin@2024')
+
         refresh = RefreshToken.for_user(self.user)
+
         self.access_token = str(refresh.access_token)
+
+        self.category = ProcedureCategory.objects.create(
+            name="Test Category"
+        )
+
+        self.procedure = Procedure.objects.create(
+            name="Test Procedure",
+            description="Test Procedure Description",
+            isActive=True,
+            category_id=self.category.id,
+            price=100.00
+        )
 
         # Authenticate the client using the JWT token
         self.client.credentials(
@@ -27,14 +42,16 @@ class PreRegisterFilterTest(APITestCase):
             email="john@example.com",
             cpf="00913404209",
             phone="1234567890",
-            status="pending"
+            status="pending",
+            procedure=self.procedure
         )
         PreRegister.objects.create(
             name="Jane Doe",
             email="jane@example.com",
             cpf="13404209009",
             phone="0987654321",
-            status="registred"
+            status="registred",
+            procedure=self.procedure
         )
 
     def test_filter_by_cpf(self):

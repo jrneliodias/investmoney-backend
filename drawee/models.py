@@ -33,14 +33,13 @@ class PersonalDocument(models.Model):
         null=True,
         verbose_name=_('Instituição de emissão')
     )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     user = models.ForeignKey(
         'Person', on_delete=models.CASCADE, related_name='personal_documents', null=True, verbose_name=_('Pessoa'))
     spouse = models.ForeignKey(
         'Spouse', on_delete=models.CASCADE, related_name='spouse_documents', null=True, verbose_name=_('Cônjuge'))
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = _('Documento Pessoal')
