@@ -101,13 +101,14 @@ class PersonUpdateViewTest(APITestCase):
             {
                 "employer_name": "Tech Corp",
                 "cnpj": "28042102000199",
-                "phone": "99995559876",
+                "phone": "12312312312",
                 "admission_date": "2010-02-15",
                 "housing_type": "Owned"
             }
         ]
         response = self.client.patch(
             self.url, data={"business": new_business}, format='json')
+        print(response.data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.person.refresh_from_db()
         self.assertEqual(

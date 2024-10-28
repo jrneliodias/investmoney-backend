@@ -61,12 +61,6 @@ class DraweeUpdateView(generics.RetrieveUpdateAPIView):
     serializer_class = PersonSerializer
     lookup_field = 'id'
 
-    def perform_update(self, serializer):
-        try:
-            serializer.save()
-        except IntegrityError as e:
-            if 'duplicate key value violates unique constraint' in str(e):
-                raise serializers.ValidationError(
-                    {'error': 'A person with this identification already exists.'})
-            raise serializers.ValidationError(
-                {'error': 'An integrity error occurred. Please check your data.'})
+    def update(self, request, *args, **kwargs):
+
+        return super().update(request, *args, **kwargs)
