@@ -1,8 +1,8 @@
 from django.shortcuts import render
 from rest_framework import generics, permissions, status, serializers
-from .permissions import AssignorPermission
-from .models import Assignor
-from .serializers import AssignorSerializer
+from assignor.permissions import AssignorPermission
+from assignor.models import Assignor
+from assignor.serializers import AssignorSerializer
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi

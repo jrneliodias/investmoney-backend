@@ -13,6 +13,8 @@ class Assignor(models.Model):
         'drawee.Address', on_delete=models.CASCADE, related_name='assignor', verbose_name=_('Endereço'))
     phone = models.CharField(max_length=20, verbose_name=_('Telefone'))
     email = models.EmailField(verbose_name=_('E-mail'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.fantasy_name
@@ -20,3 +22,39 @@ class Assignor(models.Model):
     class Meta:
         verbose_name = _('Cedente')
         verbose_name_plural = _('Cedentes')
+
+
+class ProcedureCategory(models.Model):
+    name = models.CharField(max_length=255, verbose_name=_('Nome'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = _('Categoria de Procedimento')
+        verbose_name_plural = _('Categorias de Procedimentos')
+
+
+class Procedure(models.Model):
+    name = models.CharField(max_length=255, verbose_name=_('Nome'))
+    description = models.TextField(verbose_name=_('Descrição'))
+    price = models.DecimalField(
+        max_digits=10, decimal_places=2, verbose_name=_('Preço'))
+    isActive = models.BooleanField(default=True, verbose_name=_('Ativo'))
+    category = models.ForeignKey(
+        'assignor.ProcedureCategory',
+        on_delete=models.CASCADE,
+        related_name='procedures',
+        verbose_name=_('Categoria'),
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = _('Procedimento')
+        verbose_name_plural = _('Procedimentos')
