@@ -5,21 +5,27 @@ from assignor.views.procedures_views import ProcedureUpdateView, ProcedureCreate
 urlpatterns = [
     path('assignor/',
          AssignorCreateListView.as_view(),
-         name='assignor-create-list'),
+         name='assignor-create-list'
+         ),
     path('assignor/<int:id>/',
          AssignorUpdateView.as_view(),
-         name='assignor-update'),
+         name='assignor-update'
+         ),
     path('assignor/procedure-category/',
          ProcedureCategoryCreateListView.as_view(),
-         name='procedure-category-create-list'),
+         name='procedure-category-create-list'
+         ),
     path('assignor/procedure-category/<int:id>/',
          ProcedureCategoryUpdateView.as_view(),
-         name='procedure-category-update'),
+         name='procedure-category-update'
+         ),
     path('assignor/procedure/',
          ProcedureCreateListView.as_view(),
-         name='procedure-create-list'),
+         name='procedure-create-list'
+         ),
     path('assignor/procedure/<int:id>/',
          ProcedureUpdateView.as_view(),
-         name='procedure-update'),
+         name='procedure-update'
+         ),
 
 ]

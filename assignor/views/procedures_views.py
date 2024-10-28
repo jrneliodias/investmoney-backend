@@ -1,7 +1,7 @@
 from rest_framework import generics, permissions
 from assignor.permissions import AssignorPermission
 from assignor.models import Procedure
-from assignor.serializers.procedure_serializer import ProcedureSerializer
+from assignor.serializers.procedure_serializer import ProcedureSerializer, ProcedureDetailSerializer
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
 from utils.inspector import LimitOffsetPaginatorInspectorClass
@@ -20,10 +20,16 @@ class ProcedureCreateListView(generics.ListCreateAPIView):
         return super().get(request, *args, **kwargs)
 
     queryset = Procedure.objects.all()
-    serializer_class = ProcedureSerializer
+
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend]
     filterset_class = ProcedureFilter
+
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return ProcedureDetailSerializer
+
+        return ProcedureSerializer
 
 
 class ProcedureUpdateView(generics.RetrieveUpdateAPIView):
