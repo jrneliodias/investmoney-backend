@@ -214,8 +214,6 @@ class PreRegister(models.Model):
         max_length=255, verbose_name=_('Link do Cadastro'))
     status = models.CharField(max_length=50, choices=(
         ('pending', 'Pending'), ('registred', 'Registred'), ('rejected', 'Rejected')), default='pending', verbose_name=_('Status'))
-    procedure = models.ForeignKey(
-        'assignor.Procedure', on_delete=models.CASCADE, related_name='pre_registers', verbose_name=_('Procedimento'))
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
