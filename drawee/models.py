@@ -33,6 +33,8 @@ class PersonalDocument(models.Model):
         null=True,
         verbose_name=_('Instituição de emissão')
     )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     user = models.ForeignKey(
         'Person', on_delete=models.CASCADE, related_name='personal_documents', null=True, verbose_name=_('Pessoa'))
@@ -75,6 +77,8 @@ class Person(models.Model):
     address = models.ForeignKey(
         'Address', on_delete=models.CASCADE, related_name='residents', verbose_name=_('Endereço')
     )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.full_name
@@ -94,6 +98,8 @@ class Spouse(models.Model):
         max_length=250,
         verbose_name=_('Naturalidade')
     )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.name
@@ -113,6 +119,8 @@ class Business(models.Model):
                              null=True, verbose_name=_('Telefone'))
     admission_date = models.DateField(verbose_name=_('Data de Admissão'))
     housing_type = models.CharField(max_length=50, verbose_name=_('Vinculo'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.employer_name
@@ -131,6 +139,8 @@ class Address(models.Model):
     country = models.CharField(
         max_length=100, choices=COUNTRIES, verbose_name=_('Pais'))
     postal_code = models.CharField(max_length=20, verbose_name=_('CEP'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.street
@@ -151,6 +161,8 @@ class Drawee(models.Model):
         'PreRegister', on_delete=models.CASCADE, related_name='drawee', db_column='pre_register_id', verbose_name=_('Pré-cadastro'))
     operation = models.ForeignKey(
         'Operation', on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Operação'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.person.full_name
@@ -182,6 +194,8 @@ class Operation(models.Model):
                                       ("phone", "Phone"),
                                       ("whatsapp", "WhatsApp")
                                   ], default="email", verbose_name=_('Contato IM'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.operation_code
@@ -200,6 +214,10 @@ class PreRegister(models.Model):
         max_length=255, verbose_name=_('Link do Cadastro'))
     status = models.CharField(max_length=50, choices=(
         ('pending', 'Pending'), ('registred', 'Registred'), ('rejected', 'Rejected')), default='pending', verbose_name=_('Status'))
+    procedure = models.ForeignKey(
+        'assignor.Procedure', on_delete=models.CASCADE, related_name='pre_registers', verbose_name=_('Procedimento'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         verbose_name = _('Pré-cadastro')

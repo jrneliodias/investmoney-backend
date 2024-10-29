@@ -101,7 +101,7 @@ class PersonUpdateViewTest(APITestCase):
             {
                 "employer_name": "Tech Corp",
                 "cnpj": "28042102000199",
-                "phone": "99995559876",
+                "phone": "12312312312",
                 "admission_date": "2010-02-15",
                 "housing_type": "Owned"
             }

@@ -7,6 +7,12 @@ from django.utils import timezone
 
 
 class BusinessSerializer(serializers.ModelSerializer):
+
+    cnpj = serializers.CharField(
+        max_length=18,
+        validators=[validate_cnpj],
+    )
+
     class Meta:
         model = Business
 

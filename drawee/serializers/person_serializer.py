@@ -8,7 +8,6 @@ from datetime import datetime
 
 
 class PersonSerializer(serializers.ModelSerializer):
-
     spouse = SpouseSerializer(required=False, allow_null=True)
     business = BusinessSerializer(many=True)
     address = AddressSerializer()
@@ -70,13 +69,13 @@ class PersonSerializer(serializers.ModelSerializer):
         self._update_person(instance, validated_data)
 
         # Update related models
-        self._update_spouse(instance, spouse_data)
         self._update_business(instance, business_data)
         self._update_address(instance, addresses_data)
         self._update_personal_documents(instance, personal_documents_data)
         if spouse_data:
             spouse_documents_data = spouse_data.pop('spouse_documents', [])
             self._update_spouse_documents(instance, spouse_documents_data)
+        self._update_spouse(instance, spouse_data)
 
         return instance
 
@@ -90,8 +89,11 @@ class PersonSerializer(serializers.ModelSerializer):
         ]
 
         for field in fields:
-            setattr(instance, field, validated_data.get(
-                field, getattr(instance, field)))
+            new_value = validated_data.get(field, None)
+            current_value = getattr(instance, field, None)
+
+            if new_value and new_value != current_value:
+                setattr(instance, field, new_value)
 
         instance.save()
 
@@ -104,6 +106,24 @@ class PersonSerializer(serializers.ModelSerializer):
     def _update_business(self, instance, business_data):
         """Update or create Employment instances."""
         for employment_data in business_data:
+            cnpj = employment_data.get('cnpj', None)
+
+            if not cnpj:
+                Business.objects.update_or_create(
+                    person=instance,
+                    defaults=employment_data
+                )
+                continue
+           # Try to retrieve the existing business with matching CNPJ for the person
+            business, created = Business.objects.get_or_create(
+                person=instance, defaults=employment_data)
+
+            # If business already exists, check if CNPJ matches
+            if business.cnpj == cnpj:
+                # Update only other fields
+                employment_data.pop('cnpj', None)
+
+            # Update or create with the current employment data
             Business.objects.update_or_create(
                 person=instance, defaults=employment_data)
 
@@ -123,14 +143,32 @@ class PersonSerializer(serializers.ModelSerializer):
         """Update or create Personal Documents for the Person."""
         for document_data in personal_documents_data:
             document_id = document_data.get('id')
+            type_doc = document_data.get('type_doc')
+            identification_number = document_data.pop(
+                'identification_number', None)
+
+            if not document_id:
+                raise serializers.ValidationError(
+                    f"Missing document ID for document type {type_doc}"
+                )
 
             try:
                 personal_document = PersonalDocument.objects.get(
                     user=instance,
                     id=document_id
                 )
+                if (type_doc and type_doc != personal_document.type_doc):
+                    raise serializers.ValidationError(
+                        f"Cannot change document type from {personal_document.type_doc} to {type_doc}"
+                    )
+
+                if (identification_number and identification_number != personal_document.identification_number):
+                    setattr(personal_document, 'identification_number',
+                            identification_number)
+
                 for key, value in document_data.items():
                     setattr(personal_document, key, value)
+
                 personal_document.save()
 
             except PersonalDocument.DoesNotExist:

@@ -11,7 +11,7 @@ from rest_framework.exceptions import ValidationError
 
 
 class PersonalDocumentSerializer(serializers.ModelSerializer):
-    id = serializers.IntegerField(required=False)  # Add id explicitly
+    id = serializers.IntegerField(required=False)
     user_id = serializers.IntegerField(source='user.id', read_only=True)
     spouse_id = serializers.IntegerField(source='spouse.id', read_only=True)
 
@@ -25,6 +25,31 @@ class PersonalDocumentSerializer(serializers.ModelSerializer):
     issuer_state = serializers.CharField(allow_null=True, required=False)
     issuing_institution = serializers.CharField(
         allow_null=True, required=False)
+    identification_number = serializers.CharField(required=True)
+
+    def update(self, instance, validated_data):
+        """
+        Custom update method that bypasses unique constraint errors if the document
+        being updated already has the same identification_number.
+        """
+        identification_number = validated_data.get(
+            'identification_number', None)
+
+        # If the identification_number exists and is different, apply it
+        if identification_number and instance.identification_number != identification_number:
+            instance.identification_number = identification_number
+
+        # Update other fields
+        instance.type_doc = validated_data.get('type_doc', instance.type_doc)
+        instance.issuer_date = validated_data.get(
+            'issuer_date', instance.issuer_date)
+        instance.issuer_state = validated_data.get(
+            'issuer_state', instance.issuer_state)
+        instance.issuing_institution = validated_data.get(
+            'issuing_institution', instance.issuing_institution)
+
+        instance.save()
+        return instance
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -123,3 +148,37 @@ class PersonalDocumentSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 f"{value} is not a valid date. Issuer date cannot be in the future.")
         return value
+
+    def create(self, validated_data):
+        """
+        Custom create method that checks for unique constraints during creation.
+        """
+        try:
+            return PersonalDocument.objects.create(**validated_data)
+        except IntegrityError as e:
+            raise ValidationError(
+                {"detail": "A document with the same identification number already exists."})
+
+    def update(self, instance, validated_data):
+        """
+        Custom update method that bypasses unique constraint errors if the document
+        being updated already has the same identification_number.
+        """
+        identification_number = validated_data.get(
+            'identification_number', None)
+
+        # If the identification_number exists and is different, apply it
+        if identification_number and instance.identification_number != identification_number:
+            instance.identification_number = identification_number
+
+        # Update other fields
+        instance.type_doc = validated_data.get('type_doc', instance.type_doc)
+        instance.issuer_date = validated_data.get(
+            'issuer_date', instance.issuer_date)
+        instance.issuer_state = validated_data.get(
+            'issuer_state', instance.issuer_state)
+        instance.issuing_institution = validated_data.get(
+            'issuing_institution', instance.issuing_institution)
+
+        instance.save()
+        return instance

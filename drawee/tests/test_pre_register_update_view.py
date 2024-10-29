@@ -5,6 +5,7 @@ from drawee.models import PreRegister
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
 from utils.helpers import generate_cpf
+from assignor.models import Procedure, ProcedureCategory
 
 
 class PreRegisterUpdateViewTest(APITestCase):
@@ -19,13 +20,26 @@ class PreRegisterUpdateViewTest(APITestCase):
         self.client.credentials(
             HTTP_AUTHORIZATION='Bearer ' + self.access_token)
 
+        self.category = ProcedureCategory.objects.create(
+            name="Test Category"
+        )
+
+        self.procedure = Procedure.objects.create(
+            name="Test Procedure",
+            description="Test Procedure Description",
+            isActive=True,
+            category_id=self.category.id,
+            price=100.00
+        )
+
         # Create a valid PreRegister instance
         self.preregister = PreRegister.objects.create(
             name="John Doe",
             email="johndoe@example.com",
             cpf=generate_cpf(),
             phone="11987654321",
-            status="pending"
+            status="pending",
+            procedure=self.procedure
         )
 
         # Valid update payload
@@ -34,7 +48,8 @@ class PreRegisterUpdateViewTest(APITestCase):
             "email": "janedoe@example.com",
             "phone": "11998765432",
             "cpf": generate_cpf(),
-            "status": "pending"
+            "status": "pending",
+            "procedure": self.procedure.id
         }
         self.valid_update_only_status = {
             "status": "registred"
@@ -79,7 +94,7 @@ class PreRegisterUpdateViewTest(APITestCase):
         self.assertEqual(self.preregister.phone,
                          self.valid_update_payload['phone'])
         self.assertEqual(self.preregister.status,
-                         self.valid_update_payload['status'])
+                         self.valid_update_payload['status']),
 
     def test_update_preregister_status(self):
         """

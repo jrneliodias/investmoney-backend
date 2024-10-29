@@ -23,6 +23,3 @@ def create_assignor_user(sender, instance, created, **kwargs):
         # Link the User to the Assignor instance
         instance.user = user
         instance.save()
-
-        # Optionally, log the username and password, send an email to the assignor, etc.
-        print(f'Username: {user.username}, Password: {password}')
