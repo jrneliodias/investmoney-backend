@@ -2,7 +2,7 @@ from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
 from django.urls import reverse
 from drawee.models import PreRegister
-from assignor.models import Procedure, ProcedureCategory
+from assignor.models import Procedure, ProcedureCategory, PreRegisterProcedure
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -19,6 +19,10 @@ class PreRegisterFilterTest(APITestCase):
 
         self.access_token = str(refresh.access_token)
 
+        # Authenticate the client using the JWT token
+        self.client.credentials(
+            HTTP_AUTHORIZATION='Bearer ' + self.access_token)
+
         self.category = ProcedureCategory.objects.create(
             name="Test Category"
         )
@@ -31,27 +35,31 @@ class PreRegisterFilterTest(APITestCase):
             price=100.00
         )
 
-        # Authenticate the client using the JWT token
-        self.client.credentials(
-            HTTP_AUTHORIZATION='Bearer ' + self.access_token)
-        # Authenticate the client
-        # self.client.force_authenticate(user=self.user)
-        # Base valid payload for PreRegister
-        PreRegister.objects.create(
+        self.pre_register = PreRegister.objects.create(
             name="John Doe",
             email="john@example.com",
             cpf="00913404209",
             phone="1234567890",
             status="pending",
-            procedure=self.procedure
+
         )
-        PreRegister.objects.create(
+        self.pre_register_procedure = PreRegisterProcedure.objects.create(
+            pre_register=self.pre_register,
+            procedure=self.procedure,
+            quantity=1
+        )
+        self.pre_register_2 = PreRegister.objects.create(
             name="Jane Doe",
             email="jane@example.com",
             cpf="13404209009",
             phone="0987654321",
             status="registred",
-            procedure=self.procedure
+
+        )
+        self.pre_register_procedure_2 = PreRegisterProcedure.objects.create(
+            pre_register=self.pre_register_2,
+            procedure=self.procedure,
+            quantity=3
         )
 
     def test_filter_by_cpf(self):
