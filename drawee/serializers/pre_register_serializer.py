@@ -30,8 +30,6 @@ class PreRegisterWriteSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
     def validate_procedures(self, value):
-        print('value', value)
-        print('type of procedure', type(value[0]['procedure']))
         """ Ensure the procedures are provided and valid. """
         if not value:
             raise serializers.ValidationError(
@@ -70,7 +68,6 @@ class PreRegisterWriteSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def create(self, validated_data):
         validated_data['register_link'] = f"https://example.com/register/{uuid.uuid4()}"
-        print('validated_data', validated_data)
         procedures_data = validated_data.pop('pre_register_procedures', [])
         pre_register = PreRegister.objects.create(**validated_data)
 
@@ -91,34 +88,71 @@ class PreRegisterWriteSerializer(serializers.ModelSerializer):
 
     def _update_pre_register_procedures(self, pre_register, procedures_data):
         """Update or create PreRegisterProcedure instances for the PreRegister."""
+        # print("\n=== START: Updating PreRegister Procedures ===\n")
+
+        # #Print the incoming procedures data
+        # print("procedures_data (incoming):", procedures_data)
+
         # Get current procedures related to the pre_register
         existing_procedures = {
-            proc.id: proc for proc in pre_register.pre_register_procedures.all()}
-        incoming_procedures = {proc_data.get(
-            'id'): proc_data for proc_data in procedures_data}
+            proc.procedure.id: proc for proc in pre_register.pre_register_procedures.all()
+        }
+        # print("\nExisting procedures for the PreRegister:")
+        for proc_id, proc in existing_procedures.items():
+            # print(f" - Procedure ID: {proc_id}, Quantity: {proc.quantity}")
+            pass
+
+        # Prepare incoming procedures dictionary keyed by procedure.id
+        incoming_procedures = {
+            proc_data['procedure'].id: proc_data for proc_data in procedures_data
+        }
+        # print("\nIncoming procedures (processed):")
+        for proc_id, proc_data in incoming_procedures.items():
+            # print(f" - Procedure ID: {proc_id}, Data: {proc_data}")
+            pass
 
         # Update or create procedures
         for procedure_id, procedure_data in incoming_procedures.items():
+            # print("\nProcessing Procedure ID:", procedure_id)
+            # print("Procedure Data:", procedure_data)
+
             if procedure_id and procedure_id in existing_procedures:
                 # Update existing procedure
                 procedure_instance = existing_procedures[procedure_id]
-                procedure_instance.quantity = procedure_data.get(
-                    'quantity', procedure_instance.quantity)
-                procedure_instance.procedure = procedure_data.get(
-                    'procedure', procedure_instance.procedure)
+                old_quantity = procedure_instance.quantity
+                old_procedure = procedure_instance.procedure
+
+                new_quantity = procedure_data.get('quantity', old_quantity)
+                new_procedure = procedure_data.get('procedure', old_procedure)
+
+                # #Print current values and updates
+                # print("Updating existing procedure:")
+                # print(
+                # f" - Old Quantity: {old_quantity}, New Quantity: {new_quantity}")
+                # print(
+                # f" - Old Procedure: {old_procedure}, New Procedure: {new_procedure}")
+
+                procedure_instance.quantity = new_quantity
+                procedure_instance.procedure = new_procedure
                 procedure_instance.save()
+
+                # print("Procedure updated successfully.")
             else:
                 # Create new procedure
+                # print("Creating new procedure with data:", procedure_data)
                 PreRegisterProcedure.objects.create(
-                    pre_register=pre_register, **procedure_data)
+                    pre_register=pre_register, **procedure_data
+                )
+                # print("New procedure created successfully.")
 
-        # Delete procedures that are no longer provided in the incoming data
-        procedure_ids_to_keep = [proc_data.get(
-            'id') for proc_data in procedures_data if proc_data.get('id')]
-        procedures_to_delete = [proc for proc_id, proc in existing_procedures.items(
-        ) if proc_id not in procedure_ids_to_keep]
-        for procedure in procedures_to_delete:
-            procedure.delete()
+        # #Print the final status of all procedures for the pre_register
+        # print("\n=== Final Procedures for PreRegister ===")
+        for proc in pre_register.pre_register_procedures.all():
+            # print(
+            # f" - Procedure ID: {proc.procedure.id}, Quantity: {proc.quantity}")
+            pass
+
+        # print("\n=== END: Updating PreRegister Procedures ===\n")
 
     def _update_pre_register_core(self, instance, validated_data):
         instance.name = validated_data.get('name', instance.name)
