@@ -38,6 +38,11 @@ class ProcedureUpdateView(generics.RetrieveUpdateAPIView):
         AssignorPermission
     )
 
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return ProcedureDetailSerializer
+
+        return ProcedureSerializer
+
     queryset = Procedure.objects.all()
-    serializer_class = ProcedureSerializer
     lookup_field = 'id'

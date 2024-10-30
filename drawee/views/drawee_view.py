@@ -1,6 +1,6 @@
 from rest_framework import generics, permissions, serializers, filters
 from drawee.models import Person
-from drawee.serializers import PersonSerializer
+from drawee.serializers.person_serializer import PersonSerializer
 from drawee.permissions import DraweePermission
 from django.db import IntegrityError
 from drf_yasg.utils import swagger_auto_schema

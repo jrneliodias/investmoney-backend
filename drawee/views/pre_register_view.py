@@ -1,7 +1,7 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from drawee.models import PreRegister
-from drawee.serializers import PreRegisterSerializer
+from drawee.serializers.pre_register_serializer import PreRegisterDetailsSerializer, PreRegisterWriteSerializer
 from drawee.permissions import DraweePermission
 from rest_framework.views import APIView
 from drf_yasg.utils import swagger_auto_schema
@@ -21,10 +21,16 @@ class PreRegisterView(generics.ListCreateAPIView):
         DraweePermission
     )
     queryset = PreRegister.objects.all()
-    serializer_class = PreRegisterSerializer
+
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend]
     filterset_class = PreRegisterFilter
+
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return PreRegisterDetailsSerializer
+
+        return PreRegisterWriteSerializer
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):
@@ -37,7 +43,13 @@ class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):
         DraweePermission
     )
     queryset = PreRegister.objects.all()
-    serializer_class = PreRegisterSerializer
+
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return PreRegisterDetailsSerializer
+
+        return PreRegisterWriteSerializer
+
     lookup_field = 'id'
 
 
