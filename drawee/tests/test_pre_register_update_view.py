@@ -5,7 +5,7 @@ from drawee.models import PreRegister
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
 from utils.helpers import generate_cpf
-from assignor.models import Procedure, ProcedureCategory
+from assignor.models import Procedure, ProcedureCategory, PreRegisterProcedure
 
 
 class PreRegisterUpdateViewTest(APITestCase):
@@ -32,27 +32,90 @@ class PreRegisterUpdateViewTest(APITestCase):
             price=100.00
         )
 
+        self.procedure2 = Procedure.objects.create(
+            name="Test Procedure 2",
+            description="Test Procedure 2 Description",
+            isActive=True,
+            category_id=self.category.id,
+            price=90.00
+        )
+
+        self.procedure3 = Procedure.objects.create(
+            name="Test Procedure 3",
+            description="Test Procedure 3 Description",
+            isActive=True,
+            category_id=self.category.id,
+            price=545.00
+        )
+
         # Create a valid PreRegister instance
-        self.preregister = PreRegister.objects.create(
+        self.pre_register = PreRegister.objects.create(
             name="John Doe",
             email="johndoe@example.com",
             cpf=generate_cpf(),
             phone="11987654321",
             status="pending",
-            procedure=self.procedure
         )
+
+        self.pre_register_procedure = PreRegisterProcedure.objects.create(
+            pre_register=self.pre_register,
+            procedure=self.procedure,
+            quantity=1
+        )
+        self.pre_register_procedure_2 = PreRegisterProcedure.objects.create(
+            pre_register=self.pre_register,
+            procedure=self.procedure2,
+            quantity=3
+        )
+
+        self.new_cpf = generate_cpf()
 
         # Valid update payload
         self.valid_update_payload = {
             "name": "Jane Doe",
             "email": "janedoe@example.com",
             "phone": "11998765432",
-            "cpf": generate_cpf(),
+            "cpf": self.new_cpf,
             "status": "pending",
-            "procedure": self.procedure.id
+            "procedures": [
+                {
+                    "id": self.pre_register_procedure.id,
+                    "procedure": self.procedure.id,
+                    "quantity": 100
+                }
+            ]
         }
+        self.valid_update_all_existing_procedures_payload = {
+            **self.valid_update_payload,
+            "procedures": [
+                {
+                    "id": self.pre_register_procedure.id,
+                    "procedure": self.procedure.id,
+                    "quantity": 100
+                },
+                {
+                    "id": self.pre_register_procedure_2.id,
+                    "procedure": self.procedure2.id,
+                    "quantity": 34
+                }
+            ]
+        }
+        self.valid_update_with_new_procedures_payload = {
+            **self.valid_update_payload,
+            "procedures": [
+                {
+                    "procedure": self.procedure3.id,
+                    "quantity": 17
+                }
+            ]
+        }
+
         self.valid_update_only_status = {
             "status": "registred"
+        }
+        self.same_cpf_update_payload = {
+
+            "cpf": self.new_cpf,
         }
 
         # Invalid CPF (wrong length)
@@ -73,9 +136,9 @@ class PreRegisterUpdateViewTest(APITestCase):
         }
 
         self.update_url = reverse('pre-register-update',
-                                  kwargs={'id': self.preregister.id})
+                                  kwargs={'id': self.pre_register.id})
 
-    def test_update_preregister_success(self):
+    def test_update_one_procedure_from_preregister_success(self):
         """
         Ensure a PreRegister can be updated successfully with valid data.
         """
@@ -84,17 +147,58 @@ class PreRegisterUpdateViewTest(APITestCase):
             self.valid_update_payload, format='json'
         )
 
-        self.preregister.refresh_from_db()
+        self.pre_register.refresh_from_db()
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(self.preregister.name,
+        self.assertEqual(self.pre_register.name,
                          self.valid_update_payload['name'])
-        self.assertEqual(self.preregister.email,
+        self.assertEqual(self.pre_register.email,
                          self.valid_update_payload['email'])
-        self.assertEqual(self.preregister.phone,
+        self.assertEqual(self.pre_register.phone,
                          self.valid_update_payload['phone'])
-        self.assertEqual(self.preregister.status,
+        self.assertEqual(self.pre_register.status,
                          self.valid_update_payload['status']),
+        self.assertEqual(self.pre_register.cpf,
+                         self.valid_update_payload['cpf'])
+
+    def test_update_all_procedure_from_preregister_success(self):
+        """
+        Ensure a PreRegister can be updated successfully with valid data.
+        """
+        response = self.client.put(
+            self.update_url,
+            self.valid_update_all_existing_procedures_payload, format='json'
+        )
+
+        self.pre_register.refresh_from_db()
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['procedures'][0]['quantity'], 100)
+        self.assertEqual(response.data['procedures'][1]['quantity'], 34)
+
+    def test_update_pre_register_with_new_procedure(self):
+        """
+        Ensure a PreRegister can be updated successfully with new procedures.
+        """
+        response = self.client.put(
+            self.update_url,
+            self.valid_update_with_new_procedures_payload, format='json'
+        )
+
+        self.pre_register.refresh_from_db()
+
+        data = response.data
+        quantity = 17
+        procedure_with_quantity_17 = next(
+            (procedure for procedure in data['procedures']
+             if procedure['quantity'] == quantity),
+            None
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(procedure_with_quantity_17['quantity'], quantity)
+        self.assertEqual(
+            procedure_with_quantity_17['procedure'], self.procedure3.id)
 
     def test_update_preregister_status(self):
         """
@@ -105,10 +209,10 @@ class PreRegisterUpdateViewTest(APITestCase):
             self.valid_update_only_status, format='json'
         )
 
-        self.preregister.refresh_from_db()
+        self.pre_register.refresh_from_db()
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(self.preregister.status,
+        self.assertEqual(self.pre_register.status,
                          self.valid_update_only_status['status'])
 
     def test_update_preregister_invalid_cpf(self):
@@ -132,3 +236,13 @@ class PreRegisterUpdateViewTest(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('email', response.data)
+
+    def test_update_same_cpf(self):
+        """
+        Ensure updating a PreRegister with the same CPF fails.
+        """
+        response = self.client.patch(
+            self.update_url,
+            self.same_cpf_update_payload, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)

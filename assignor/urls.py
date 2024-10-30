@@ -1,7 +1,14 @@
 from django.urls import path
-from assignor.views.assignor_views import AssignorCreateListView, AssignorUpdateView
-from assignor.views.procedure_category_views import ProcedureCategoryCreateListView, ProcedureCategoryUpdateView
-from assignor.views.procedures_views import ProcedureUpdateView, ProcedureCreateListView
+from assignor.views import (
+    AssignorUpdateView,
+    AssignorCreateListView,
+    ProcedureUpdateView,
+    ProcedureCreateListView,
+    ProcedureCategoryUpdateView,
+    ProcedureCategorySummaryView,
+    ProcedureCategoryCreateListView,
+)
+
 urlpatterns = [
     path('assignor/',
          AssignorCreateListView.as_view(),
@@ -27,5 +34,9 @@ urlpatterns = [
          ProcedureUpdateView.as_view(),
          name='procedure-update'
          ),
+    path('assignor/procedure-category/summary/',
+         ProcedureCategorySummaryView.as_view(),
+         name='procedure-category-summary'
+         )
 
 ]

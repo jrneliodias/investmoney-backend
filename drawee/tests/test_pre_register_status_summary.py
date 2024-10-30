@@ -1,7 +1,7 @@
 from rest_framework.test import APITestCase
 from django.urls import reverse
 from drawee.models import PreRegister
-from assignor.models import Procedure, ProcedureCategory
+from assignor.models import Procedure, ProcedureCategory, PreRegisterProcedure
 
 
 class PreRegisterStatusCountViewTest(APITestCase):
@@ -20,26 +20,45 @@ class PreRegisterStatusCountViewTest(APITestCase):
         )
 
         # Create some PreRegister instances with different statuses
-        PreRegister.objects.create(
+        self.pre_register = PreRegister.objects.create(
             name="John Doe",
             email="john@example.com",
-            cpf="12345678901",
+            cpf="00913404209",
+            phone="1234567890",
             status="pending",
-            procedure=self.procedure,
+
         )
-        PreRegister.objects.create(
+        self.pre_register_procedure = PreRegisterProcedure.objects.create(
+            pre_register=self.pre_register,
+            procedure=self.procedure,
+            quantity=1
+        )
+        self.pre_register_2 = PreRegister.objects.create(
             name="Jane Doe",
             email="jane@example.com",
-            cpf="23456789012",
+            cpf="13404209009",
+            phone="0987654321",
             status="registred",
-            procedure=self.procedure,
+
         )
-        PreRegister.objects.create(
+        self.pre_register_procedure_2 = PreRegisterProcedure.objects.create(
+            pre_register=self.pre_register_2,
+            procedure=self.procedure,
+            quantity=3
+        )
+
+        self.pre_register_3 = PreRegister.objects.create(
             name="Mike Smith",
             email="mike@example.com",
             cpf="34567890123",
             status="rejected",
+
+        )
+
+        self.pre_register_procedure_3 = PreRegisterProcedure.objects.create(
+            pre_register=self.pre_register_3,
             procedure=self.procedure,
+            quantity=3
         )
 
     def test_get_pre_register_status_count(self):

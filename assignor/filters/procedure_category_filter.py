@@ -18,6 +18,5 @@ class ProcedureCategoryFilter(django_filters.FilterSet):
         Filter the queryset by matching value in any of the specified fields.
         """
         return queryset.filter(
-            Q(name__icontains=value) |
-            Q(category__name__icontains=value)
+            Q(name__icontains=value)
         )

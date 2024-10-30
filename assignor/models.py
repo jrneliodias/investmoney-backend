@@ -58,3 +58,18 @@ class Procedure(models.Model):
     class Meta:
         verbose_name = _('Procedimento')
         verbose_name_plural = _('Procedimentos')
+
+
+class PreRegisterProcedure(models.Model):
+    pre_register = models.ForeignKey('drawee.PreRegister', on_delete=models.CASCADE,
+                                     related_name='pre_register_procedures', verbose_name=_('Pré-cadastro'))
+    procedure = models.ForeignKey('assignor.Procedure', on_delete=models.CASCADE,
+                                  related_name='pre_register_procedures', verbose_name=_('Procedimento'))
+    quantity = models.IntegerField(verbose_name=_('Quantidade'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _('Pré-cadastro de Procedimento')
+        verbose_name_plural = _('Pré-cadastros de Procedimentos')
+        unique_together = ('pre_register', 'procedure')
