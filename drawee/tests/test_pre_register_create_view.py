@@ -11,12 +11,15 @@ from utils.helpers import generate_cpf
 class PreRegisterCreateListViewTest(APITestCase):
     def setUp(self):
         self.client = APIClient()
-        # Authenticate the client using force_authenticate
 
         self.user = User.objects.create_user(
             username='jrneliodias', password='admin@2024')
         refresh = RefreshToken.for_user(self.user)
         self.access_token = str(refresh.access_token)
+
+        # Authenticate the client using the JWT token
+        self.client.credentials(
+            HTTP_AUTHORIZATION='Bearer ' + self.access_token)
 
         self.category = ProcedureCategory.objects.create(
             name="Test Category"
@@ -29,20 +32,39 @@ class PreRegisterCreateListViewTest(APITestCase):
             category_id=self.category.id,
             price=100.00
         )
+        self.procedure2 = Procedure.objects.create(
+            name="Test Procedure 2",
+            description="Test Procedure 2 Description",
+            isActive=True,
+            category_id=self.category.id,
+            price=90.00
+        )
 
-        # Authenticate the client using the JWT token
-        self.client.credentials(
-            HTTP_AUTHORIZATION='Bearer ' + self.access_token)
-        # Authenticate the client
-        # self.client.force_authenticate(user=self.user)
-        # Base valid payload for PreRegister
         self.valid_preregister_payload = {
             "name": "John Doe",
             "email": "johndoe@example.com",
             "cpf": generate_cpf(),  # A valid CPF
             "phone": "11987654321",
             "status": "pending",
-            "procedure": self.procedure.id
+            "procedures": [{
+                "procedure": self.procedure.id,
+                "quantity": 1
+            }]
+        }
+        self.valid_preregister_multiple_procedures_payload = {
+            "name": "John Doe",
+            "email": "johndoe@example.com",
+            "cpf": generate_cpf(),  # A valid CPF
+            "phone": "11987654321",
+            "status": "pending",
+            "procedures": [{
+                "procedure": self.procedure2.id,
+                "quantity": 32
+            },
+                {
+                "procedure": self.procedure.id,
+                "quantity": 1
+            }]
         }
 
         # Invalid CPF (invalid because it has fewer than 11 characters)
@@ -74,6 +96,15 @@ class PreRegisterCreateListViewTest(APITestCase):
         """
         response = self.client.post(
             reverse('pre-register-create-list'), self.valid_preregister_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(PreRegister.objects.count(), 1)
+
+    def test_create_preregister_multiples_procedures_success(self):
+        """
+        Ensure a PreRegister can be created successfully with valid data.
+        """
+        response = self.client.post(
+            reverse('pre-register-create-list'), self.valid_preregister_multiple_procedures_payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(PreRegister.objects.count(), 1)
 
