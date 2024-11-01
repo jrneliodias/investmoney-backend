@@ -12,6 +12,7 @@ procedures_category_summary_response = {
                         type=openapi.TYPE_ARRAY,
                         items=openapi.Schema(
                             type=openapi.TYPE_OBJECT, properties={
+                                'id': openapi.Schema(type=openapi.TYPE_INTEGER),
                                 'category': openapi.Schema(type=openapi.TYPE_STRING),
                                 'procedure_count': openapi.Schema(type=openapi.TYPE_INTEGER)
                             }
@@ -25,10 +26,12 @@ procedures_category_summary_response = {
         examples={
             'application/json': {
                 'summary': [{
+                    "id": 1,
                     "category": "visualize mission-critical schemas",
                     "procedure_count": 1
                 },
                     {
+                    "id": 2,
                     "category": "leverage revolutionary e-business",
                     "procedure_count": 1
                 }

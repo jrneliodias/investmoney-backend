@@ -6,8 +6,9 @@ from django.db.models import Q
 class ProcedureFilter(django_filters.FilterSet):
     name = django_filters.CharFilter(
         field_name='name', lookup_expr='icontains')
-    category = django_filters.CharFilter(
+    category_name = django_filters.CharFilter(
         field_name='category__name', lookup_expr='icontains')
+    isActive = django_filters.BooleanFilter(field_name='isActive')
 
     q = django_filters.CharFilter(
         method='filter_by_name_or_category__name',
@@ -15,7 +16,7 @@ class ProcedureFilter(django_filters.FilterSet):
 
     class Meta:
         model = Procedure
-        fields = ['name', 'category__name']
+        fields = ['name', 'category_name', 'isActive']
 
     def filter_by_name_or_category__name(self, queryset, name, value):
         """

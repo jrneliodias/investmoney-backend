@@ -68,6 +68,7 @@ class ProcedureCategorySummaryView(APIView):
 
         summary = [
             {
+                'id': category.id,
                 'category': category.name,
                 'procedure_count': category.procedure_count
             }
