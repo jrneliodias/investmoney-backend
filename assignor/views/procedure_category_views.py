@@ -9,6 +9,7 @@ from utils.inspector import LimitOffsetPaginatorInspectorClass
 from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.procedure_category_filter import ProcedureCategoryFilter
 from rest_framework.views import APIView
+from assignor.schemas import procedures_category_summary_response
 from django.db.models import Sum, Count
 
 
@@ -46,26 +47,38 @@ class ProcedureCategorySummaryView(APIView):
         AssignorPermission
     )
 
+    @swagger_auto_schema(responses=procedures_category_summary_response)
     def get(self, request, *args, **kwargs):
-        all_procedure_categories = ProcedureCategory.objects.all()
 
-        procedure_count = Procedure.objects.all().count()
+        total_procedures = Procedure.objects.all().count()
 
-        # Get the total number of procedures per category. Summarize the result
-        categories_with_procedure_count = ProcedureCategory.objects.annotate(
-            procedure_count=Count('procedures'))
+        total_active_procedures = (
+            Procedure.objects
+            .filter(isActive=True)
+            .count()
+        )
 
-        # Print the result for each category
-        for category in categories_with_procedure_count:
-            print(
-                f"Category: {category.name}, Procedure Count: {category.procedure_count}")
+        total_inactive_procedures = total_procedures - total_active_procedures
 
-        procedure_categories_summary = {
-            category.name: 0 for category in all_procedure_categories}
+        categories_with_procedure_count = (
+            ProcedureCategory.objects
+            .annotate(procedure_count=Count('procedures'))
+            .order_by('-procedure_count')
+        )
 
-        for category in categories_with_procedure_count:
-            procedure_categories_summary[category.name] = category.procedure_count
+        summary = [
+            {
+                'category': category.name,
+                'procedure_count': category.procedure_count
+            }
+            for category in categories_with_procedure_count
+        ]
 
-        procedure_categories_summary['total_procedures'] = procedure_count
+        response_data = {
+            "summary": summary,
+            "total_procedures": total_procedures,
+            "total_active_procedures": total_active_procedures,
+            "total_inactive_procedures": total_inactive_procedures
+        }
 
-        return Response(procedure_categories_summary, status=status.HTTP_200_OK)
+        return Response(response_data, status=status.HTTP_200_OK)
