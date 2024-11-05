@@ -10,7 +10,8 @@ from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.procedure_category_filter import ProcedureCategoryFilter
 from rest_framework.views import APIView
 from assignor.schemas import procedures_category_summary_response
-from django.db.models import Sum, Count
+from django.db.models import Count
+from django.db import IntegrityError, DatabaseError
 
 
 class ProcedureCategoryCreateListView(generics.ListCreateAPIView):
@@ -29,6 +30,21 @@ class ProcedureCategoryCreateListView(generics.ListCreateAPIView):
     filter_backends = [DjangoFilterBackend]
     filterset_class = ProcedureCategoryFilter
 
+    def post(self, request, *args, **kwargs):
+        serializer = ProcedureCategorySerializer(data=request.data)
+        if serializer.is_valid():
+            try:
+                serializer.save()
+                return Response(serializer.data, status=status.HTTP_201_CREATED)
+            except IntegrityError as e:
+                return Response(
+                    {"error": f"Procedure category with name '{request.data.get('name')}' already exists."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            except Exception as e:
+                return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 class ProcedureCategoryUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
@@ -39,6 +55,25 @@ class ProcedureCategoryUpdateView(generics.RetrieveUpdateAPIView):
     queryset = ProcedureCategory.objects.all()
     serializer_class = ProcedureCategorySerializer
     lookup_field = 'id'
+
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop('partial', False)
+        instance = self.get_object()
+        searializer = self.get_serializer(
+            instance, data=request.data, partial=partial)
+
+        if searializer.is_valid():
+            try:
+                searializer.save()
+                return Response(searializer.data, status=status.HTTP_200_OK)
+            except IntegrityError as e:
+                return Response(
+                    {"error": f"Procedure category with name '{request.data.get('name')}' already exists."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            except Exception as e:
+                return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(searializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class ProcedureCategorySummaryView(APIView):
