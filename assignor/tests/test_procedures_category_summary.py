@@ -47,7 +47,7 @@ class ProcedureCategorySummaryTest(APITestCase):
         )
 
         self.procedure_3 = Procedure.objects.create(
-            name="Facial Cleanse",
+            name="Facial Massage",
             description="Deep concentrate of the skin",
             isActive=True,
             category_id=self.category_2.id,
@@ -55,7 +55,7 @@ class ProcedureCategorySummaryTest(APITestCase):
         )
 
         self.procedure_4 = Procedure.objects.create(
-            name="Facial Wash",
+            name="Facial Exfoliation",
             description="Deep concentrate of the skin",
             isActive=False,
             category_id=self.category_3.id,
