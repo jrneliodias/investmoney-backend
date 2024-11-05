@@ -38,7 +38,7 @@ class ProcedureCategoryCreateListView(generics.ListCreateAPIView):
                 return Response(serializer.data, status=status.HTTP_201_CREATED)
             except IntegrityError as e:
                 return Response(
-                    {"error": f"Procedure category with name '{request.data.get('name')}' already exists."},
+                    {"error": f"Procedure category with name '{request.data.get('name').strip()}' already exists."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
             except Exception as e:

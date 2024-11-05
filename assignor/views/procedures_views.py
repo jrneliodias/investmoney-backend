@@ -1,4 +1,4 @@
-from rest_framework import generics, permissions
+from rest_framework import generics, permissions, status
 from assignor.permissions import AssignorPermission
 from assignor.models import Procedure
 from assignor.serializers.procedure_serializer import ProcedureSerializer, ProcedureDetailSerializer
@@ -7,6 +7,8 @@ from drf_yasg.utils import swagger_auto_schema
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.procedure_filter import ProcedureFilter
+from rest_framework.response import Response
+from django.db import IntegrityError, DatabaseError
 
 
 class ProcedureCreateListView(generics.ListCreateAPIView):
@@ -31,12 +33,29 @@ class ProcedureCreateListView(generics.ListCreateAPIView):
 
         return ProcedureSerializer
 
+    def post(self, request, *args, **kwargs):
+        serializer = ProcedureSerializer(data=request.data)
+        if serializer.is_valid():
+            try:
+                serializer.save()
+                return Response(serializer.data, status=status.HTTP_201_CREATED)
+            except IntegrityError as e:
+                return Response(
+                    {"error": f"Procedure with name '{request.data.get('name').strip()}' already exists."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            except Exception as e:
+                return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 class ProcedureUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
         AssignorPermission
     )
+    queryset = Procedure.objects.all()
+    lookup_field = 'id'
 
     def get_serializer_class(self):
         if self.request.method == 'GET':
@@ -44,5 +63,21 @@ class ProcedureUpdateView(generics.RetrieveUpdateAPIView):
 
         return ProcedureSerializer
 
-    queryset = Procedure.objects.all()
-    lookup_field = 'id'
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop('partial', False)
+        instance = self.get_object()
+        searializer = self.get_serializer(
+            instance, data=request.data, partial=partial)
+
+        if searializer.is_valid():
+            try:
+                searializer.save()
+                return Response(searializer.data, status=status.HTTP_200_OK)
+            except IntegrityError as e:
+                return Response(
+                    {"error": f"Procedure category with name '{request.data.get('name')}' already exists."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            except Exception as e:
+                return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(searializer.errors, status=status.HTTP_400_BAD_REQUEST)
