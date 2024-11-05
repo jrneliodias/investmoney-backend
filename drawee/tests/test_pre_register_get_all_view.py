@@ -77,7 +77,7 @@ class PreRegisterListViewTest(APITestCase):
         self.assertEqual(response.data[0]['phone'], '11987654321')
         self.assertEqual(response.data[0]['status'], 'pending')
         self.assertEqual(
-            response.data[0]['procedures'][0]['procedure']['name'], 'Test Procedure')
+            response.data[0]['procedures'][0]['procedure']['name'], 'Test Procedure'.upper())
         self.assertEqual(
             response.data[0]['procedures'][0]['procedure']['price'], '100.00')
         self.assertEqual(
@@ -99,7 +99,7 @@ class PreRegisterListViewTest(APITestCase):
         self.assertEqual(response.data['phone'], '11987654321')
         self.assertEqual(response.data['status'], 'pending')
         self.assertEqual(
-            response.data['procedures'][0]['procedure']['name'], 'Test Procedure')
+            response.data['procedures'][0]['procedure']['name'], 'Test Procedure'.upper())
         self.assertEqual(
             response.data['procedures'][0]['procedure']['price'], '100.00')
         self.assertEqual(

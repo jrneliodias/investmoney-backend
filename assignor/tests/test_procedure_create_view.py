@@ -45,7 +45,7 @@ class ProcedureCreateTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
         # Verify the procedure was created with expected data
-        created_procedure = Procedure.objects.get(name="Facial Cleanse")
+        created_procedure = Procedure.objects.get(name="FACIAL CLEANSE")
         self.assertEqual(created_procedure.description,
                          "Deep cleansing of the skin")
         self.assertEqual(float(created_procedure.price), 50.00)
@@ -61,3 +61,19 @@ class ProcedureCreateTest(APITestCase):
 
         # Check that the request was successful and procedure created
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_create_procedure_with_duplicate_name(self):
+        # Data for the procedure to be created
+        Procedure.objects.create(
+            name="FACIAL CLEANSE",
+            description="Deep concentrate of the skin",
+            price=50.00,
+            isActive=True,
+            category=self.category
+        )
+
+        # Make POST request to create procedure
+        response_1 = self.client.post(
+            self.create_url, data=self.procedure_data, format='json')
+
+        self.assertEqual(response_1.status_code, status.HTTP_400_BAD_REQUEST)

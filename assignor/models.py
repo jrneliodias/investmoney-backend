@@ -25,9 +25,16 @@ class Assignor(models.Model):
 
 
 class ProcedureCategory(models.Model):
-    name = models.CharField(max_length=255, verbose_name=_('Nome'))
+    name = models.CharField(
+        max_length=255, verbose_name=_('Nome'), unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        # Transform to uppercase and remove extra whitespace
+        if self.name:
+            self.name = " ".join(self.name.upper().split())
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
@@ -38,7 +45,8 @@ class ProcedureCategory(models.Model):
 
 
 class Procedure(models.Model):
-    name = models.CharField(max_length=255, verbose_name=_('Nome'))
+    name = models.CharField(
+        max_length=255, verbose_name=_('Nome'), unique=True)
     description = models.TextField(verbose_name=_('Descrição'))
     price = models.DecimalField(
         max_digits=10, decimal_places=2, verbose_name=_('Preço'))
@@ -51,6 +59,12 @@ class Procedure(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        # Transform to uppercase and remove extra whitespace
+        if self.name:
+            self.name = " ".join(self.name.upper().split())
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name

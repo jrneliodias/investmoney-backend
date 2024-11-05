@@ -53,7 +53,7 @@ class ProcedureEditTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
         # Verify the procedure was edited with expected data
-        edited_procedure = Procedure.objects.get(name="Facial Cleanse")
+        edited_procedure = Procedure.objects.get(name="Facial Cleanse".upper())
         self.assertEqual(edited_procedure.description,
                          "Deep cleansing of the skin")
         self.assertEqual(float(edited_procedure.price), 50.00)
@@ -95,5 +95,26 @@ class ProcedureEditTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
         # Verify the procedure was edited with expected data
-        edited_procedure = Procedure.objects.get(name="Foot Cleanse")
-        self.assertEqual(edited_procedure.name, "Foot Cleanse")
+        edited_procedure = Procedure.objects.get(name="Foot Cleanse".upper())
+        self.assertEqual(edited_procedure.name, "Foot Cleanse".upper())
+
+    def test_update_procedure_name_with_procedure_name_already_exists(self):
+        # Data for the procedure to be edited
+        Procedure.objects.create(
+            name="Foot Cleanse",
+            description="Deep concentrate of the skin",
+            price=50.00,
+            isActive=True,
+            category=self.category
+        )
+
+        procedure_new_name = {
+            "name": "Foot Cleanse"
+        }
+
+        # Make POST request to edite procedure
+        response = self.client.patch(
+            self.edit_url, data=procedure_new_name, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("already exists", response.data["error"])
