@@ -58,6 +58,7 @@ class PersonSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
+        spouse_documents_data = []
 
         # Extract related data
         spouse_data = validated_data.pop('spouse', None)
@@ -72,9 +73,12 @@ class PersonSerializer(serializers.ModelSerializer):
         self._update_business(instance, business_data)
         self._update_address(instance, addresses_data)
         self._update_personal_documents(instance, personal_documents_data)
+
         if spouse_data:
             spouse_documents_data = spouse_data.pop('spouse_documents', [])
-            self._update_spouse_documents(instance, spouse_documents_data)
+
+        self._update_spouse_documents(instance, spouse_documents_data)
+
         self._update_spouse(instance, spouse_data)
 
         return instance
@@ -177,6 +181,9 @@ class PersonSerializer(serializers.ModelSerializer):
 
     def _update_spouse_documents(self, instance, spouse_documents_data):
 
+        if not spouse_documents_data:
+            return
+
         user_spouse = Spouse.objects.get(user=instance)
 
         """Update or create Personal Documents for the Person."""
@@ -198,7 +205,8 @@ class PersonSerializer(serializers.ModelSerializer):
                 )
                 # Update fields on the existing document
                 for key, value in document_data.items():
-                    setattr(personal_document, key, value)
+                    if value:
+                        setattr(personal_document, key, value)
                 personal_document.save()
 
             except PersonalDocument.DoesNotExist:
