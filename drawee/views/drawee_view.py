@@ -43,13 +43,18 @@ class DraweeCreateListView(generics.ListCreateAPIView):
             serializer.save()
         except IntegrityError as e:
             # Catch the duplicate key IntegrityError
-            if 'duplicate key value violates unique constraint' in str(e):
+            error_message = str(e)
+            if 'duplicate key value violates unique constraint' in error_message:
+
+                detail = (
+                    error_message
+                    .split('\nDETAIL: ')[-1]
+                    if '\n' in error_message
+                    else error_message
+                )
                 # Raise a custom response with a meaningful error message
                 raise serializers.ValidationError(
-                    {'error': 'A person with this identification already exists.'})
-            # Handle any other IntegrityError
-            raise serializers.ValidationError(
-                {'error': 'An integrity error occurred. Please check your data.'})
+                    {'error': detail})
 
 
 class DraweeUpdateView(generics.RetrieveUpdateAPIView):
@@ -62,5 +67,22 @@ class DraweeUpdateView(generics.RetrieveUpdateAPIView):
     lookup_field = 'id'
 
     def update(self, request, *args, **kwargs):
+        try:
+            return super().update(request, *args, **kwargs)
+        except IntegrityError as e:
+            # Catch the duplicate key IntegrityError
+            error_message = str(e)
+            if 'duplicate key value violates unique constraint' in error_message:
 
-        return super().update(request, *args, **kwargs)
+                detail = (
+                    error_message
+                    .split('\nDETAIL: ')[-1]
+                    if '\n' in error_message
+                    else error_message
+                )
+                # Raise a custom response with a meaningful error message
+                raise serializers.ValidationError(
+                    {'error': detail})
+            # Handle any other IntegrityError
+            raise serializers.ValidationError(
+                {'error': 'An integrity error occurred. Please check your data.'})
