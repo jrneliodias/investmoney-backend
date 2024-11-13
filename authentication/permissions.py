@@ -16,11 +16,15 @@ class IsAdmin(permissions.BasePermission):
 class IsAssignor(permissions.BasePermission):
 
     def has_permission(self, request, view):
+
         if not request.user.groups.filter(name='assignor').exists():
             return False
 
-        if view.__class__.__name__ == 'AssignorCreateListView' and request.method in ['POST']:
+        if view.__class__.__name__ == 'AssignorCreateListView' and request.method in ['POST', 'DELETE']:
             return False
+
+        if view.__class__.__name__ == 'AssignorUpdateView' and request.method in ['PUT', 'PATCH']:
+            return True
 
         return request.method in permissions.SAFE_METHODS or view.__class__.__name__ in ['DraweeListCreateView', 'DraweeUpdateView']
 

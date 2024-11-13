@@ -33,7 +33,7 @@ class AssignorCreateListView(generics.ListCreateAPIView):
 class AssignorUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        IsAdminOrAssignorOrDrawee
+        IsAdmin | IsAssignor
     )
     queryset = Assignor.objects.all()
     serializer_class = AssignorSerializer
