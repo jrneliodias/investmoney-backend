@@ -1,9 +1,12 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.models import User
 # Create your models here.
 
 
 class Assignor(models.Model):
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='assignor_profile', verbose_name=_('Usuário'))
     fantasy_name = models.CharField(
         max_length=255, verbose_name=_('Nome Fantasia'))
     social_reason = models.CharField(
@@ -45,6 +48,12 @@ class ProcedureCategory(models.Model):
 
 
 class Procedure(models.Model):
+    assignor = models.ForeignKey(
+        'assignor.Assignor',
+        on_delete=models.CASCADE,
+        related_name='procedures',
+        verbose_name=_('Cedente'),
+    )
     name = models.CharField(
         max_length=255, verbose_name=_('Nome'), unique=True)
     description = models.TextField(verbose_name=_('Descrição'))

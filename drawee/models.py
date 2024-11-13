@@ -5,6 +5,7 @@ from utils.constants.issuing_institutions import ISSUING_INSTITUTIONS
 from utils.constants.list_of_countries import COUNTRIES
 from utils.constants.marital_status import MARITAL_STATUS
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.models import User
 
 
 class Contract(models.Model):
@@ -151,6 +152,8 @@ class Address(models.Model):
 
 
 class Drawee(models.Model):
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='drawee_profile', verbose_name=_('Usuário'))
     status = models.CharField(max_length=50, choices=(
         ('pending', 'Pending'), ('accepted', 'Accepted'), ('rejected', 'Rejected')), default='pending', verbose_name=_('Status'))
     person = models.OneToOneField(
