@@ -1,5 +1,4 @@
 from rest_framework import generics, permissions, status
-from assignor.permissions import AssignorPermission
 from assignor.models import Procedure
 from assignor.serializers.procedure_serializer import ProcedureSerializer, ProcedureDetailSerializer
 from utils.pagination import CustomPagination
@@ -8,13 +7,14 @@ from utils.inspector import LimitOffsetPaginatorInspectorClass
 from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.procedure_filter import ProcedureFilter
 from rest_framework.response import Response
-from django.db import IntegrityError, DatabaseError
+from django.db import IntegrityError
+from authentication.permissions import IsAdminOrAssignorOrDrawee
 
 
 class ProcedureCreateListView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        AssignorPermission
+        IsAdminOrAssignorOrDrawee
     )
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
@@ -52,7 +52,7 @@ class ProcedureCreateListView(generics.ListCreateAPIView):
 class ProcedureUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        AssignorPermission
+        IsAdminOrAssignorOrDrawee
     )
     queryset = Procedure.objects.all()
     lookup_field = 'id'

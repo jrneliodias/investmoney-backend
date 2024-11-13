@@ -11,24 +11,25 @@ from assignor.filters.procedure_category_filter import ProcedureCategoryFilter
 from rest_framework.views import APIView
 from assignor.schemas import procedures_category_summary_response
 from django.db.models import Count
-from django.db import IntegrityError, DatabaseError
+from django.db import IntegrityError
+from authentication.permissions import IsAdminOrAssignorOrDrawee
 
 
 class ProcedureCategoryCreateListView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        AssignorPermission
+        IsAdminOrAssignorOrDrawee
     )
-
-    @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
 
     queryset = ProcedureCategory.objects.all()
     serializer_class = ProcedureCategorySerializer
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend]
     filterset_class = ProcedureCategoryFilter
+
+    @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
         serializer = ProcedureCategorySerializer(data=request.data)
