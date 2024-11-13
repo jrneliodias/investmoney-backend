@@ -6,21 +6,14 @@ from assignor.models import Assignor
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.test import TestCase
+from authentication.tests import BaseUserSetup
 
 
-class AssignorCreateListViewTest(APITestCase):
+class AssignorCreateListViewTest(BaseUserSetup):
     def setUp(self):
-        self.client = APIClient()
-        # Authenticate the client using force_authenticate
+        super().setUp()
 
-        self.user = User.objects.create_user(
-            username='jrneliodias', password='admin@2024')
-        refresh = RefreshToken.for_user(self.user)
-        self.access_token = str(refresh.access_token)
-
-        # Authenticate the client using the JWT token
-        self.client.credentials(
-            HTTP_AUTHORIZATION='Bearer ' + self.access_token)
+        self.authenticate(self.admin_user)
 
         self.valid_assignor_payload = {
             "fantasy_name": "Invest Money",
