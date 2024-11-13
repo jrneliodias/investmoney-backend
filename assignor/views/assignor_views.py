@@ -5,13 +5,13 @@ from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
 
 from utils.inspector import LimitOffsetPaginatorInspectorClass
-from authentication.permissions import IsAdminOrAssignorOrDrawee
+from authentication.permissions import IsAdminOrAssignorOrDrawee, IsAdmin, IsAssignor
 
 
 class AssignorCreateListView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        IsAdminOrAssignorOrDrawee
+        IsAdmin | IsAssignor
     )
     queryset = Assignor.objects.all()
     serializer_class = AssignorSerializer
@@ -19,9 +19,11 @@ class AssignorCreateListView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
+            return Assignor.objects.all()
         if user.groups.filter(name='assignor').exists():
             return Assignor.objects.filter(user=user)
-        return super().get_queryset()
+        return Assignor.objects.none()
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):
@@ -39,6 +41,8 @@ class AssignorUpdateView(generics.RetrieveUpdateAPIView):
 
     def get_queryset(self):
         user = self.request.user
+        if user.groups.filter(name='admin').exists():
+            return Assignor.objects.all()
         if user.groups.filter(name='assignor').exists():
             return Assignor.objects.filter(user=user)
-        return super().get_queryset()
+        return Assignor.objects.none()
