@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 from assignor.schemas import procedures_category_summary_response
 from django.db.models import Count
 from django.db import IntegrityError
-from authentication.permissions import IsAdminOrAssignorOrDrawee, IsAdmin, IsAssignor
+from authentication.permissions import IsAdmin, IsAssignor
 
 
 class ProcedureCategoryCreateListView(generics.ListCreateAPIView):

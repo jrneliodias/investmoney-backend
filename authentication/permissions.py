@@ -26,13 +26,7 @@ class IsAssignor(permissions.BasePermission):
         if view.__class__.__name__ == 'AssignorUpdateView' and request.method in ['PUT', 'PATCH']:
             return True
 
-        if view.__class__.__name__ in ['DraweeListCreateView', 'DraweeUpdateView']:
-            return True
-
-        if view.__class__.__name__ in ['ProcedureCategoryCreateListView', 'ProcedureCategoryUpdateView']:
-            return True
-
-        return False
+        return True
 
     def has_object_permission(self, request, view, obj):
         if not request.user.groups.filter(name='assignor').exists():
@@ -40,6 +34,9 @@ class IsAssignor(permissions.BasePermission):
 
         if isinstance(obj, ProcedureCategory):
             return request.method != 'DELETE'
+
+        if isinstance(obj, Procedure) and obj.assignor.user == request.user:
+            return request.method in ['GET', 'PUT', 'PATCH']
 
         if isinstance(obj, Assignor) and obj.user == request.user:
             return request.method in ['GET', 'PUT', 'PATCH']

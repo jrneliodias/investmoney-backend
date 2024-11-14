@@ -1,5 +1,5 @@
 from rest_framework import generics, permissions, status
-from assignor.models import Procedure
+from assignor.models import Procedure, Assignor
 from assignor.serializers.procedure_serializer import ProcedureSerializer, ProcedureDetailSerializer
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
@@ -8,20 +8,25 @@ from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.procedure_filter import ProcedureFilter
 from rest_framework.response import Response
 from django.db import IntegrityError
-from authentication.permissions import IsAdminOrAssignorOrDrawee
+from authentication.permissions import IsAdmin, IsAssignor
 
 
 class ProcedureCreateListView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        IsAdminOrAssignorOrDrawee
+        (IsAdmin | IsAssignor)
     )
 
-    @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
-    def get(self, request, *args, **kwargs):
-        return super().get(request, *args, **kwargs)
-
     queryset = Procedure.objects.all()
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
+            return Procedure.objects.all()
+        if user.groups.filter(name='assignor').exists():
+            assignor = Assignor.objects.get(user=user)
+            return Procedure.objects.filter(assignor=assignor)
+        return Procedure.objects.none()
 
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend]
@@ -32,6 +37,10 @@ class ProcedureCreateListView(generics.ListCreateAPIView):
             return ProcedureDetailSerializer
 
         return ProcedureSerializer
+
+    @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
         serializer = ProcedureSerializer(data=request.data)
@@ -52,10 +61,19 @@ class ProcedureCreateListView(generics.ListCreateAPIView):
 class ProcedureUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        IsAdminOrAssignorOrDrawee
+        (IsAdmin | IsAssignor)
     )
     queryset = Procedure.objects.all()
     lookup_field = 'id'
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
+            return Procedure.objects.all()
+        if user.groups.filter(name='assignor').exists():
+            assignor = Assignor.objects.get(user=user)
+            return Procedure.objects.filter(assignor=assignor)
+        return Procedure.objects.none()
 
     def get_serializer_class(self):
         if self.request.method == 'GET':

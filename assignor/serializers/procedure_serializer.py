@@ -1,11 +1,13 @@
 
 from rest_framework import serializers
 from assignor.models import Procedure
-from .procedure_category_serializer import ProcedureCategorySerializer
+from assignor.serializers import AssignorSerializer
+from assignor.serializers.procedure_category_serializer import ProcedureCategorySerializer
 
 
 class ProcedureDetailSerializer(serializers.ModelSerializer):
     category = ProcedureCategorySerializer()
+    assignor = AssignorSerializer()
 
     class Meta:
         model = Procedure
