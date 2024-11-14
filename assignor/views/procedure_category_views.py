@@ -12,13 +12,13 @@ from rest_framework.views import APIView
 from assignor.schemas import procedures_category_summary_response
 from django.db.models import Count
 from django.db import IntegrityError
-from authentication.permissions import IsAdminOrAssignorOrDrawee
+from authentication.permissions import IsAdminOrAssignorOrDrawee, IsAdmin, IsAssignor
 
 
 class ProcedureCategoryCreateListView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        IsAdminOrAssignorOrDrawee
+        (IsAdmin | IsAssignor)
     )
 
     queryset = ProcedureCategory.objects.all()
@@ -50,7 +50,7 @@ class ProcedureCategoryCreateListView(generics.ListCreateAPIView):
 class ProcedureCategoryUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        AssignorPermission
+        (IsAdmin | IsAssignor)
     )
 
     queryset = ProcedureCategory.objects.all()
@@ -80,7 +80,7 @@ class ProcedureCategoryUpdateView(generics.RetrieveUpdateAPIView):
 class ProcedureCategorySummaryView(APIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        AssignorPermission
+        (IsAdmin | IsAssignor)
     )
 
     @swagger_auto_schema(responses=procedures_category_summary_response)
