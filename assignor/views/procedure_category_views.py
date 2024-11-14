@@ -47,7 +47,7 @@ class ProcedureCategoryCreateListView(generics.ListCreateAPIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class ProcedureCategoryUpdateView(generics.RetrieveUpdateAPIView):
+class ProcedureCategoryUpdateView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
         (IsAdmin | IsAssignor)
