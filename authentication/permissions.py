@@ -1,6 +1,6 @@
 # Location: project/app/permissions.py
 from rest_framework import permissions
-from assignor.models import Assignor
+from assignor.models import Assignor, PreRegisterProcedure, Procedure, ProcedureCategory
 from drawee.models import Drawee
 
 
@@ -37,6 +37,9 @@ class IsAssignor(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         if not request.user.groups.filter(name='assignor').exists():
             return False
+
+        if isinstance(obj, ProcedureCategory):
+            return request.method != 'DELETE'
 
         if isinstance(obj, Assignor) and obj.user == request.user:
             return request.method in ['GET', 'PUT', 'PATCH']
