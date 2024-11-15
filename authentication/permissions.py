@@ -1,7 +1,7 @@
 # Location: project/app/permissions.py
 from rest_framework import permissions
 from assignor.models import Assignor, PreRegisterProcedure, Procedure, ProcedureCategory
-from drawee.models import Drawee
+from drawee.models import Drawee, PreRegister
 from rest_framework.exceptions import PermissionDenied
 
 
@@ -27,7 +27,7 @@ class IsAssignor(permissions.BasePermission):
         if view.__class__.__name__ == 'AssignorUpdateView' and request.method in ['PUT', 'PATCH']:
             return True
 
-        if view.__class__.__name__ in ['ProcedureCreateListView', 'ProcedureUpdateView']:
+        if view.__class__.__name__ in ['ProcedureCreateListView', 'ProcedureUpdateView', 'PreRegisterView', 'PreRegisterUpdateView']:
             assignor_id = request.data.get('assignor')
 
             if not assignor_id:
@@ -53,14 +53,17 @@ class IsAssignor(permissions.BasePermission):
         if isinstance(obj, ProcedureCategory):
             return request.method != 'DELETE'
 
+        if isinstance(obj, PreRegister) and obj.assignor.user == request.user:
+            return request.method != 'DELETE'
+
         if isinstance(obj, Procedure) and obj.assignor.user == request.user:
-            return request.method in ['GET', 'PUT', 'PATCH']
+            return request.method != 'DELETE'
 
         if isinstance(obj, Assignor) and obj.user == request.user:
-            return request.method in ['GET', 'PUT', 'PATCH']
+            return request.method != 'DELETE'
 
         if isinstance(obj, Drawee) and obj.assignor.user == request.user:
-            return request.method in ['GET', 'PUT', 'PATCH']
+            return request.method != 'DELETE'
 
 
 class IsDrawee(permissions.BasePermission):
