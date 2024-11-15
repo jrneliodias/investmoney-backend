@@ -6,21 +6,12 @@ from assignor.models import Assignor, Procedure, ProcedureCategory
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.test import TestCase
+from authentication.tests import BaseUserSetup
 
 
-class ProcedureCategorySummaryTest(APITestCase):
+class ProcedureCategorySummaryTest(BaseUserSetup):
     def setUp(self):
-        self.client = APIClient()
-        # Authenticate the client using force_authenticate
-
-        self.user = User.objects.create_user(
-            username='jrneliodias', password='admin@2024')
-        refresh = RefreshToken.for_user(self.user)
-        self.access_token = str(refresh.access_token)
-
-        # Authenticate the client using the JWT token
-        self.client.credentials(
-            HTTP_AUTHORIZATION='Bearer ' + self.access_token)
+        super().setUp()
 
         self.category_1 = ProcedureCategory.objects.create(
             name="Skincare")
@@ -31,6 +22,7 @@ class ProcedureCategorySummaryTest(APITestCase):
             name="Body Care")
 
         self.procedure_1 = Procedure.objects.create(
+            assignor=self.assignor,
             name="Facial Cleanse",
             description="Deep concentrate of the skin",
             isActive=True,
@@ -39,6 +31,7 @@ class ProcedureCategorySummaryTest(APITestCase):
         )
 
         self.procedure_2 = Procedure.objects.create(
+            assignor=self.assignor,
             name="Facial Wash",
             description="Deep concentrate of the skin",
             isActive=True,
@@ -47,6 +40,7 @@ class ProcedureCategorySummaryTest(APITestCase):
         )
 
         self.procedure_3 = Procedure.objects.create(
+            assignor=self.assignor_2,
             name="Facial Massage",
             description="Deep concentrate of the skin",
             isActive=True,
@@ -55,6 +49,7 @@ class ProcedureCategorySummaryTest(APITestCase):
         )
 
         self.procedure_4 = Procedure.objects.create(
+            assignor=self.assignor_2,
             name="Facial Exfoliation",
             description="Deep concentrate of the skin",
             isActive=False,
@@ -63,6 +58,7 @@ class ProcedureCategorySummaryTest(APITestCase):
         )
 
         self.procedure_5 = Procedure.objects.create(
+            assignor=self.assignor_2,
             name="Hair Wash",
             description="Deep concentrate of the hair",
             isActive=True,
@@ -70,7 +66,8 @@ class ProcedureCategorySummaryTest(APITestCase):
             price=50.00
         )
 
-    def test_get_procedure_category_summary_correct(self):
+    def test_admin_get_procedure_category_summary_success(self):
+        self.authenticate(self.admin_user)
         """
         Ensure an Assignor can be created successfully with valid data.
         """
@@ -98,3 +95,26 @@ class ProcedureCategorySummaryTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
         self.assertEqual(len(response_data['summary']), total_categories)
+
+    def test_assignor_get_procedure_category_summary_success(self):
+        self.authenticate(self.assignor_user)
+        """
+        Ensure an Assignor can be created successfully with valid data.
+        """
+        response = self.client.get(
+            reverse('procedure-category-summary'),
+        )
+
+        response_data = response.data
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_drawee_get_procedure_category_summary_fails(self):
+        self.authenticate(self.drawee_user)
+        """
+        Ensure an Assignor can be created successfully with valid data.
+        """
+        response = self.client.get(
+            reverse('procedure-category-summary'),
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

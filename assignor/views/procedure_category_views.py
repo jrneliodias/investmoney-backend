@@ -1,7 +1,7 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from assignor.permissions import AssignorPermission
-from assignor.models import ProcedureCategory, Procedure
+from assignor.models import ProcedureCategory, Procedure, Assignor
 from assignor.serializers.procedure_category_serializer import ProcedureCategorySerializer
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
@@ -10,7 +10,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.procedure_category_filter import ProcedureCategoryFilter
 from rest_framework.views import APIView
 from assignor.schemas import procedures_category_summary_response
-from django.db.models import Count
+from django.db.models import Count, F
 from django.db import IntegrityError
 from authentication.permissions import IsAdmin, IsAssignor
 
@@ -85,19 +85,36 @@ class ProcedureCategorySummaryView(APIView):
 
     @swagger_auto_schema(responses=procedures_category_summary_response)
     def get(self, request, *args, **kwargs):
+        user = request.user
 
-        total_procedures = Procedure.objects.all().count()
+        # If the user is an admin, get data for all procedures
+        if user.is_superuser or user.groups.filter(name='admin').exists():
+            procedures_queryset = Procedure.objects.all()
+        # If the user is an assignor, get data for procedures only related to their assignor
+        elif user.groups.filter(name='assignor').exists():
+            try:
+                assignor = Assignor.objects.get(user=user)
+                procedures_queryset = Procedure.objects.filter(
+                    assignor=assignor)
+            except Assignor.DoesNotExist:
+                return Response({"detail": "Assignor not found for the current user."}, status=status.HTTP_404_NOT_FOUND)
+        else:
+            return Response({"detail": "You do not have permission to access this resource."}, status=status.HTTP_403_FORBIDDEN)
 
-        total_active_procedures = (
-            Procedure.objects
-            .filter(isActive=True)
-            .count()
-        )
+        # Calculate the total number of procedures
+        total_procedures = procedures_queryset.count()
 
+        # Calculate the total number of active procedures
+        total_active_procedures = procedures_queryset.filter(
+            isActive=True).count()
+
+        # Calculate the total number of inactive procedures
         total_inactive_procedures = total_procedures - total_active_procedures
 
+        # Get categories and annotate them with the count of related procedures
         categories_with_procedure_count = (
             ProcedureCategory.objects
+            .filter(procedures__in=procedures_queryset)
             .annotate(procedure_count=Count('procedures'))
             .order_by('-procedure_count')
         )
