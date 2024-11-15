@@ -147,7 +147,6 @@ class AssignorUpdateListViewTest(BaseUserSetup):
         Ensure an Assignor can not update another Assignor's data.
         """
         self.authenticate(self.assignor_user)
-        print(self.assignor_2.id)
 
         response = self.client.patch(
             reverse('assignor-update', args=[self.assignor_2.id]),

@@ -245,10 +245,6 @@ class DraweeUpdateViewTest(APITestCase):
         response = self.client.patch(
             self.url, data={"spouse": {"spouse_documents": new_documents}}, format='json')
         self.spouse_rg_document.refresh_from_db()
-        # my_dict = {field.name: getattr(self.spouse_rg_document, field.name)
-        #            for field in self.spouse_rg_document._meta.fields}
-        # print(my_dict)
-        # print(json.dumps(response.data, indent=4))
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(
             self.spouse_rg_document.identification_number, "24242424")
