@@ -2,6 +2,7 @@
 from rest_framework import permissions
 from assignor.models import Assignor, PreRegisterProcedure, Procedure, ProcedureCategory
 from drawee.models import Drawee
+from rest_framework.exceptions import PermissionDenied
 
 
 class IsAdmin(permissions.BasePermission):
@@ -26,9 +27,26 @@ class IsAssignor(permissions.BasePermission):
         if view.__class__.__name__ == 'AssignorUpdateView' and request.method in ['PUT', 'PATCH']:
             return True
 
+        if view.__class__.__name__ in ['ProcedureCreateListView', 'ProcedureUpdateView']:
+            assignor_id = request.data.get('assignor')
+
+            if not assignor_id:
+                return True
+
+            try:
+                assignor = Assignor.objects.get(
+                    id=assignor_id,
+                    user=request.user
+                )
+            except Assignor.DoesNotExist:
+                raise PermissionDenied(
+                    "You are not allowed to create a procedure for this assignor."
+                )
+
         return True
 
     def has_object_permission(self, request, view, obj):
+
         if not request.user.groups.filter(name='assignor').exists():
             return False
 

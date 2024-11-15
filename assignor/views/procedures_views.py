@@ -32,6 +32,10 @@ class ProcedureCreateListView(generics.ListCreateAPIView):
     filter_backends = [DjangoFilterBackend]
     filterset_class = ProcedureFilter
 
+    def get_serializer_context(self):
+        # Pass the request context to the serializer
+        return {'request': self.request}
+
     def get_serializer_class(self):
         if self.request.method == 'GET':
             return ProcedureDetailSerializer
@@ -43,7 +47,7 @@ class ProcedureCreateListView(generics.ListCreateAPIView):
         return super().get(request, *args, **kwargs)
 
     def post(self, request, *args, **kwargs):
-        serializer = ProcedureSerializer(data=request.data)
+        serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             try:
                 serializer.save()
@@ -74,6 +78,10 @@ class ProcedureUpdateView(generics.RetrieveUpdateAPIView):
             assignor = Assignor.objects.get(user=user)
             return Procedure.objects.filter(assignor=assignor)
         return Procedure.objects.none()
+
+    def get_serializer_context(self):
+        # Pass the request context to the serializer
+        return {'request': self.request}
 
     def get_serializer_class(self):
         if self.request.method == 'GET':
