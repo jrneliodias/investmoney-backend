@@ -88,6 +88,7 @@ class PreRegisterListFilterTest(BaseUserSetup):
         response = self.client.get(url, format='json')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data), 3)
         # Both records should match '009'
 
     def test_admin_filter_by_cpf_success(self):

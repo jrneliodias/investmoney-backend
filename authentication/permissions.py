@@ -28,6 +28,33 @@ class IsAssignor(permissions.BasePermission):
             return True
 
         if view.__class__.__name__ in ['ProcedureCreateListView', 'ProcedureUpdateView', 'PreRegisterView', 'PreRegisterUpdateView']:
+
+            procedure_id = view.kwargs.get('pk')
+
+            if procedure_id:
+                try:
+                    procedure = Procedure.objects.get(
+                        id=procedure_id,
+                        assignor__user=request.user
+                    )
+                except Procedure.DoesNotExist:
+                    raise PermissionDenied(
+                        "You are not allowed to create a procedure for this assignor."
+                    )
+
+            pre_register_id = view.kwargs.get('pk')
+
+            if pre_register_id:
+                try:
+                    pre_register = PreRegister.objects.get(
+                        id=pre_register_id,
+                        assignor__user=request.user
+                    )
+                except PreRegister.DoesNotExist:
+                    raise PermissionDenied(
+                        "You are not allowed to create a Pre Register for this assignor."
+                    )
+
             assignor_id = request.data.get('assignor')
 
             if not assignor_id:
