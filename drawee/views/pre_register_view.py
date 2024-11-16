@@ -105,12 +105,27 @@ class PreRegisterStatusSummaryView(APIView):
         )}
     )
     def get(self, request, *args, **kwargs):
+        user = request.user
+
+        if user.is_superuser or user.groups.filter(name='admin').exists():
+            pre_register_queryset = PreRegister.objects.all()
+
+        elif user.groups.filter(name='assignor').exists():
+            try:
+                assignor = Assignor.objects.get(user=user)
+                pre_register_queryset = PreRegister.objects.filter(
+                    assignor=assignor)
+            except Assignor.DoesNotExist:
+                return Response({"detail": "Assignor not found for the current user."}, status=status.HTTP_404_NOT_FOUND)
+
+        else:
+            return Response({"detail": "You do not have permission to access this resource."}, status=status.HTTP_403_FORBIDDEN)
 
         all_statuses = ['pending', 'registred', 'rejected']
 
-        pre_register_count = PreRegister.objects.count()
+        pre_register_count = pre_register_queryset.count()
 
-        pre_register_summary = PreRegister.objects.values(
+        pre_register_summary = pre_register_queryset.values(
             'status').annotate(count=Count('status'))
 
         status_summary = {status: 0 for status in all_statuses}
