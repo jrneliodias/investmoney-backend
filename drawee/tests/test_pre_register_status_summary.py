@@ -108,7 +108,6 @@ class PreRegisterStatusCountViewTest(BaseUserSetup):
         self.authenticate(self.assignor_user)
         url = reverse('pre-register-status-summary')
         response = self.client.get(url)
-        print(response.data)
         self.assertEqual(response.status_code, 200)
         # Expected output: {'pending': 1, 'registred': 1, 'rejected': 1}
 
@@ -123,6 +122,5 @@ class PreRegisterStatusCountViewTest(BaseUserSetup):
         self.authenticate(self.assignor_user_2)
         url = reverse('pre-register-status-summary')
         response = self.client.get(url)
-        print(response.data)
         self.assertEqual(response.status_code, 200)
         # Expected output: {'pending': 1, 'registred': 1, 'rejected': 1}

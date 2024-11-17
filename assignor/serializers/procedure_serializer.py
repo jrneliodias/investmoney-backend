@@ -1,7 +1,7 @@
 
 from rest_framework import serializers
 from assignor.models import Procedure, Assignor
-from assignor.serializers import AssignorSerializer
+from assignor.serializers.assignor_serializer import AssignorSerializer
 from assignor.serializers.procedure_category_serializer import ProcedureCategorySerializer
 
 
