@@ -7,5 +7,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
         # Add custom claims like the username
         data['username'] = self.user.username
+        group_names = list(self.user.groups.values_list('name', flat=True))
+        data['groups'] = group_names
 
         return data
