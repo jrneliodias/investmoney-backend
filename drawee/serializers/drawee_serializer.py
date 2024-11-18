@@ -1,0 +1,28 @@
+from rest_framework import serializers
+from drawee.models import Drawee, Person
+from assignor.models import Assignor
+from django.db import IntegrityError, transaction
+
+
+class DraweeSerializer(serializers.ModelSerializer):
+    person = serializers.PrimaryKeyRelatedField(queryset=Person.objects.all())
+    assignor = serializers.PrimaryKeyRelatedField(
+        queryset=Assignor.objects.all())
+
+    class Meta:
+        model = Drawee
+        fields = ['person', 'assignor', 'status', 'operation', 'user']
+
+    def validate(self, data):
+        user = self.context['request'].user
+
+        if user.groups.filter(name='assignor').exists():
+            if data['assignor'].user != user:
+                raise serializers.ValidationError(
+                    "You can only create drawees for your own assignor.")
+
+        return data
+
+    @transaction.atomic
+    def create(self, validated_data):
+        return Drawee.objects.create(**validated_data)
