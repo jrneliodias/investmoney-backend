@@ -224,3 +224,6 @@ class PreRegister(models.Model):
     class Meta:
         verbose_name = _('Pré-cadastro')
         verbose_name_plural = _('Pré-cadastros')
+
+    def __str__(self):
+        return self.name
