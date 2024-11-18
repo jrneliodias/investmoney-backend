@@ -162,7 +162,7 @@ class Drawee(models.Model):
         'assignor.Assignor', on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Cedente'))
 
     operation = models.ForeignKey(
-        'Operation', on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Operação'))
+        'Operation', null=True, on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Operação'))
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
