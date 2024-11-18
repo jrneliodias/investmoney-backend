@@ -1,0 +1,66 @@
+from rest_framework import status
+from rest_framework.test import APITestCase
+from django.urls import reverse
+from assignor.models import Procedure, ProcedureCategory
+from django.contrib.auth.models import User
+from rest_framework_simplejwt.tokens import RefreshToken
+from authentication.tests import BaseUserSetup
+
+
+class ProcedureCategoryDeleteTest(BaseUserSetup):
+    def setUp(self):
+        super().setUp()
+
+        # Define URL for creating a procedure
+
+        self.procedure_category_data = {
+            "name": "Skincare",
+        }
+
+        self.procedure_category = ProcedureCategory.objects.create(
+            name="Skincare Facial",
+        )
+
+        self.udpate_url = reverse(
+            'procedure-category-update', args=[self.procedure_category.id])
+
+        self.authenticate(self.admin_user)
+
+    def test_admin_delete_procedure_category_success(self):
+        # Data for the procedure to be created
+
+        # Make POST request to create procedure
+        response = self.client.delete(
+            self.udpate_url,
+            data=self.procedure_category_data,
+            format='json'
+        )
+
+        # Check that the request was successful and procedure created
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_assignor_delete_procedure_category_success(self):
+        # Data for the procedure to be created
+        self.authenticate(self.assignor_user)
+        # Make POST request to create procedure
+        response = self.client.delete(
+            self.udpate_url,
+            data=self.procedure_category_data,
+            format='json'
+        )
+
+        # Check that the request was successful and procedure created
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_delete_procedure_category_forbidden(self):
+        self.authenticate(self.drawee_user)
+
+        # Make POST request to create procedure
+        response = self.client.delete(
+            self.udpate_url,
+            data=self.procedure_category_data,
+            format='json'
+        )
+
+        # Check that the request was successful and procedure created
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

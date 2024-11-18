@@ -1,11 +1,13 @@
 
 from rest_framework import serializers
-from assignor.models import Procedure
-from .procedure_category_serializer import ProcedureCategorySerializer
+from assignor.models import Procedure, Assignor
+from assignor.serializers.assignor_serializer import AssignorSerializer
+from assignor.serializers.procedure_category_serializer import ProcedureCategorySerializer
 
 
 class ProcedureDetailSerializer(serializers.ModelSerializer):
     category = ProcedureCategorySerializer()
+    assignor = AssignorSerializer()
 
     class Meta:
         model = Procedure
@@ -28,4 +30,17 @@ class ProcedureSerializer(serializers.ModelSerializer):
         if value < 0:
             raise serializers.ValidationError(
                 "O preço não pode ser negativo!")
+        return value
+
+    def validate_assignor(self, value):
+        user = self.context.get('request').user
+
+        if user.is_superuser or user.groups.filter(name='admin').exists():
+            return value
+
+        if not Assignor.objects.filter(user=user, id=value.id).exists():
+            raise serializers.ValidationError(
+                "O cedente não pertence ao usuário logado!"
+            )
+
         return value

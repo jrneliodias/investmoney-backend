@@ -1,23 +1,29 @@
-from django.shortcuts import render
-from rest_framework import generics, permissions, status, serializers
-from assignor.permissions import AssignorPermission
+from rest_framework import generics, permissions
 from assignor.models import Assignor
 from assignor.serializers import AssignorSerializer
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
-from drf_yasg import openapi
+
 from utils.inspector import LimitOffsetPaginatorInspectorClass
-# Create your views here.
+from authentication.permissions import IsAdminOrAssignorOrDrawee, IsAdmin, IsAssignor
 
 
 class AssignorCreateListView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        AssignorPermission
+        IsAdmin | IsAssignor
     )
     queryset = Assignor.objects.all()
     serializer_class = AssignorSerializer
     pagination_class = CustomPagination
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
+            return Assignor.objects.all()
+        if user.groups.filter(name='assignor').exists():
+            return Assignor.objects.filter(user=user)
+        return Assignor.objects.none()
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):
@@ -27,8 +33,16 @@ class AssignorCreateListView(generics.ListCreateAPIView):
 class AssignorUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        AssignorPermission
+        IsAdmin | IsAssignor
     )
     queryset = Assignor.objects.all()
     serializer_class = AssignorSerializer
     lookup_field = 'id'
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name='admin').exists():
+            return Assignor.objects.all()
+        if user.groups.filter(name='assignor').exists():
+            return Assignor.objects.filter(user=user)
+        return Assignor.objects.none()

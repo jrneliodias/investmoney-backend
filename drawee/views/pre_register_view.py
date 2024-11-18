@@ -1,6 +1,7 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from drawee.models import PreRegister
+from assignor.models import Assignor
 from drawee.serializers.pre_register_serializer import PreRegisterDetailsSerializer, PreRegisterWriteSerializer
 from drawee.permissions import DraweePermission
 from rest_framework.views import APIView
@@ -13,14 +14,24 @@ from utils.pagination import CustomPagination
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from django_filters.rest_framework import DjangoFilterBackend
 from drawee.filters.pre_register_filter import PreRegisterFilter
+from authentication.permissions import IsAdmin, IsAssignor
 
 
 class PreRegisterView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        DraweePermission
+        (IsAdmin | IsAssignor)
     )
     queryset = PreRegister.objects.all()
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
+            return PreRegister.objects.all()
+        if user.groups.filter(name='assignor').exists():
+            assignor = Assignor.objects.get(user=user)
+            return PreRegister.objects.filter(assignor=assignor)
+        return PreRegister.objects.none()
 
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend]
@@ -40,9 +51,19 @@ class PreRegisterView(generics.ListCreateAPIView):
 class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        DraweePermission
+        (IsAdmin | IsAssignor)
     )
     queryset = PreRegister.objects.all()
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
+            return PreRegister.objects.all()
+        if user.groups.filter(name='assignor').exists():
+            assignor = Assignor.objects.get(user=user)
+            return PreRegister.objects.filter(assignor=assignor)
+
+        return PreRegister.objects.none()
 
     def get_serializer_class(self):
         if self.request.method == 'GET':
@@ -57,6 +78,11 @@ class PreRegisterStatusSummaryView(APIView):
     """
     API view to return the status summary of pre-register.
     """
+    permission_classes = (
+        permissions.IsAuthenticated,
+        (IsAdmin | IsAssignor)
+    )
+
     @swagger_auto_schema(
         responses={200: openapi.Response(
             description="The status summary of pre-register.",
@@ -79,12 +105,27 @@ class PreRegisterStatusSummaryView(APIView):
         )}
     )
     def get(self, request, *args, **kwargs):
+        user = request.user
+
+        if user.is_superuser or user.groups.filter(name='admin').exists():
+            pre_register_queryset = PreRegister.objects.all()
+
+        elif user.groups.filter(name='assignor').exists():
+            try:
+                assignor = Assignor.objects.get(user=user)
+                pre_register_queryset = PreRegister.objects.filter(
+                    assignor=assignor)
+            except Assignor.DoesNotExist:
+                return Response({"detail": "Assignor not found for the current user."}, status=status.HTTP_404_NOT_FOUND)
+
+        else:
+            return Response({"detail": "You do not have permission to access this resource."}, status=status.HTTP_403_FORBIDDEN)
 
         all_statuses = ['pending', 'registred', 'rejected']
 
-        pre_register_count = PreRegister.objects.count()
+        pre_register_count = pre_register_queryset.count()
 
-        pre_register_summary = PreRegister.objects.values(
+        pre_register_summary = pre_register_queryset.values(
             'status').annotate(count=Count('status'))
 
         status_summary = {status: 0 for status in all_statuses}

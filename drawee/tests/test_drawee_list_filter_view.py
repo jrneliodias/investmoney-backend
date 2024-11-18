@@ -2,28 +2,15 @@ from rest_framework.test import APITestCase, APIClient
 from django.urls import reverse
 from rest_framework.test import APITestCase
 from rest_framework import status
-from drawee.models import Person, Spouse, PersonalDocument, Address, Business
-from django.utils import timezone
+from drawee.models import Person, Spouse, PersonalDocument, Address
 from rest_framework_simplejwt.tokens import RefreshToken
-from utils.helpers import generate_cpf
 from django.contrib.auth.models import User
-import json
+from authentication.tests import BaseUserSetup
 
 
-class DraweeFilterTest(APITestCase):
+class DraweeFilterTest(BaseUserSetup):
     def setUp(self):
-
-        self.client = APIClient()
-        # Authenticate the client using force_authenticate
-
-        self.user = User.objects.create_user(
-            username='jrneliodias', password='admin@2024')
-        refresh = RefreshToken.for_user(self.user)
-        self.access_token = str(refresh.access_token)
-
-        # Authenticate the client using the JWT token
-        self.client.credentials(
-            HTTP_AUTHORIZATION='Bearer ' + self.access_token)
+        super().setUp()
 
         self.address = Address.objects.create(
             street="Street",
@@ -130,6 +117,8 @@ class DraweeFilterTest(APITestCase):
 
         # URL for updating the person
         self.list_url = reverse('drawee-create-list')
+
+        self.authenticate(self.admin_user)
 
     def test_filter_by_name(self):
         """Test filtering drawees by name."""

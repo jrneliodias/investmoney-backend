@@ -4,24 +4,28 @@ from django.urls import reverse
 from assignor.models import Procedure, ProcedureCategory
 from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
+from authentication.tests import BaseUserSetup
 
 
-class ProcedureCreateTest(APITestCase):
+class ProcedureCreateTest(BaseUserSetup):
     def setUp(self):
-        self.user = User.objects.create_user(
-            username='jrneliodias', password='admin@2024')
-        refresh = RefreshToken.for_user(self.user)
-        self.access_token = str(refresh.access_token)
+        super().setUp()
 
-        # Authenticate the client using the JWT token
-        self.client.credentials(
-            HTTP_AUTHORIZATION='Bearer ' + self.access_token)
         # Create a category to associate with the procedure
         self.category = ProcedureCategory.objects.create(name="Skincare")
         # Define URL for creating a procedure
         self.create_url = reverse('procedure-create-list')
 
-        self.procedure_data = {
+        self.assignor_procedure_data = {
+            "assignor": self.assignor.id,
+            "name": "Facial Cleanse",
+            "description": "Deep cleansing of the skin",
+            "price": "50.00",
+            "isActive": True,
+            "category": self.category.id  # Reference the existing category
+        }
+        self.assignor_2_procedure_data = {
+            "assignor": self.assignor_2.id,
             "name": "Facial Cleanse",
             "description": "Deep cleansing of the skin",
             "price": "50.00",
@@ -30,16 +34,18 @@ class ProcedureCreateTest(APITestCase):
         }
 
         self.procedure_invalid_price_data = {
-            **self.procedure_data,
+            **self.assignor_procedure_data,
             "price": "-10.00"
         }
+        self.authenticate(self.admin_user)
 
-    def test_create_procedure(self):
+    def test_admin_create_procedure_success(self):
         # Data for the procedure to be created
 
         # Make POST request to create procedure
+
         response = self.client.post(
-            self.create_url, data=self.procedure_data, format='json')
+            self.create_url, data=self.assignor_procedure_data, format='json')
 
         # Check that the request was successful and procedure created
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -52,7 +58,7 @@ class ProcedureCreateTest(APITestCase):
         self.assertEqual(created_procedure.isActive, True)
         self.assertEqual(created_procedure.category, self.category)
 
-    def test_create_procedure_invalid_price(self):
+    def test_create_procedure_invalid_price_fails(self):
         # Data for the procedure to be created
 
         # Make POST request to create procedure
@@ -62,9 +68,10 @@ class ProcedureCreateTest(APITestCase):
         # Check that the request was successful and procedure created
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_create_procedure_with_duplicate_name(self):
+    def test_create_procedure_with_duplicate_name_fails(self):
         # Data for the procedure to be created
         Procedure.objects.create(
+            assignor=self.assignor,
             name="FACIAL CLEANSE",
             description="Deep concentrate of the skin",
             price=50.00,
@@ -74,6 +81,34 @@ class ProcedureCreateTest(APITestCase):
 
         # Make POST request to create procedure
         response_1 = self.client.post(
-            self.create_url, data=self.procedure_data, format='json')
+            self.create_url, data=self.assignor_procedure_data, format='json')
 
         self.assertEqual(response_1.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_assignor_create_own_procedure_success(self):
+        self.authenticate(self.assignor_user)
+
+        # Make POST request to create procedure
+        response = self.client.post(
+            self.create_url, data=self.assignor_procedure_data, format='json')
+
+        # Check that the request was successful and procedure created
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_assignor_create_other_assignor_procedure_fails(self):
+        self.authenticate(self.assignor_user)
+
+        # Make POST request to create procedure
+        response = self.client.post(
+            self.create_url, data=self.assignor_2_procedure_data, format='json')
+        # Check that the request was successful and procedure created
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_create_procedure_fails(self):
+        self.authenticate(self.drawee_user)
+
+        # Make POST request to create procedure
+        response = self.client.post(
+            self.create_url, data=self.assignor_procedure_data, format='json')
+        # Check that the request was successful and procedure created
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

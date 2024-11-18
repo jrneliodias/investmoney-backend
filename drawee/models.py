@@ -5,6 +5,7 @@ from utils.constants.issuing_institutions import ISSUING_INSTITUTIONS
 from utils.constants.list_of_countries import COUNTRIES
 from utils.constants.marital_status import MARITAL_STATUS
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.models import User
 
 
 class Contract(models.Model):
@@ -151,14 +152,15 @@ class Address(models.Model):
 
 
 class Drawee(models.Model):
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, related_name='drawee_profile', verbose_name=_('Usuário'))
     status = models.CharField(max_length=50, choices=(
         ('pending', 'Pending'), ('accepted', 'Accepted'), ('rejected', 'Rejected')), default='pending', verbose_name=_('Status'))
     person = models.OneToOneField(
         Person, on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Pessoa'))
     assignor = models.ForeignKey(
         'assignor.Assignor', on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Cedente'))
-    pre_register = models.OneToOneField(
-        'PreRegister', on_delete=models.CASCADE, related_name='drawee', db_column='pre_register_id', verbose_name=_('Pré-cadastro'))
+
     operation = models.ForeignKey(
         'Operation', on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Operação'))
     created_at = models.DateTimeField(auto_now_add=True)
@@ -206,6 +208,8 @@ class Operation(models.Model):
 
 
 class PreRegister(models.Model):
+    assignor = models.ForeignKey(
+        'assignor.Assignor', on_delete=models.CASCADE, related_name='pre_register', verbose_name=_('Cedente'))
     name = models.CharField(max_length=255, verbose_name=_('Nome'))
     email = models.EmailField(verbose_name=_('E-mail'))
     cpf = models.CharField(max_length=11, unique=True, verbose_name=_('CPF'))
