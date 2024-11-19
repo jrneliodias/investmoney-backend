@@ -2,7 +2,7 @@ from rest_framework import generics, permissions, serializers, filters, status
 from rest_framework.response import Response
 from drawee.models import Person, Drawee
 from assignor.models import Assignor
-from drawee.serializers import DraweeSerializer, PersonSerializer
+from drawee.serializers import DraweeSerializer, PersonSerializer, DraweeDetailSerializer
 from drawee.permissions import DraweePermission
 from django.db import IntegrityError, transaction
 from drf_yasg.utils import swagger_auto_schema
@@ -13,7 +13,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from drawee.filters.drawee_filter import DraweeFilter
 from django.db.models import Q
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
 
 
 class DraweeCreateListView(generics.ListCreateAPIView):
@@ -24,9 +24,15 @@ class DraweeCreateListView(generics.ListCreateAPIView):
     queryset = Drawee.objects.all()
     serializer_class = DraweeSerializer
     pagination_class = CustomPagination
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_class = DraweeFilter
-    search_fields = ['name', 'personal_documents__identification_number']
+    # filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    # filterset_class = DraweeFilter
+    # search_fields = ['name', 'personal_documents__identification_number']
+
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return DraweeDetailSerializer
+
+        return DraweeSerializer
 
     def get_queryset(self):
         user = self.request.user
@@ -64,7 +70,11 @@ class DraweeCreateListView(generics.ListCreateAPIView):
             (doc['identification_number'] for doc in request.data.get(
                 'personal_documents', []) if doc['type_doc'] == 'CPF'), None)
         if cpf:
-            return User.objects.create_user(username=person.email, password=cpf)
+            user = User.objects.create_user(
+                username=person.email, password=cpf)
+            drawee_group = Group.objects.get(name='drawee')
+            user.groups.add(drawee_group)
+            return user
         return None
 
     def _create_drawee(self, request, person, user):
