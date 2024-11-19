@@ -1,5 +1,5 @@
 import django_filters
-from drawee.models import Person
+from drawee.models import Person, Drawee
 from django.db.models import Q
 
 
@@ -11,11 +11,11 @@ class DraweeFilter(django_filters.FilterSet):
         field_name='personal_documents__identification_number', lookup_expr='icontains')
 
     class Meta:
-        model = Person
+        model = Drawee
         fields = ['name', 'identification_number']
 
     def filter_by_all_fields(self, queryset, name, value):
         return queryset.filter(
-            Q(full_name__icontains=value) |
-            Q(personal_documents__identification_number__icontains=value)
+            Q(person__full_name__icontains=value) |
+            Q(person__personal_documents__identification_number__icontains=value)
         )

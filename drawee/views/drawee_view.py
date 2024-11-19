@@ -22,11 +22,11 @@ class DraweeCreateListView(generics.ListCreateAPIView):
         (IsAdmin | IsAssignor | IsDrawee)
     )
     queryset = Drawee.objects.all()
-    serializer_class = DraweeSerializer
     pagination_class = CustomPagination
-    # filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    # filterset_class = DraweeFilter
-    # search_fields = ['name', 'personal_documents__identification_number']
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_class = DraweeFilter
+    search_fields = ['person__name',
+                     'person__personal_documents__identification_number']
 
     def get_serializer_class(self):
         if self.request.method == 'GET':
@@ -37,12 +37,12 @@ class DraweeCreateListView(generics.ListCreateAPIView):
     def get_queryset(self):
         user = self.request.user
         if user.groups.filter(name='admin').exists() or user.is_superuser:
-            return Drawee.objects.all()
+            return Drawee.objects.distinct()
         if user.groups.filter(name='assignor').exists():
             assignor = Assignor.objects.get(user=user)
-            return Drawee.objects.filter(assignor=assignor)
+            return Drawee.objects.filter(assignor=assignor).distinct()
         if user.groups.filter(name='drawee').exists():
-            return Drawee.objects.filter(user=user)
+            return Drawee.objects.filter(user=user).distinct()
         return Drawee.objects.none()
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
