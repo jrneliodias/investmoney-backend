@@ -24,6 +24,19 @@ class DraweeDetailSerializer(serializers.ModelSerializer):
 
         return data
 
+    def update(self, instance, validated_data):
+        # Extract and handle nested 'person' data
+        person_data = validated_data.pop('person', None)
+
+        if person_data:
+            # Update the related Person object
+            for attr, value in person_data.items():
+                setattr(instance.person, attr, value)
+            instance.person.save()
+
+        # Update the Drawee instance
+        return super().update(instance, validated_data)
+
 
 class DraweeSerializer(serializers.ModelSerializer):
     person = serializers.PrimaryKeyRelatedField(queryset=Person.objects.all())
