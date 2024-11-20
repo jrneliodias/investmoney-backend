@@ -5,6 +5,9 @@ from drawee.models import Person, Spouse, Business, Address, PersonalDocument
 from drawee.validations import validate_phone_number, validate_CPF_and_RG_is_present
 from . import PersonalDocumentSerializer, SpouseSerializer, BusinessSerializer, AddressSerializer
 from datetime import datetime
+from rest_framework.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
+from django.db import IntegrityError
 
 
 class PersonSerializer(serializers.ModelSerializer):
@@ -30,29 +33,40 @@ class PersonSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def create(self, validated_data):
 
-        spouse_data = validated_data.pop('spouse', None)
-        business_data = validated_data.pop('business', [])
-        addresses_data = validated_data.pop('address', None)
-        personal_documents_data = validated_data.pop('personal_documents', [])
+        try:
 
-        address = Address.objects.create(**addresses_data)
+            spouse_data = validated_data.pop('spouse', None)
+            business_data = validated_data.pop('business', [])
+            addresses_data = validated_data.pop('address', None)
+            personal_documents_data = validated_data.pop(
+                'personal_documents', [])
 
-        # Create Person
-        person = Person.objects.create(address=address, **validated_data
-                                       )
+            address = Address.objects.create(**addresses_data)
 
-        if spouse_data:
-            spouse_documents_data = spouse_data.pop('spouse_documents', [])
-            spouse = Spouse.objects.create(user=person, **spouse_data)
-            for document_data in spouse_documents_data:
-                PersonalDocument.objects.create(
-                    spouse=spouse, **document_data)
+            # Create Person
+            person = Person.objects.create(address=address, **validated_data
+                                           )
 
-        for document_data in personal_documents_data:
-            PersonalDocument.objects.create(user=person, **document_data)
+            if spouse_data:
+                spouse_documents_data = spouse_data.pop('spouse_documents', [])
+                spouse = Spouse.objects.create(user=person, **spouse_data)
+                for document_data in spouse_documents_data:
+                    PersonalDocument.objects.create(
+                        spouse=spouse, **document_data)
 
-        for employment_data in business_data:
-            Business.objects.create(person=person, **employment_data)
+            for document_data in personal_documents_data:
+                PersonalDocument.objects.create(user=person, **document_data)
+
+            for employment_data in business_data:
+                Business.objects.create(person=person, **employment_data)
+
+        except IntegrityError as e:
+            if 'unique constraint' in str(e).lower():
+                raise ValidationError({
+                    'personal_documents': _('A personal document with the same identification number already exists.')
+                })
+            raise ValidationError(
+                _('An unexpected error occurred while creating the person.'))
 
         return person
 

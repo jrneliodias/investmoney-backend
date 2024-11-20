@@ -50,7 +50,7 @@ class DraweeCreateListView(generics.ListCreateAPIView):
         return super().get(request, *args, **kwargs)
 
     @transaction.atomic
-    def post(self, request, *args, **kwargs):
+    def post(self, request):
         person = self._create_person(request)
         user = self._create_user(request, person)
         if not user:
@@ -95,11 +95,24 @@ class DraweeCreateListView(generics.ListCreateAPIView):
 class DraweeUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        DraweePermission
+        (IsAdmin | IsAssignor | IsDrawee)
     )
-    queryset = Person.objects.all()
-    serializer_class = PersonSerializer
     lookup_field = 'id'
+
+    def get_serializer_class(self):
+
+        return DraweeDetailSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
+            return Drawee.objects.distinct()
+        if user.groups.filter(name='assignor').exists():
+            assignor = Assignor.objects.get(user=user)
+            return Drawee.objects.filter(assignor=assignor).distinct()
+        if user.groups.filter(name='drawee').exists():
+            return Drawee.objects.filter(user=user).distinct()
+        return Drawee.objects.none()
 
     def update(self, request, *args, **kwargs):
         try:
