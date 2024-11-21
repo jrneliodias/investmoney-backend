@@ -1,7 +1,7 @@
 # Location: project/app/permissions.py
 from rest_framework import permissions
 from assignor.models import Assignor, PreRegisterProcedure, Procedure, ProcedureCategory
-from drawee.models import Drawee, PreRegister
+from drawee.models import Drawee, PreRegister, Person
 from rest_framework.exceptions import PermissionDenied
 
 
@@ -16,59 +16,71 @@ class IsAdmin(permissions.BasePermission):
 
 class IsAssignor(permissions.BasePermission):
 
+    def check_assignor_access(self, request, assignor_id):
+        if not assignor_id:
+            return True
+
+        try:
+            Assignor.objects.get(
+                id=assignor_id,
+                user=request.user
+            )
+        except Assignor.DoesNotExist:
+            raise PermissionDenied(
+                "You are not allowed to access this assignor's data."
+            )
+
+    def check_related_object_access(self, request, model, object_id, assignor_user_field='assignor__user'):
+        if not object_id:
+            return True
+
+        try:
+            model.objects.get(
+                id=object_id,
+                **{assignor_user_field: request.user}
+            )
+        except model.DoesNotExist:
+            raise PermissionDenied(
+                "You are not allowed to access this assignor's data."
+            )
+
     def has_permission(self, request, view):
+        viewName = view.__class__.__name__
 
         if not request.user.groups.filter(name='assignor').exists():
             return False
 
-        if view.__class__.__name__ == 'AssignorCreateListView' and request.method in ['POST', 'DELETE']:
+        if viewName == 'AssignorCreateListView' and request.method in ['POST', 'DELETE']:
             return False
 
-        if view.__class__.__name__ == 'AssignorUpdateView' and request.method in ['PUT', 'PATCH']:
+        if viewName == 'AssignorUpdateView' and request.method in ['PUT', 'PATCH']:
             return True
 
-        if view.__class__.__name__ in ['ProcedureCreateListView', 'ProcedureUpdateView', 'PreRegisterView', 'PreRegisterUpdateView']:
+        if viewName in [
+            'ProcedureCreateListView',
+            'ProcedureUpdateView',
+            'PreRegisterView',
+            'PreRegisterUpdateView',
+            'PersonCreateListView',
+            'PersonUpdateView'
+        ]:
 
-            procedure_id = view.kwargs.get('pk')
+            object_id = view.kwargs.get('pk')
 
-            if procedure_id:
-                try:
-                    procedure = Procedure.objects.get(
-                        id=procedure_id,
-                        assignor__user=request.user
-                    )
-                except Procedure.DoesNotExist:
-                    raise PermissionDenied(
-                        "You are not allowed to create a procedure for this assignor."
-                    )
+            self.check_related_object_access(request, Procedure, object_id)
 
-            pre_register_id = view.kwargs.get('pk')
+            self.check_related_object_access(request, PreRegister, object_id)
 
-            if pre_register_id:
-                try:
-                    pre_register = PreRegister.objects.get(
-                        id=pre_register_id,
-                        assignor__user=request.user
-                    )
-                except PreRegister.DoesNotExist:
-                    raise PermissionDenied(
-                        "You are not allowed to create a Pre Register for this assignor."
-                    )
+            self.check_related_object_access(
+                request,
+                Person,
+                object_id,
+                assignor_user_field='drawee__assignor__user'
+            )
 
             assignor_id = request.data.get('assignor')
 
-            if not assignor_id:
-                return True
-
-            try:
-                assignor = Assignor.objects.get(
-                    id=assignor_id,
-                    user=request.user
-                )
-            except Assignor.DoesNotExist:
-                raise PermissionDenied(
-                    "You are not allowed to create a procedure for this assignor."
-                )
+            self.check_assignor_access(request, assignor_id)
 
         return True
 
@@ -90,6 +102,9 @@ class IsAssignor(permissions.BasePermission):
             return request.method != 'DELETE'
 
         if isinstance(obj, Drawee) and obj.assignor.user == request.user:
+            return request.method != 'DELETE'
+
+        if isinstance(obj, Person) and obj.drawee.assignor.user == request.user:
             return request.method != 'DELETE'
 
 
