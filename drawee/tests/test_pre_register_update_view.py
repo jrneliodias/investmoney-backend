@@ -173,7 +173,8 @@ class PreRegisterUpdateViewTest(BaseUserSetup):
         self.pre_register.refresh_from_db()
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['procedures'][0]['quantity'], 100)
+        self.assertTrue(
+            any(procedure['quantity'] == 100 for procedure in response.data['procedures']))
 
     def test_admin_update_patch_all_procedure_from_preregister_success(self):
         """

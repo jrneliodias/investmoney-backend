@@ -621,4 +621,414 @@ class DraweePersonUpdateViewTest(BaseUserSetup):
         # Test updating the full_name field
         response = self.client.patch(
             self.url, data={"full_name": "New Name John Doe"}, format='json')
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_own_full_name_success(self):
+
+        self.authenticate(self.new_drawee_user)
+        # Test updating the full_name field
+        response = self.client.patch(
+            self.url, data={"full_name": "New Name John Doe"}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data
+                         ['full_name'], "New Name John Doe")
+
+    def test_drawee_update_own_email_success(self):
+        self.authenticate(self.new_drawee_user)
+        # Test updating the email field
+        response = self.client.patch(
+            self.url, data={"email": "a@gmail.com"}, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data
+                         ['email'], "a@gmail.com")
+
+    def test_drawee_update_own_birth_date_success(self):
+        self.authenticate(self.new_drawee_user)
+        # Test updating the birth_date field
+        response = self.client.patch(
+            self.url, data={"birth_date": "2004-10-16"}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.person.refresh_from_db()
+        self.assertEqual(str(self.person.birth_date), "2004-10-16")
+
+    def test_drawee_update_own_address_success(self):
+        self.authenticate(self.new_drawee_user)
+        # Test updating the address field
+        new_address = {
+            "street": "123 Main St",
+            "number": 12,
+            "city": "São Paulo",
+            "state": "SP",
+            "country": "BR",
+            "postal_code": "66093802"
+        }
+        response = self.client.patch(
+            self.url, data={"address": new_address}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.person.refresh_from_db()
+        self.assertEqual(self.person.address.street, "123 Main St")
+        self.assertEqual(self.person.address.number, '12')
+
+    def test_drawee_update_own_business_success(self):
+        self.authenticate(self.new_drawee_user)
+        # Test updating the business field
+        new_business = [
+            {
+                "employer_name": "Tech Corp",
+                "cnpj": "28042102000199",
+                "phone": "12312312312",
+                "admission_date": "2010-02-15",
+                "housing_type": "Owned"
+            }
+        ]
+        response = self.client.patch(
+            self.url, data={"business": new_business}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.person.refresh_from_db()
+        self.assertEqual(
+            self.person.business.first().employer_name, "Tech Corp")
+
+    def test_drawee_update_own_personal_documents_success(self):
+        self.authenticate(self.new_drawee_user)
+        # Test updating personal_documents
+        new_documents = [
+            {
+                "id": self.document1.id,
+                "type_doc": "CPF",
+                "identification_number": "87640130654",
+                "issuer_date": None,
+                "issuer_state": None,
+                "issuing_institution": None
+            }
+
+        ]
+        response = self.client.patch(
+            self.url, data={"personal_documents": new_documents}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.person.refresh_from_db()
+
+        # Assert the CPF document's identification number
+        cpf_document = self.person.personal_documents.filter(
+            type_doc="CPF").first()
+        self.assertIsNotNone(cpf_document)
+        self.assertEqual(cpf_document.identification_number, "87640130654")
+
+        # Assert the RG document's identification number
+
+    def test_drawee_update_own_RG_success(self):
+        self.authenticate(self.new_drawee_user)
+        # Test updating personal_documents
+        new_documents = [
+            {
+                "id": self.document2.id,
+                "identification_number": "123123123",
+            }
+        ]
+        response = self.client.patch(
+            self.url, data={"personal_documents": new_documents}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.person.refresh_from_db()
+
+        # Assert the CPF document's identification number
+        rg_document = self.person.personal_documents.filter(
+            type_doc="RG").first()
+        self.assertIsNotNone(rg_document)
+        self.assertEqual(rg_document.identification_number, "123123123")
+
+    def test_drawee_update_own_spouse_name_success(self):
+        self.authenticate(self.new_drawee_user)
+        # Test updating the spouse_name field
+        response = self.client.patch(
+            self.url, data={"spouse": {"name": "New Name"}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.spouse.refresh_from_db()
+        self.assertEqual(self.spouse.name, "New Name")
+
+    def test_drawee_update_own_spouse_nationality_success(self):
+        self.authenticate(self.new_drawee_user)
+        # Test updating the spouse_nationality field
+        response = self.client.patch(
+            self.url, data={"spouse": {"nationality":  "DE"}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.spouse.refresh_from_db()
+        self.assertEqual(self.spouse.nationality, "DE")
+
+    def test_drawee_update_own_spouse_birthplace_success(self):
+        self.authenticate(self.new_drawee_user)
+        # Test updating the spouse_birthplace field
+        response = self.client.patch(
+            self.url, data={"spouse": {"birthplace": "New Birthplace"}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.spouse.refresh_from_db()
+        self.assertEqual(self.spouse.birthplace, "New Birthplace")
+
+    def test_drawee_update_own_spouse_cpf_identification_document_success(self):
+        self.authenticate(self.new_drawee_user)
+        new_identification_number = generate_cpf()
+        new_documents = [
+            {
+                "id": self.spouse_document.id,
+                "type_doc": "CPF",
+                "identification_number": new_identification_number,
+                "issuer_date": None,
+                "issuer_state": None,
+                "issuing_institution": None
+            }
+        ]
+        # Test updating the spouse_cpf_identification_document field
+        response = self.client.patch(
+            self.url, data={"spouse": {"spouse_documents": new_documents}}, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.spouse_document.refresh_from_db()
+        self.assertEqual(
+            self.spouse_document.identification_number, new_identification_number)
+
+    def test_drawee_update_own_add_new_spouse_document_success(self):
+        self.authenticate(self.new_drawee_user)
+        new_documents = [
+            {
+                "type_doc": "RG",
+                "identification_number": "123123123",
+                "issuer_date": "2022-01-01",
+                "issuer_state": "SP",
+                "issuing_institution": "SSP"
+            }
+        ]
+        # Test updating the add_new_spouse_document field
+        response = self.client.patch(
+            self.url, data={"spouse": {"spouse_documents": new_documents}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.spouse.refresh_from_db()
+
+    def test_drawee_update_own_spouse_RG_identification_number_success(self):
+        self.authenticate(self.new_drawee_user)
+        self.spouse_rg_document = PersonalDocument.objects.create(
+            spouse=self.spouse,
+            type_doc="RG",
+            identification_number="123123123",
+            issuer_date="2022-01-01",
+            issuer_state="SP",
+            issuing_institution="SSP"
+        )
+
+        new_documents = [
+            {
+                "id": self.spouse_rg_document.id,
+                "identification_number": "24242424",
+            }
+        ]
+        # Test updating the add_new_spouse_document field
+        response = self.client.patch(
+            self.url, data={"spouse": {"spouse_documents": new_documents}}, format='json')
+        self.spouse_rg_document.refresh_from_db()
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            self.spouse_rg_document.identification_number, "24242424")
+        self.assertEqual(self.spouse_rg_document.type_doc, "RG")
+        self.assertEqual(self.spouse_rg_document.issuer_date.strftime(
+            "%Y-%m-%d"), "2022-01-01")
+        self.assertEqual(self.spouse_rg_document.issuer_state, "SP")
+        self.assertEqual(self.spouse_rg_document.issuing_institution, "SSP")
+
+    def test_drawee_update_own_spouse_CPF_with_duplicate_identification_number_fail(self):
+        self.authenticate(self.new_drawee_user)
+        new_documents = [
+            {
+                "type_doc": "CPF",
+                "identification_number": "12345678900",
+            }
+        ]
+        # Test updating the add_new_spouse_document field
+        response = self.client.patch(
+            self.url, data={"spouse": {"spouse_documents": new_documents}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_drawee_update_other_full_name_fails(self):
+
+        self.authenticate(self.drawee_user)
+        # Test updating the full_name field
+        response = self.client.patch(
+            self.url, data={"full_name": "New Name John Doe"}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_email_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating the email field
+        response = self.client.patch(
+            self.url, data={"email": "a@gmail.com"}, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_birth_date_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating the birth_date field
+        response = self.client.patch(
+            self.url, data={"birth_date": "2004-10-16"}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_address_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating the address field
+        new_address = {
+            "street": "123 Main St",
+            "number": 12,
+            "city": "São Paulo",
+            "state": "SP",
+            "country": "BR",
+            "postal_code": "66093802"
+        }
+        response = self.client.patch(
+            self.url, data={"address": new_address}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_business_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating the business field
+        new_business = [
+            {
+                "employer_name": "Tech Corp",
+                "cnpj": "28042102000199",
+                "phone": "12312312312",
+                "admission_date": "2010-02-15",
+                "housing_type": "Owned"
+            }
+        ]
+        response = self.client.patch(
+            self.url, data={"business": new_business}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_personal_documents_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating personal_documents
+        new_documents = [
+            {
+                "id": self.document1.id,
+                "type_doc": "CPF",
+                "identification_number": "87640130654",
+                "issuer_date": None,
+                "issuer_state": None,
+                "issuing_institution": None
+            }
+
+        ]
+        response = self.client.patch(
+            self.url, data={"personal_documents": new_documents}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Assert the CPF document's identification number
+        cpf_document = self.person.personal_documents.filter(
+            type_doc="CPF").first()
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Assert the RG document's identification number
+
+    def test_drawee_update_other_RG_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating personal_documents
+        new_documents = [
+            {
+                "id": self.document2.id,
+                "identification_number": "123123123",
+            }
+        ]
+        response = self.client.patch(
+            self.url, data={"personal_documents": new_documents}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Assert the CPF document's identification number
+        rg_document = self.person.personal_documents.filter(
+            type_doc="RG").first()
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_spouse_name_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating the spouse_name field
+        response = self.client.patch(
+            self.url, data={"spouse": {"name": "New Name"}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_spouse_nationality_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating the spouse_nationality field
+        response = self.client.patch(
+            self.url, data={"spouse": {"nationality":  "DE"}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_spouse_birthplace_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating the spouse_birthplace field
+        response = self.client.patch(
+            self.url, data={"spouse": {"birthplace": "New Birthplace"}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_spouse_cpf_identification_document_fails(self):
+        self.authenticate(self.drawee_user)
+        new_identification_number = generate_cpf()
+        new_documents = [
+            {
+                "id": self.spouse_document.id,
+                "type_doc": "CPF",
+                "identification_number": new_identification_number,
+                "issuer_date": None,
+                "issuer_state": None,
+                "issuing_institution": None
+            }
+        ]
+        # Test updating the spouse_cpf_identification_document field
+        response = self.client.patch(
+            self.url, data={"spouse": {"spouse_documents": new_documents}}, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_add_new_spouse_document_fails(self):
+        self.authenticate(self.drawee_user)
+        new_documents = [
+            {
+                "type_doc": "RG",
+                "identification_number": "123123123",
+                "issuer_date": "2022-01-01",
+                "issuer_state": "SP",
+                "issuing_institution": "SSP"
+            }
+        ]
+        # Test updating the add_new_spouse_document field
+        response = self.client.patch(
+            self.url, data={"spouse": {"spouse_documents": new_documents}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_spouse_RG_identification_number_fails(self):
+        self.authenticate(self.drawee_user)
+        self.spouse_rg_document = PersonalDocument.objects.create(
+            spouse=self.spouse,
+            type_doc="RG",
+            identification_number="123123123",
+            issuer_date="2022-01-01",
+            issuer_state="SP",
+            issuing_institution="SSP"
+        )
+
+        new_documents = [
+            {
+                "id": self.spouse_rg_document.id,
+                "identification_number": "24242424",
+            }
+        ]
+        # Test updating the add_new_spouse_document field
+        response = self.client.patch(
+            self.url, data={"spouse": {"spouse_documents": new_documents}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_other_spouse_CPF_with_duplicate_identification_number_fail(self):
+        self.authenticate(self.drawee_user)
+        new_documents = [
+            {
+                "type_doc": "CPF",
+                "identification_number": "12345678900",
+            }
+        ]
+        # Test updating the add_new_spouse_document field
+        response = self.client.patch(
+            self.url, data={"spouse": {"spouse_documents": new_documents}}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
