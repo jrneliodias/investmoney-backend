@@ -146,45 +146,74 @@ class DraweeUpdateViewTest(BaseUserSetup):
             issuing_institution="SSP",
         )
 
-        self.new_drawee_user_2 = User.objects.create_user(
-            username='new_drawee_2',
-            password=self.document3.identification_number
-        )
-        self.new_drawee_user_2.groups.add(self.drawee_group)
-
-        self.drawee_2 = Drawee.objects.create(
-            user=self.new_drawee_user_2,
-            person=self.person2,
-            assignor=self.assignor
-        )
         self.url = reverse('drawee-update', kwargs={'id': self.drawee.id})
 
         # Data for update tests
 
-    def test_admin_update_full_name_success(self):
+    def test_admin_update_drawee_user_success(self):
         self.authenticate(self.admin_user)
         # Test updating the full_name field
         response = self.client.patch(
-            self.url, data={"person": {"full_name": "New Name John Doe"}}, format='json')
+            self.url, data={"user": self.drawee_user.id}, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['person']
-                         ['full_name'], "New Name John Doe")
+        self.assertEqual(response.data['user'], self.drawee_user.id)
 
-    def test_admin_update_email_success(self):
+    def test_admin_update_drawee_person_success(self):
         self.authenticate(self.admin_user)
-        # Test updating the email field
+        # Test updating the full_name field
         response = self.client.patch(
-            self.url, data={"person": {"email": "a@gmail.com"}}, format='json')
-
+            self.url, data={"person": self.person2.id}, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['person']
-                         ['email'], "a@gmail.com")
+        self.assertEqual(response.data['person'], self.person2.id)
 
-    def test_admin_update_birth_date_success(self):
+    def test_admin_update_drawee_assignor_success(self):
         self.authenticate(self.admin_user)
-        # Test updating the birth_date field
+        # Test updating the full_name field
         response = self.client.patch(
-            self.url, data={"person": {"birth_date": "2004-10-16"}}, format='json')
+            self.url, data={"assignor": self.assignor_2.id}, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.person.refresh_from_db()
-        self.assertEqual(str(self.person.birth_date), "2004-10-16")
+        self.assertEqual(response.data['assignor'], self.assignor_2.id)
+
+    def test_assignor_update_drawee_user_success(self):
+        self.authenticate(self.assignor_user)
+        # Test updating the full_name field
+        response = self.client.patch(
+            self.url, data={"user": self.drawee_user.id}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['user'], self.drawee_user.id)
+
+    def test_assignor_update_drawee_person_success(self):
+        self.authenticate(self.assignor_user)
+        # Test updating the full_name field
+        response = self.client.patch(
+            self.url, data={"person": self.person2.id}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['person'], self.person2.id)
+
+    def test_assignor_update_drawee_assignor_fails(self):
+        self.authenticate(self.assignor_user)
+        # Test updating the full_name field
+        response = self.client.patch(
+            self.url, data={"assignor": self.assignor_2.id}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_drawee_update_drawee_user_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating the full_name field
+        response = self.client.patch(
+            self.url, data={"user": self.drawee_user.id}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_drawee_person_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating the full_name field
+        response = self.client.patch(
+            self.url, data={"person": self.person2.id}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_update_drawee_assignor_fails(self):
+        self.authenticate(self.drawee_user)
+        # Test updating the full_name field
+        response = self.client.patch(
+            self.url, data={"assignor": self.assignor_2.id}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

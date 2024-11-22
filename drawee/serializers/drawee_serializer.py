@@ -48,12 +48,17 @@ class DraweeSerializer(serializers.ModelSerializer):
         fields = ['person', 'assignor', 'status', 'operation', 'user']
 
     def validate(self, data):
+
         user = self.context['request'].user
 
         if user.groups.filter(name='assignor').exists():
+            assignor_data = data.get('assignor', None)
+            if not assignor_data:
+                return data
+
             if data['assignor'].user != user:
                 raise serializers.ValidationError(
-                    "You can only create drawees for your own assignor.")
+                    "You can only change drawees for your own assignor.")
 
         return data
 

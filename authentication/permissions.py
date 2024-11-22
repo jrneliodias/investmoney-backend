@@ -64,13 +64,6 @@ class IsAssignor(permissions.BasePermission):
 
             self.check_related_object_access(request, Procedure, object_id)
 
-            self.check_related_object_access(
-                request,
-                Person,
-                object_id,
-                assignor_user_field='drawee__assignor__user'
-            )
-
             assignor_id = request.data.get('assignor')
 
             self.check_assignor_access(request, assignor_id)

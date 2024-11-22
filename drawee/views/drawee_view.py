@@ -100,8 +100,10 @@ class DraweeUpdateView(generics.RetrieveUpdateAPIView):
     lookup_field = 'id'
 
     def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return DraweeDetailSerializer
 
-        return DraweeDetailSerializer
+        return DraweeSerializer
 
     def get_queryset(self):
         user = self.request.user
