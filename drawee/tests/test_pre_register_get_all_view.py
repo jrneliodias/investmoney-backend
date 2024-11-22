@@ -158,13 +158,13 @@ class PreRegisterListViewTest(BaseUserSetup):
     def test_assignor_2_get_preregister_with_id_fails(self):
         self.authenticate(self.assignor_user_2)
         """
-        Ensure a PreRegister can be created successfully with valid data.
+        Ensure a PreRegister can not be get successfully with valid data from another assignor.
         """
         url = reverse('pre-register-create-list') + \
             f'{str(self.pre_register.id)}/'
 
         response = self.client.get(url, format='json')
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_drawee_get_preregister_fails(self):
         self.authenticate(self.drawee_user)

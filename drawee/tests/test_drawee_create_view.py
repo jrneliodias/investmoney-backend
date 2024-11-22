@@ -1,22 +1,22 @@
 from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
 from django.urls import reverse
-from drawee.models import Person, Spouse, Business, Address, PersonalDocument
+from drawee.models import Person
 from django.contrib.auth.models import User
+from authentication.tests import BaseUserSetup
+import json
 
 
-class DraweeCreateListViewTest(APITestCase):
+class DraweeCreateListViewTest(BaseUserSetup):
     def setUp(self):
-        self.client = APIClient()
-
-        # Create a user
-        self.user = User.objects.create_user(
-            username='testuser', password='testpass')
-
-        # Authenticate the client using force_authenticate
-        self.client.force_authenticate(user=self.user)
+        super().setUp()
 
         self.list_url = reverse('drawee-create-list')
+
+        self.drawee_data = {
+            "user": self.assignor_user.id,
+            "assignor": self.assignor.id
+        }
         self.person_data = {
             "full_name": "John Doe",
             "email": "a@gmail.com",
@@ -133,6 +133,7 @@ class DraweeCreateListViewTest(APITestCase):
 
         self.valid_payload = {
 
+            **self.drawee_data,
             **self.person_data,
             **self.spouse_data,
             **self.business_data,
@@ -143,7 +144,7 @@ class DraweeCreateListViewTest(APITestCase):
 
         }
         self.valid_payload_no_spouse = {
-
+            **self.drawee_data,
             **self.person_data,
             **self.business_data,
             **self.address_data,
@@ -151,7 +152,7 @@ class DraweeCreateListViewTest(APITestCase):
 
         }
         self.valid_payload_null_spouse = {
-
+            **self.drawee_data,
             **self.person_data,
             **self.business_data,
             **self.address_data,
@@ -160,6 +161,7 @@ class DraweeCreateListViewTest(APITestCase):
 
         }
         self.payload_missing_cpf = {
+            **self.drawee_data,
             **self.person_data,
             **self.business_data,
             **self.address_data,
@@ -167,6 +169,7 @@ class DraweeCreateListViewTest(APITestCase):
         }
 
         self.payload_missing_rg = {
+            **self.drawee_data,
             **self.person_data,
             **self.business_data,
             **self.address_data,
@@ -179,10 +182,11 @@ class DraweeCreateListViewTest(APITestCase):
             "identification_number": ""
         }
 
-    def test_create_drawee_sucess(self):
+    def test_admin_create_drawee_sucess(self):
         """
         Ensure we can create a new drawee with valid data.
         """
+        self.authenticate(self.admin_user)
 
         response = self.client.post(
             self.list_url, self.valid_payload, format='json')
@@ -190,10 +194,11 @@ class DraweeCreateListViewTest(APITestCase):
         self.assertEquals(Person.objects.count(), 1)
         self.assertEqual(Person.objects.get().full_name, 'John Doe')
 
-    def test_create_drawee_sucess_no_spouse(self):
+    def test_admin_create_drawee_sucess_no_spouse(self):
         """
         Ensure we can create a new drawee with valid data.
         """
+        self.authenticate(self.admin_user)
 
         response = self.client.post(
             self.list_url, self.valid_payload_no_spouse, format='json')
@@ -202,11 +207,11 @@ class DraweeCreateListViewTest(APITestCase):
         self.assertEquals(Person.objects.count(), 1)
         self.assertEqual(Person.objects.get().full_name, 'John Doe')
 
-    def test_create_drawee_sucess_with_null_spouse(self):
+    def test_admin_create_drawee_sucess_with_null_spouse(self):
         """
         Ensure we can create a new drawee with valid data.
         """
-
+        self.authenticate(self.admin_user)
         response = self.client.post(
             self.list_url, self.valid_payload_null_spouse, format='json')
 
@@ -214,17 +219,18 @@ class DraweeCreateListViewTest(APITestCase):
         self.assertEquals(Person.objects.count(), 1)
         self.assertEqual(Person.objects.get().full_name, 'John Doe')
 
-    def test_create_drawee_fail(self):
+    def test_admin_create_drawee_fail(self):
         """
         Ensure we can't create a new drawee with invalid data.
         """
+        self.authenticate(self.admin_user)
 
         response = self.client.post(
             self.list_url, self.invalid_payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEquals(Person.objects.count(), 0)
 
-    def test_create_drawee_unauthorized(self):
+    def test_create_drawee_unauthorized_fails(self):
         """
         Ensure we can't create a new drawee without authentication.
         """
@@ -235,22 +241,129 @@ class DraweeCreateListViewTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
         self.assertEquals(Person.objects.count(), 0)
 
-    def test_create_drawee_missing_cpf(self):
+    def test_admin_create_drawee_missing_cpf_fails(self):
         """
         Ensure that a drawee cannot be created if the CPF is missing.
         """
+        self.authenticate(self.admin_user)
+
         response = self.client.post(
             self.list_url, self.payload_missing_cpf, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("At least one valid CPF is required.",
                       response.data['personal_documents'])
 
-    def test_create_drawee_missing_rg(self):
+    def test_create_drawee_missing_rg_fails(self):
         """
         Ensure that a drawee cannot be created if the RG is missing.
         """
+        self.authenticate(self.admin_user)
+
         response = self.client.post(
             self.list_url, self.payload_missing_rg, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("At least one valid RG is required.",
                       response.data['personal_documents'])
+
+    def test_assignor_create_drawee_sucess(self):
+        """
+        Ensure we can create a new drawee with valid data.
+        """
+        self.authenticate(self.assignor_user)
+
+        response = self.client.post(
+            self.list_url, self.valid_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEquals(Person.objects.count(), 1)
+        self.assertEqual(Person.objects.get().full_name, 'John Doe')
+
+    def test_assignor_create_drawee_sucess_no_spouse(self):
+        """
+        Ensure we can create a new drawee with valid data.
+        """
+        self.authenticate(self.assignor_user)
+
+        response = self.client.post(
+            self.list_url, self.valid_payload_no_spouse, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEquals(Person.objects.count(), 1)
+        self.assertEqual(Person.objects.get().full_name, 'John Doe')
+
+    def test_assignor_create_drawee_sucess_with_null_spouse(self):
+        """
+        Ensure we can create a new drawee with valid data.
+        """
+        self.authenticate(self.assignor_user)
+        response = self.client.post(
+            self.list_url, self.valid_payload_null_spouse, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEquals(Person.objects.count(), 1)
+        self.assertEqual(Person.objects.get().full_name, 'John Doe')
+
+    def test_assignor_create_drawee_fail(self):
+        """
+        Ensure we can't create a new drawee with invalid data.
+        """
+        self.authenticate(self.assignor_user)
+
+        response = self.client.post(
+            self.list_url, self.invalid_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEquals(Person.objects.count(), 0)
+
+    def test_create_drawee_unauthorized_fails(self):
+        """
+        Ensure we can't create a new drawee without authentication.
+        """
+
+        self.client.force_authenticate(user=None)
+        response = self.client.post(
+            self.list_url, self.valid_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEquals(Person.objects.count(), 0)
+
+    def test_assignor_create_drawee_missing_cpf_fails(self):
+        """
+        Ensure that a drawee cannot be created if the CPF is missing.
+        """
+        self.authenticate(self.assignor_user)
+
+        response = self.client.post(
+            self.list_url, self.payload_missing_cpf, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("At least one valid CPF is required.",
+                      response.data['personal_documents'])
+
+    def test_assignor_create_drawee_missing_rg_fails(self):
+        """
+        Ensure that a drawee cannot be created if the RG is missing.
+        """
+        self.authenticate(self.assignor_user)
+
+        response = self.client.post(
+            self.list_url, self.payload_missing_rg, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("At least one valid RG is required.",
+                      response.data['personal_documents'])
+
+    def test_assignor_create_another_assignor_drawee_fails(self):
+        """
+        Ensure we can create a new drawee with valid data.
+        """
+        self.authenticate(self.assignor_user_2)
+
+        response = self.client.post(
+            self.list_url, self.valid_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_drawee_create_assignor_drawee_fails(self):
+        """
+        Ensure we can create a new drawee with valid data.
+        """
+        self.authenticate(self.drawee_user)
+
+        response = self.client.post(
+            self.list_url, self.valid_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

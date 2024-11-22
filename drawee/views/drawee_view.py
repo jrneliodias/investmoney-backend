@@ -1,8 +1,10 @@
-from rest_framework import generics, permissions, serializers, filters
-from drawee.models import Person
-from drawee.serializers.person_serializer import PersonSerializer
+from rest_framework import generics, permissions, serializers, filters, status
+from rest_framework.response import Response
+from drawee.models import Person, Drawee
+from assignor.models import Assignor
+from drawee.serializers import DraweeSerializer, PersonSerializer, DraweeDetailSerializer
 from drawee.permissions import DraweePermission
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from drf_yasg.utils import swagger_auto_schema
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
@@ -10,61 +12,109 @@ from utils.inspector import LimitOffsetPaginatorInspectorClass
 from django_filters.rest_framework import DjangoFilterBackend
 from drawee.filters.drawee_filter import DraweeFilter
 from django.db.models import Q
+from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
+from django.contrib.auth.models import User, Group
 
 
 class DraweeCreateListView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        DraweePermission
+        (IsAdmin | IsAssignor | IsDrawee)
     )
-    queryset = Person.objects.all()
-    serializer_class = PersonSerializer
+    queryset = Drawee.objects.all()
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_class = DraweeFilter
-    search_fields = ['name', 'personal_documents__identification_number']
+    search_fields = ['person__name',
+                     'person__personal_documents__identification_number']
+
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return DraweeDetailSerializer
+
+        return DraweeSerializer
 
     def get_queryset(self):
-        queryset = super().get_queryset()
-        q = self.request.query_params.get('q', None)
-        if q:
-            queryset = queryset.filter(
-                Q(full_name__icontains=q) |
-                Q(personal_documents__identification_number__icontains=q)
-            ).distinct()  # Use distinct to prevent duplicates
-        return queryset
+        user = self.request.user
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
+            return Drawee.objects.distinct()
+        if user.groups.filter(name='assignor').exists():
+            assignor = Assignor.objects.get(user=user)
+            return Drawee.objects.filter(assignor=assignor).distinct()
+        if user.groups.filter(name='drawee').exists():
+            return Drawee.objects.filter(user=user).distinct()
+        return Drawee.objects.none()
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
 
-    def perform_create(self, serializer):
-        try:
-            serializer.save()
-        except IntegrityError as e:
-            # Catch the duplicate key IntegrityError
-            error_message = str(e)
-            if 'duplicate key value violates unique constraint' in error_message:
+    @transaction.atomic
+    def post(self, request):
+        person = self._create_person(request)
+        user = self._create_user(request, person)
+        if not user:
+            return Response({'error': 'CPF is required to create user.'}, status=status.HTTP_400_BAD_REQUEST)
+        drawee = self._create_drawee(request, person, user)
 
-                detail = (
-                    error_message
-                    .split('\nDETAIL: ')[-1]
-                    if '\n' in error_message
-                    else error_message
-                )
-                # Raise a custom response with a meaningful error message
-                raise serializers.ValidationError(
-                    {'error': detail})
+        return Response(drawee.data, status=status.HTTP_201_CREATED)
+
+    def _create_person(self, request):
+        person_serializer = PersonSerializer(
+            data=request.data, context={'request': request})
+        person_serializer.is_valid(raise_exception=True)
+        return person_serializer.save()
+
+    def _create_user(self, request, person):
+        cpf = next(
+            (doc['identification_number'] for doc in request.data.get(
+                'personal_documents', []) if doc['type_doc'] == 'CPF'), None)
+        if cpf:
+            user = User.objects.create_user(
+                username=person.email, password=cpf)
+            drawee_group = Group.objects.get(name='drawee')
+            user.groups.add(drawee_group)
+            return user
+        return None
+
+    def _create_drawee(self, request, person, user):
+        drawee_data = {
+            'person': person.id,
+            'assignor': request.data.get('assignor'),
+            'status': request.data.get('status', 'pending'),
+            'operation': request.data.get('operation'),
+            'user': user.id
+        }
+        drawee_serializer = DraweeSerializer(
+            data=drawee_data, context={'request': request})
+        drawee_serializer.is_valid(raise_exception=True)
+        drawee = drawee_serializer.save()
+        return DraweeSerializer(drawee)
 
 
 class DraweeUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        DraweePermission
+        (IsAdmin | IsAssignor | IsDrawee)
     )
-    queryset = Person.objects.all()
-    serializer_class = PersonSerializer
     lookup_field = 'id'
+
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return DraweeDetailSerializer
+
+        return DraweeSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
+            return Drawee.objects.distinct()
+        if user.groups.filter(name='assignor').exists():
+            assignor = Assignor.objects.get(user=user)
+            return Drawee.objects.filter(assignor=assignor).distinct()
+        if user.groups.filter(name='drawee').exists():
+            return Drawee.objects.filter(user=user).distinct()
+        return Drawee.objects.none()
 
     def update(self, request, *args, **kwargs):
         try:
