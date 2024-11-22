@@ -33,7 +33,6 @@ class IsAssignor(permissions.BasePermission):
     def check_related_object_access(self, request, model, object_id, assignor_user_field='assignor__user'):
         if not object_id:
             return True
-
         try:
             model.objects.get(
                 id=object_id,
@@ -41,7 +40,7 @@ class IsAssignor(permissions.BasePermission):
             )
         except model.DoesNotExist:
             raise PermissionDenied(
-                "You are not allowed to access this assignor's data."
+                f"You are not allowed to access this {model.__name__}'s data."
             )
 
     def has_permission(self, request, view):
@@ -59,17 +58,42 @@ class IsAssignor(permissions.BasePermission):
         if viewName in [
             'ProcedureCreateListView',
             'ProcedureUpdateView',
-            'PreRegisterView',
-            'PreRegisterUpdateView',
-            'PersonCreateListView',
-            'PersonUpdateView'
         ]:
 
-            object_id = view.kwargs.get('pk')
+            object_id = view.kwargs.get('id')
 
             self.check_related_object_access(request, Procedure, object_id)
 
+            self.check_related_object_access(
+                request,
+                Person,
+                object_id,
+                assignor_user_field='drawee__assignor__user'
+            )
+
+            assignor_id = request.data.get('assignor')
+
+            self.check_assignor_access(request, assignor_id)
+
+        if viewName in [
+            'PreRegisterView',
+            'PreRegisterUpdateView',
+        ]:
+
+            object_id = view.kwargs.get('id')
+
             self.check_related_object_access(request, PreRegister, object_id)
+
+            assignor_id = request.data.get('assignor')
+
+            self.check_assignor_access(request, assignor_id)
+
+        if viewName in [
+            'PersonCreateListView',
+            'PersonUpdateView',
+        ]:
+
+            object_id = view.kwargs.get('id')
 
             self.check_related_object_access(
                 request,
@@ -109,9 +133,40 @@ class IsAssignor(permissions.BasePermission):
 
 
 class IsDrawee(permissions.BasePermission):
+
+    def is_drawee_user(self, user):
+        """
+        Check if the user is in the 'drawee' group.
+        """
+        return user.groups.filter(name='drawee').exists()
+
+    def check_related_object_access(self, request, model, object_id, drawee_user_field='drawee__user'):
+        if not object_id:
+            return True
+
+        try:
+            result = model.objects.get(
+                id=object_id,
+                **{drawee_user_field: request.user}
+            )
+        except model.DoesNotExist:
+            raise PermissionDenied(
+                "You are not allowed to access this drawee's data."
+            )
+
     def has_permission(self, request, view):
+
         if not request.user.groups.filter(name='drawee').exists():
             return False
+
+        viewName = view.__class__.__name__
+
+        if viewName in ['PersonCreateListView', 'PersonUpdateView'] and request.method not in ['POST', 'DELETE']:
+            object_id = view.kwargs.get('id')
+
+            self.check_related_object_access(
+                request, Person, object_id)
+            return True
 
         return request.method in permissions.SAFE_METHODS
 
@@ -120,6 +175,9 @@ class IsDrawee(permissions.BasePermission):
             return False
 
         if isinstance(obj, Drawee) and obj.user == request.user:
+            return request.method in ['GET', 'PUT', 'PATCH']
+
+        if isinstance(obj, Person) and obj.drawee.user == request.user:
             return request.method in ['GET', 'PUT', 'PATCH']
 
 
@@ -133,8 +191,8 @@ class IsAdminOrAssignorOrDrawee(permissions.BasePermission):
 
     def has_permission(self, request, view):
         # Admin users have full control
-        if request.user.groups.filter(name='admin').exists() or request.user.is_superuser:
-            return True
+        if not self.is_drawee_user(request.user):
+            return False
 
         # Assignors can access their own data and manage their drawees
         if request.user.groups.filter(name='assignor').exists():
@@ -150,8 +208,8 @@ class IsAdminOrAssignorOrDrawee(permissions.BasePermission):
         return False
 
     def has_object_permission(self, request, view, obj):
-        if request.user.groups.filter(name='admin').exists():
-            return True
+        if not self.is_drawee_user(request.user):
+            return False
 
         if request.user.groups.filter(name='assignor').exists():
             if isinstance(obj, Assignor) and obj.user == request.user:
