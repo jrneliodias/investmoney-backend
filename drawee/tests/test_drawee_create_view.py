@@ -366,5 +366,4 @@ class DraweeCreateListViewTest(BaseUserSetup):
 
         response = self.client.post(
             self.list_url, self.valid_payload, format='json')
-        print(response.data)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

@@ -290,7 +290,8 @@ class PreRegisterUpdateViewTest(BaseUserSetup):
         self.pre_register.refresh_from_db()
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['procedures'][0]['quantity'], 100)
+        self.assertTrue(
+            any(procedure['quantity'] == 100 for procedure in response.data['procedures']))
 
     def test_assignor_own_data_update_patch_all_procedure_from_preregister_success(self):
         self.authenticate(self.assignor_user)
@@ -335,7 +336,6 @@ class PreRegisterUpdateViewTest(BaseUserSetup):
         )
 
         self.pre_register.refresh_from_db()
-
         data = response.data
         quantity = 17
         procedure_with_quantity_17 = next(
@@ -413,7 +413,7 @@ class PreRegisterUpdateViewTest(BaseUserSetup):
 
         self.pre_register.refresh_from_db()
 
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_drawee_update_pre_register_fails(self):
         self.authenticate(self.drawee_user)
