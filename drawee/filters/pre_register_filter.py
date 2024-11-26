@@ -13,15 +13,17 @@ class PreRegisterFilter(django_filters.FilterSet):
         field_name='email', lookup_expr='icontains')
     phone = django_filters.CharFilter(
         field_name='phone', lookup_expr='icontains')
+    cnpj = django_filters.CharFilter(
+        field_name='assignor__cnpj', lookup_expr='icontains')
     q = django_filters.CharFilter(
-        method='filter_by_name_or_email_or_cpf_or_phone',
+        method='filter_by_all_fields',
     )
 
     class Meta:
         model = PreRegister
         fields = ['status', 'cpf', 'name', 'email', 'phone']
 
-    def filter_by_name_or_email_or_cpf_or_phone(self, queryset, name, value):
+    def filter_by_all_fields(self, queryset, name, value):
         """
         Filter the queryset by matching value in any of the specified fields.
         """
@@ -29,6 +31,7 @@ class PreRegisterFilter(django_filters.FilterSet):
             Q(name__icontains=value) |
             Q(email__icontains=value) |
             Q(cpf__icontains=value) |
-            Q(phone__icontains=value)
+            Q(phone__icontains=value) |
+            Q(assignor__cnpj__icontains=value)
 
         )

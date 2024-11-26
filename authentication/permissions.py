@@ -173,6 +173,9 @@ class IsDrawee(permissions.BasePermission):
         if isinstance(obj, Person) and obj.drawee.user == request.user:
             return request.method in ['GET', 'PUT', 'PATCH']
 
+        if isinstance(obj, PreRegister) and obj.cpf == request.user.username:
+            return request.method in ['GET', 'PUT', 'PATCH']
+
 
 class IsAdminOrAssignorOrDrawee(permissions.BasePermission):
     """

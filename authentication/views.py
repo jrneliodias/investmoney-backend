@@ -3,8 +3,11 @@ from .serializers import CustomTokenObtainPairSerializer
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, generics
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
+from django.contrib.auth.models import User
+from .serializers import UserSerializer
+from authentication.permissions import IsAdmin
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
@@ -37,3 +40,20 @@ class LogoutView(APIView):
 
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class UserCreateView(generics.ListCreateAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    permission_classes = [IsAdmin]  # Anyone can create a new user
+
+
+class UserUpdateView(generics.RetrieveUpdateAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    # Only authenticated users can update their data
+    permission_classes = [IsAdmin]
+
+    def get_object(self):
+        # Ensure the user can only update their own information
+        return self.request.user

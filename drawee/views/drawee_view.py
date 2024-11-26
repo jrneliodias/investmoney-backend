@@ -66,16 +66,23 @@ class DraweeCreateListView(generics.ListCreateAPIView):
         return person_serializer.save()
 
     def _create_user(self, request, person):
+        personal_documents = request.data.get(
+            'personal_documents', [])
         cpf = next(
-            (doc['identification_number'] for doc in request.data.get(
-                'personal_documents', []) if doc['type_doc'] == 'CPF'), None)
-        if cpf:
-            user = User.objects.create_user(
-                username=person.email, password=cpf)
-            drawee_group = Group.objects.get(name='drawee')
-            user.groups.add(drawee_group)
-            return user
-        return None
+            (doc['identification_number'] for doc in personal_documents if doc['type_doc'] == 'CPF'), None)
+
+        if not cpf:
+            # Return error response if CPF is not provided
+            return None
+
+        if User.objects.filter(username=cpf).exists():
+            return User.objects.get(username=cpf)
+        user = User.objects.create_user(
+            username=cpf, password=cpf[0:5])
+        drawee_group = Group.objects.get(name='drawee')
+        user.groups.add(drawee_group)
+
+        return user
 
     def _create_drawee(self, request, person, user):
         drawee_data = {
