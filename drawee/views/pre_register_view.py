@@ -14,7 +14,7 @@ from utils.pagination import CustomPagination
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from django_filters.rest_framework import DjangoFilterBackend
 from drawee.filters.pre_register_filter import PreRegisterFilter
-from authentication.permissions import IsAdmin, IsAssignor
+from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from django.contrib.auth.models import User, Group
 from authentication.serializers import UserSerializer
 
@@ -22,7 +22,7 @@ from authentication.serializers import UserSerializer
 class PreRegisterView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        (IsAdmin | IsAssignor)
+        (IsAdmin | IsAssignor | IsDrawee)
     )
     queryset = PreRegister.objects.all()
 
@@ -33,6 +33,8 @@ class PreRegisterView(generics.ListCreateAPIView):
         if user.groups.filter(name='assignor').exists():
             assignor = Assignor.objects.get(user=user)
             return PreRegister.objects.filter(assignor=assignor)
+        if user.groups.filter(name='drawee').exists():
+            return PreRegister.objects.filter(cpf=user.username)
         return PreRegister.objects.none()
 
     pagination_class = CustomPagination
@@ -86,7 +88,7 @@ class PreRegisterView(generics.ListCreateAPIView):
 class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
-        (IsAdmin | IsAssignor)
+        (IsAdmin | IsAssignor | IsDrawee)
     )
     queryset = PreRegister.objects.all()
 
@@ -97,7 +99,8 @@ class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):
         if user.groups.filter(name='assignor').exists():
             assignor = Assignor.objects.get(user=user)
             return PreRegister.objects.filter(assignor=assignor)
-
+        if user.groups.filter(name='drawee').exists():
+            return PreRegister.objects.filter(cpf=user.username)
         return PreRegister.objects.none()
 
     def get_serializer_class(self):
