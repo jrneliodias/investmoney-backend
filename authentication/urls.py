@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import CustomTokenObtainPairView, LogoutView
+from .views import CustomTokenObtainPairView, LogoutView, UserCreateView, UserUpdateView
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -17,4 +17,6 @@ urlpatterns = [
          TokenVerifyView.as_view(), name='token_verify'),
     path('authentication/logout/',
          TokenBlacklistView.as_view(), name='logout'),
+    path('users/create/', UserCreateView.as_view(), name='user-create'),
+    path('users/update/', UserUpdateView.as_view(), name='user-update'),
 ]
