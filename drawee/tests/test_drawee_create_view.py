@@ -253,7 +253,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         self.assertIn("At least one valid CPF is required.",
                       response.data['personal_documents'])
 
-    def test_create_drawee_missing_rg_fails(self):
+    def test_admin_create_drawee_missing_rg_fails(self):
         """
         Ensure that a drawee cannot be created if the RG is missing.
         """
@@ -264,6 +264,21 @@ class DraweeCreateListViewTest(BaseUserSetup):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("At least one valid RG is required.",
                       response.data['personal_documents'])
+
+    def test_admin_create_drawee_with_existing_user_sucess(self):
+        """
+        Ensure we can create a new drawee with valid data.
+        """
+        self.authenticate(self.admin_user)
+        self.existing_drawee_user = User.objects.create_user(
+            username="00913404209", password='00913')
+        self.existing_drawee_user.groups.add(self.drawee_group)
+
+        response = self.client.post(
+            self.list_url, self.valid_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEquals(Person.objects.count(), 1)
+        self.assertEqual(Person.objects.get().full_name, 'John Doe')
 
     def test_assignor_create_drawee_sucess(self):
         """
@@ -357,6 +372,21 @@ class DraweeCreateListViewTest(BaseUserSetup):
         response = self.client.post(
             self.list_url, self.valid_payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_assignor_create_drawee_with_existing_user_sucess(self):
+        """
+        Ensure we can create a new drawee with valid data.
+        """
+        self.authenticate(self.assignor_user)
+        self.existing_drawee_user = User.objects.create_user(
+            username="00913404209", password='00913')
+        self.existing_drawee_user.groups.add(self.drawee_group)
+
+        response = self.client.post(
+            self.list_url, self.valid_payload, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEquals(Person.objects.count(), 1)
+        self.assertEqual(Person.objects.get().full_name, 'John Doe')
 
     def test_drawee_create_assignor_drawee_fails(self):
         """

@@ -15,6 +15,8 @@ from utils.inspector import LimitOffsetPaginatorInspectorClass
 from django_filters.rest_framework import DjangoFilterBackend
 from drawee.filters.pre_register_filter import PreRegisterFilter
 from authentication.permissions import IsAdmin, IsAssignor
+from django.contrib.auth.models import User, Group
+from authentication.serializers import UserSerializer
 
 
 class PreRegisterView(generics.ListCreateAPIView):
@@ -46,6 +48,39 @@ class PreRegisterView(generics.ListCreateAPIView):
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+        user = self._create_user(request)
+
+        user_data = UserSerializer(user).data if user else None
+        response_data = serializer.data
+        response_data['user'] = user_data
+
+        headers = self.get_success_headers(serializer.data)
+        # return the user in the response
+        serializer.data['user'] = user
+        return Response(response_data, status=status.HTTP_201_CREATED, headers=headers)
+
+    def _create_user(self, request):
+
+        cpf = request.data.get('cpf', None)
+
+        if not cpf:
+            # Return error response if CPF is not provided
+            print("no cpf")
+            return None
+
+        if User.objects.filter(username=cpf).exists():
+            return user
+        user = User.objects.create_user(
+            username=cpf, password=cpf[0:5])
+        drawee_group = Group.objects.get(name='drawee')
+        user.groups.add(drawee_group)
+
+        return user
 
 
 class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):

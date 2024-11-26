@@ -1,4 +1,6 @@
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from django.contrib.auth.models import User
+from rest_framework import serializers
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
@@ -11,3 +13,10 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         data['groups'] = group_names
 
         return data
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        # Specify fields you want to serialize
+        fields = ['id', 'username']

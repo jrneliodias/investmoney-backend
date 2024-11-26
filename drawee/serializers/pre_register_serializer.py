@@ -7,15 +7,25 @@ from drawee.validations import validate_cpf
 import uuid
 from assignor.serializers.pre_register_procedure_serializer import PreRegisterProcedureDetailsSerializer, PreRegisterProcedureWriteSerializer
 from assignor.models import PreRegisterProcedure
+from authentication.serializers import UserSerializer
+from django.contrib.auth.models import User
 
 
 class PreRegisterDetailsSerializer(serializers.ModelSerializer):
+    user = serializers.SerializerMethodField()
     procedures = PreRegisterProcedureDetailsSerializer(
         many=True, source='pre_register_procedures')
 
     class Meta:
         model = PreRegister
         fields = "__all__"
+
+    def get_user(self, obj):
+        try:
+            user = User.objects.get(username=obj.cpf)
+            return UserSerializer(user).data
+        except User.DoesNotExist:
+            return None
 
 
 class PreRegisterWriteSerializer(serializers.ModelSerializer):
