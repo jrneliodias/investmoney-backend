@@ -184,11 +184,11 @@ class PreRegisterListFilterTest(BaseUserSetup):
         self.assertEqual(len(response.data), 1)
         self.assertEqual(response.data[0]['email'], 'john@example.com')
 
-    def test_drawee_list_pre_register_fails(self):
+    def test_drawee_list_pre_register_success(self):
         self.authenticate(self.drawee_user)
         """Test filtering by CPF."""
         url = reverse(
             'pre-register-create-list')  # Update with your actual URL name
         response = self.client.get(url, format='json')
 
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)

@@ -1,2 +1,0 @@
-from .assignor_serializer import AssignorSerializer
-from assignor.serializers.procedure_category_serializer import ProcedureCategorySerializer

@@ -6,8 +6,10 @@ from rest_framework.response import Response
 from rest_framework import status, generics
 from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 from django.contrib.auth.models import User
-from .serializers import UserSerializer
+from .serializers import UserSerializer, UserDetailSerializer
 from authentication.permissions import IsAdmin
+from django.contrib.auth.models import Group
+from django.db import transaction
 
 
 class CustomTokenObtainPairView(TokenObtainPairView):
@@ -47,13 +49,36 @@ class UserCreateView(generics.ListCreateAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsAdmin]  # Anyone can create a new user
 
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return UserDetailSerializer
+
+        return UserSerializer
+
+    @transaction.atomic
+    def perform_create(self, serializer):
+        user = serializer.save()
+        # Adding the groups information to the response
+        serializer = UserSerializer(user)
+        self.response_data = serializer.data
+
+    def create(self, request, *args, **kwargs):
+        response = super().create(request, *args, **kwargs)
+        user = User.objects.get(pk=response.data['id'])
+        group_names = user.groups.values_list('name', flat=True)
+        response.data['groups'] = list(group_names)
+        return Response(response.data, status=status.HTTP_201_CREATED)
+
 
 class UserUpdateView(generics.RetrieveUpdateAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     # Only authenticated users can update their data
     permission_classes = [IsAdmin]
+    lookup_field = 'id'
 
-    def get_object(self):
-        # Ensure the user can only update their own information
-        return self.request.user
+    def get_serializer_class(self):
+        if self.request.method == 'GET':
+            return UserDetailSerializer
+
+        return UserSerializer

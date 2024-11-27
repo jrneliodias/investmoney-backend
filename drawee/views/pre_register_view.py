@@ -78,7 +78,11 @@ class PreRegisterView(generics.ListCreateAPIView):
         if User.objects.filter(username=cpf).exists():
             return user
         user = User.objects.create_user(
-            username=cpf, password=cpf[0:5])
+            username=cpf,
+            password=cpf[0:5],
+            first_name=request.data.get('name', None),
+            email=request.data.get('email', None)
+        )
         drawee_group = Group.objects.get(name='drawee')
         user.groups.add(drawee_group)
 
