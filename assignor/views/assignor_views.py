@@ -1,11 +1,12 @@
 from rest_framework import generics, permissions
 from assignor.models import Assignor
-from assignor.serializers import AssignorSerializer
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
-
+from assignor.serializers.assignor_serializer import AssignorSerializer
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from authentication.permissions import IsAdminOrAssignorOrDrawee, IsAdmin, IsAssignor
+from django_filters.rest_framework import DjangoFilterBackend
+from assignor.filters.assignor_filter import AssignorFilter
 
 
 class AssignorCreateListView(generics.ListCreateAPIView):
@@ -16,6 +17,8 @@ class AssignorCreateListView(generics.ListCreateAPIView):
     queryset = Assignor.objects.all()
     serializer_class = AssignorSerializer
     pagination_class = CustomPagination
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = AssignorFilter
 
     def get_queryset(self):
         user = self.request.user

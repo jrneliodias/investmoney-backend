@@ -4,7 +4,7 @@ from rest_framework import serializers
 from assignor.models import Assignor
 from drawee.validations import validate_cnpj, validate_email, validate_phone_number
 from drawee.models import Address
-from drawee.serializers import AddressSerializer
+from drawee.serializers.address_serializer import AddressSerializer
 
 
 class AssignorSerializer(serializers.ModelSerializer):

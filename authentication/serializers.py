@@ -1,6 +1,7 @@
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
 from rest_framework import serializers
+from enum import Enum
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
@@ -15,13 +16,34 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         return data
 
 
+class UserGroup(Enum):
+    ASSIGNOR = 'assignor'
+    DRAWE = 'drawee'
+    ADMIN = 'admin'
+
+
 class UserSerializer(serializers.ModelSerializer):
+    groups = serializers.SlugRelatedField(
+        many=False,
+        slug_field='name',
+        queryset=Group.objects.all(),
+        help_text="List of group the user belongs to: assignor, drawee, admin."
+    )
+
     class Meta:
         model = User
         # Specify fields you want to serialize
-        fields = ['id', 'username', 'password']
+        fields = ['id', 'username', 'password', 'email',
+                  'first_name', 'last_name', 'groups']
+        extra_kwargs = {
+            'password': {'write_only': True, 'help_text': 'Password for the user account.'},
+            'email': {'required': False, 'help_text': 'Optional email address of the user.'},
+            'first_name': {'required': False, 'help_text': 'Optional first name of the user.'},
+            'last_name': {'required': False, 'help_text': 'Optional last name of the user.'},
+        }
 
     def create(self, validated_data):
+        group_data = validated_data.pop('groups', None)
         user = User.objects.create_user(
             username=validated_data['username'],
             email=validated_data.get('email', ''),
@@ -29,9 +51,15 @@ class UserSerializer(serializers.ModelSerializer):
             last_name=validated_data.get('last_name', ''),
             password=validated_data['password']
         )
+        user.groups.add(group_data)
+        user.save()
+        user.refresh_from_db()
+        print(user.__dict__)
         return user
 
     def update(self, instance, validated_data):
+        groups_data = validated_data.pop('groups', '')
+
         instance.username = validated_data.get('username', instance.username)
         instance.email = validated_data.get('email', instance.email)
         instance.first_name = validated_data.get(
@@ -42,4 +70,26 @@ class UserSerializer(serializers.ModelSerializer):
         if password:
             instance.set_password(password)
         instance.save()
+        if groups_data:
+            instance.groups.set(groups_data)
         return instance
+
+
+class UserDetailSerializer(serializers.ModelSerializer):
+    from drawee.serializers.drawee_serializer import DraweeSerializer
+    from assignor.serializers.assignor_serializer import AssignorSerializer
+
+    assignor_profile = AssignorSerializer()
+    drawee_profile = DraweeSerializer()
+    groups = serializers.SlugRelatedField(
+        many=True,
+        slug_field='name',
+        read_only=True,
+        help_text="List of groups the user belongs to."
+    )
+
+    class Meta:
+        model = User
+        # Specify fields you want to serialize
+        fields = ['id', 'username', 'password',
+                  'assignor_profile', 'drawee_profile', 'groups']
