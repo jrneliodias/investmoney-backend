@@ -58,7 +58,6 @@ class AssignorCreateListViewTest(BaseUserSetup):
             reverse('assignor-create-list'),
             self.valid_assignor_payload, format='json'
         )
-
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_create_assignor_invalid(self):
@@ -95,11 +94,41 @@ class AssignorCreateListViewTest(BaseUserSetup):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('cnpj', response.data)
 
+    def test_admin_create_assignor_not_passing_user_id_success(self):
+        """
+        Ensure an Assignor can be created successfully with valid data.
+        """
+        self.authenticate(self.admin_user)
+        new_assingnor_payload = {
+            **self.valid_assignor_payload,
+            "user": None
+        }
+        response = self.client.post(
+            reverse('assignor-create-list'),
+            new_assingnor_payload, format='json'
+        )
+        user = User.objects.get(username=new_assingnor_payload['cnpj'])
+        self.assertIsInstance(user, User)
+        self.assertEqual(user.username, new_assingnor_payload['cnpj'])
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
     def test_assignor_user_create_fail(self):
         """
         Ensure that assignor user can not create an assignor
         """
         self.authenticate(self.assignor_user)
+        response = self.client.post(
+            # Replace with your actual route name
+            reverse('assignor-create-list'),
+            self.valid_assignor_payload, format='json'
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_user_create_fail(self):
+        """
+        Ensure that drawee user can not create an assignor
+        """
+        self.authenticate(self.drawee_user)
         response = self.client.post(
             # Replace with your actual route name
             reverse('assignor-create-list'),

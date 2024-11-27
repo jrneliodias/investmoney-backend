@@ -5,10 +5,58 @@ from assignor.models import Assignor
 from drawee.validations import validate_cnpj, validate_email, validate_phone_number
 from drawee.models import Address
 from drawee.serializers.address_serializer import AddressSerializer
+from django.contrib.auth.models import User
+
+
+class AssignorDetailSerializer(serializers.ModelSerializer):
+    address = AddressSerializer()
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = Assignor
+        fields = '__all__'
+
+    def validate_cnpj(self, value):
+        return validate_cnpj(value)
+
+    def validate_email(self, value):
+        return validate_email(value)
+
+    def validate_phone(self, value):
+        return validate_phone_number(value)
+
+    @transaction.atomic
+    def create(self, validated_data):
+        address_data = validated_data.pop('address')
+        address_data = Address.objects.create(**address_data)
+
+        assignor = Assignor.objects.create(
+            address=address_data, **validated_data)
+        return assignor
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        address_data = validated_data.pop('address', None)
+
+        for key, value in validated_data.items():
+            setattr(instance, key, value)
+        instance.save()
+
+        if address_data:
+            address_instance = instance.address
+            for key, value in address_data.items():
+                setattr(address_instance, key, value)
+            address_instance.save()
+        return instance
 
 
 class AssignorSerializer(serializers.ModelSerializer):
-    address = AddressSerializer()
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(), required=False)
 
     class Meta:
         model = Assignor

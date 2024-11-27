@@ -1,12 +1,14 @@
-from rest_framework import generics, permissions
+from rest_framework import generics, permissions, status
+from rest_framework.response import Response
 from assignor.models import Assignor
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
-from assignor.serializers.assignor_serializer import AssignorSerializer
+from assignor.serializers.assignor_serializer import AssignorSerializer, AssignorDetailSerializer
 from utils.inspector import LimitOffsetPaginatorInspectorClass
-from authentication.permissions import IsAdminOrAssignorOrDrawee, IsAdmin, IsAssignor
+from authentication.permissions import IsAdmin, IsAssignor
 from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.assignor_filter import AssignorFilter
+from django.contrib.auth.models import User, Group
 
 
 class AssignorCreateListView(generics.ListCreateAPIView):
@@ -14,11 +16,12 @@ class AssignorCreateListView(generics.ListCreateAPIView):
         permissions.IsAuthenticated,
         IsAdmin | IsAssignor
     )
-    queryset = Assignor.objects.all()
-    serializer_class = AssignorSerializer
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend]
     filterset_class = AssignorFilter
+
+    def get_serializer_class(self):
+        return AssignorDetailSerializer
 
     def get_queryset(self):
         user = self.request.user
@@ -32,6 +35,26 @@ class AssignorCreateListView(generics.ListCreateAPIView):
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
 
+    def perform_create(self, serializer):
+        user_id = self.request.data.get('user')
+
+        if user_id:
+            try:
+                user = User.objects.get(id=user_id)
+            except User.DoesNotExist:
+                return Response({"detail": "User not found."}, status=status.HTTP_404_NOT_FOUND)
+        else:
+            cnpj = self.request.data.get('cnpj')
+            user = User.objects.create_user(
+                username=cnpj,
+                email=self.request.data.get('email'),
+                first_name=self.request.data.get('fantasy_name'),
+                password=cnpj[0:5]
+            )
+            assignor_group = Group.objects.get(name='assignor')
+            user.groups.add(assignor_group)
+        serializer.save(user=user)
+
 
 class AssignorUpdateView(generics.RetrieveUpdateAPIView):
     permission_classes = (
@@ -39,8 +62,11 @@ class AssignorUpdateView(generics.RetrieveUpdateAPIView):
         IsAdmin | IsAssignor
     )
     queryset = Assignor.objects.all()
-    serializer_class = AssignorSerializer
     lookup_field = 'id'
+
+    def get_serializer_class(self):
+
+        return AssignorDetailSerializer
 
     def get_queryset(self):
         user = self.request.user

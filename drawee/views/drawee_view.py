@@ -78,7 +78,11 @@ class DraweeCreateListView(generics.ListCreateAPIView):
         if User.objects.filter(username=cpf).exists():
             return User.objects.get(username=cpf)
         user = User.objects.create_user(
-            username=cpf, password=cpf[0:5])
+            username=cpf,
+            password=cpf[0:5],
+            first_name=person.full_name,
+            email=person.email
+        )
         drawee_group = Group.objects.get(name='drawee')
         user.groups.add(drawee_group)
 
