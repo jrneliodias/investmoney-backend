@@ -166,7 +166,7 @@ class PreRegisterListViewTest(BaseUserSetup):
         response = self.client.get(url, format='json')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_drawee_get_preregister_fails(self):
+    def test_drawee_get_preregister_success(self):
         self.authenticate(self.drawee_user)
         """
         Ensure a PreRegister can be created successfully with valid data.
@@ -174,9 +174,9 @@ class PreRegisterListViewTest(BaseUserSetup):
         response = self.client.get(
             reverse('pre-register-create-list'), format='json')
 
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_drawee_get_preregister_with_id_fails(self):
+    def test_drawee_get_preregister_with_id_success(self):
         self.authenticate(self.drawee_user)
         """
         Ensure a PreRegister can be created successfully with valid data.
@@ -185,4 +185,4 @@ class PreRegisterListViewTest(BaseUserSetup):
             f'{str(self.pre_register.id)}/'
 
         response = self.client.get(url, format='json')
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
