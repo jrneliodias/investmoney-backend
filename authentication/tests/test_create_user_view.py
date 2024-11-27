@@ -25,8 +25,6 @@ class UserCreateTest(BaseUserSetup):
         response = self.client.post(
             self.create_url, self.valid_user_data, format='json')
 
-        print(response.data)
-
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(
             response.data["username"],
@@ -38,5 +36,19 @@ class UserCreateTest(BaseUserSetup):
         )
         self.assertEqual(
             response.data["groups"],
-            list(self.valid_user_data["groups"])
+            [self.valid_user_data["groups"]]
         )
+
+    def test_assignor_create_user_fails(self):
+        self.authenticate(self.assignor_user)
+        response = self.client.post(
+            self.create_url, self.valid_user_data, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_drawee_create_user_fails(self):
+        self.authenticate(self.drawee_user)
+        response = self.client.post(
+            self.create_url, self.valid_user_data, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

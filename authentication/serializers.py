@@ -53,8 +53,6 @@ class UserSerializer(serializers.ModelSerializer):
         )
         user.groups.add(group_data)
         user.save()
-        user.refresh_from_db()
-        print(user.__dict__)
         return user
 
     def update(self, instance, validated_data):
