@@ -34,7 +34,7 @@ class BusinessAdmin(admin.ModelAdmin):
     list_display = ('employer_name', 'person', 'cnpj', 'phone')
 
 
-class OperationAdmin(admin.ModelAdmin):
+class HistorySummaryAdmin(admin.ModelAdmin):
     list_display = ('operation_code', 'assignor', 'free_consultations', 'needs_proofs',
                     'has_previous_assignor', 'previous_procedure', 'is_continuous', 'im_contact')
 
@@ -45,7 +45,7 @@ class PreRegisterAdmin(admin.ModelAdmin):
 
 
 admin.site.register(PreRegister, PreRegisterAdmin)
-admin.site.register(Operation, OperationAdmin)
+admin.site.register(HistorySummary, HistorySummaryAdmin)
 
 admin.site.register(PersonalDocument, PersonalDocumentAdmin)
 admin.site.register(Spouse, SpouseAdmin)

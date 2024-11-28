@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from drawee.models import Drawee, Person, Operation
+from drawee.models import Drawee, Person, HistorySummary
 from assignor.models import Assignor
 from django.db import IntegrityError, transaction
 from .person_serializer import PersonSerializer
@@ -46,7 +46,7 @@ class DraweeSerializer(serializers.ModelSerializer):
     assignor = serializers.PrimaryKeyRelatedField(
         queryset=Assignor.objects.all())
     history_summary = serializers.PrimaryKeyRelatedField(
-        queryset=Operation.objects.all(),
+        queryset=HistorySummary.objects.all(),
         allow_null=True,
         required=False
     )
