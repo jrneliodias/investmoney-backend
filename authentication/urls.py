@@ -18,5 +18,5 @@ urlpatterns = [
     path('authentication/logout/',
          TokenBlacklistView.as_view(), name='logout'),
     path('users/', UserCreateView.as_view(), name='user-create-list'),
-    path('users/<int:pk>/', UserUpdateView.as_view(), name='user-update'),
+    path('users/<int:id>/', UserUpdateView.as_view(), name='user-update'),
 ]

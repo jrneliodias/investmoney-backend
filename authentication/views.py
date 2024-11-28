@@ -82,3 +82,10 @@ class UserUpdateView(generics.RetrieveUpdateAPIView):
             return UserDetailSerializer
 
         return UserSerializer
+
+    def update(self, request, *args, **kwargs):
+        response = super().update(request, *args, **kwargs)
+        user = User.objects.get(pk=response.data['id'])
+        group_names = user.groups.values_list('name', flat=True)
+        response.data['groups'] = list(group_names)
+        return Response(response.data, status=status.HTTP_200_OK)

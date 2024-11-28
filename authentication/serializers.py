@@ -69,7 +69,8 @@ class UserSerializer(serializers.ModelSerializer):
             instance.set_password(password)
         instance.save()
         if groups_data:
-            instance.groups.set(groups_data)
+            instance.groups.clear()
+            instance.groups.add(groups_data)
         return instance
 
 
@@ -90,4 +91,5 @@ class UserDetailSerializer(serializers.ModelSerializer):
         model = User
         # Specify fields you want to serialize
         fields = ['id', 'username', 'password',
-                  'assignor_profile', 'drawee_profile', 'groups']
+                  'assignor_profile', 'drawee_profile', 'email',
+                  'first_name', 'last_name', 'groups']
