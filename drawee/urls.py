@@ -4,18 +4,44 @@ from drawee.views.pre_register_view import PreRegisterStatusSummaryView, PreRegi
 from drawee.views.constants_view import ConstantsListView
 from drawee.views.drawee_person_view import PersonCreateLisView, PersonUpdateView
 urlpatterns = [
-    path('drawee/', DraweeCreateListView.as_view(),
-         name='drawee-create-list'),
-    path('drawee/<int:id>/', DraweeUpdateView.as_view(), name='drawee-update'),
-    path('drawee/person/', PersonCreateLisView.as_view(),
-         name='drawee-person-create-list'),
-    path('drawee/person/<int:id>/', PersonUpdateView.as_view(),
-         name='drawee-person-update'),
-    path('constants/', ConstantsListView.as_view(), name='constants-list'),
-    path('pre-register/', PreRegisterView.as_view(),
-         name='pre-register-create-list'),
-    path('pre-register/<int:id>/', PreRegisterUpdateView.as_view(),
-         name='pre-register-update'),
-    path("pre-register/status-summary/", PreRegisterStatusSummaryView.as_view(),
-         name="pre-register-status-summary"),
+    path(
+        'drawee/',
+        DraweeCreateListView.as_view(),
+        name='drawee-create-list'
+    ),
+    path(
+        'drawee/<int:id>/',
+        DraweeUpdateView.as_view(),
+        name='drawee-update'
+    ),
+    path(
+        'drawee/person/',
+        PersonCreateLisView.as_view(),
+        name='drawee-person-create-list'
+    ),
+    path(
+        'drawee/person/<int:id>/',
+        PersonUpdateView.as_view(),
+        name='drawee-person-update'
+    ),
+    path(
+        'constants/',
+        ConstantsListView.as_view(),
+        name='constants-list'
+    ),
+    path(
+        'pre-register/',
+        PreRegisterView.as_view(),
+        name='pre-register-create-list'
+    ),
+    path(
+        'pre-register/<int:id>/',
+        PreRegisterUpdateView.as_view(),
+        name='pre-register-update'
+    ),
+    path(
+        "pre-register/status-summary/",
+        PreRegisterStatusSummaryView.as_view(),
+        name="pre-register-status-summary"
+    ),
 ]
