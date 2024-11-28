@@ -13,7 +13,7 @@ class DraweeDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Drawee
-        fields = ['person', 'assignor', 'status', 'operation', 'user']
+        fields = ['person', 'assignor', 'status', 'history_summary', 'user']
 
     def validate(self, data):
         user = self.context['request'].user

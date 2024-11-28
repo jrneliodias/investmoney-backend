@@ -62,6 +62,7 @@ class DraweeCreateListView(generics.ListCreateAPIView):
             person = self._get_person(self.request)
             user = self._create_user(self.request, person)
             return serializer.save(user=user)
+
         except IntegrityError as e:
             # Catch the duplicate key IntegrityError
             error_message = str(e)
