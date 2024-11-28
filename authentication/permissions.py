@@ -161,6 +161,8 @@ class IsDrawee(permissions.BasePermission):
                 request, Person, object_id)
             return True
 
+        if viewName in ['DraweeCreateListView', 'DraweeUpdateView'] and request.method not in ['DELETE']:
+            return True
         return request.method in permissions.SAFE_METHODS
 
     def has_object_permission(self, request, view, obj):

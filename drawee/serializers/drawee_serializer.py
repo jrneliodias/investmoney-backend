@@ -1,9 +1,10 @@
 from rest_framework import serializers
-from drawee.models import Drawee, Person
+from drawee.models import Drawee, Person, HistorySummary
 from assignor.models import Assignor
 from django.db import IntegrityError, transaction
 from .person_serializer import PersonSerializer
 from assignor.serializers.assignor_serializer import AssignorSerializer
+from django.contrib.auth.models import User
 
 
 class DraweeDetailSerializer(serializers.ModelSerializer):
@@ -12,7 +13,7 @@ class DraweeDetailSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Drawee
-        fields = ['person', 'assignor', 'status', 'operation', 'user']
+        fields = ['person', 'assignor', 'status', 'history_summary', 'user']
 
     def validate(self, data):
         user = self.context['request'].user
@@ -39,13 +40,20 @@ class DraweeDetailSerializer(serializers.ModelSerializer):
 
 
 class DraweeSerializer(serializers.ModelSerializer):
+    user = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(), allow_null=True, required=False)
     person = serializers.PrimaryKeyRelatedField(queryset=Person.objects.all())
     assignor = serializers.PrimaryKeyRelatedField(
         queryset=Assignor.objects.all())
+    history_summary = serializers.PrimaryKeyRelatedField(
+        queryset=HistorySummary.objects.all(),
+        allow_null=True,
+        required=False
+    )
 
     class Meta:
         model = Drawee
-        fields = ['person', 'assignor', 'status', 'operation', 'user']
+        fields = ['person', 'assignor', 'status', 'history_summary', 'user']
 
     def validate(self, data):
 

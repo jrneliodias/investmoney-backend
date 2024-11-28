@@ -202,18 +202,18 @@ class DraweeUpdateViewTest(BaseUserSetup):
         # Test updating the full_name field
         response = self.client.patch(
             self.url, data={"user": self.drawee_user.id}, format='json')
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_drawee_update_drawee_person_fails(self):
         self.authenticate(self.drawee_user)
         # Test updating the full_name field
         response = self.client.patch(
             self.url, data={"person": self.person2.id}, format='json')
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_drawee_update_drawee_assignor_fails(self):
         self.authenticate(self.drawee_user)
         # Test updating the full_name field
         response = self.client.patch(
             self.url, data={"assignor": self.assignor_2.id}, format='json')
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)

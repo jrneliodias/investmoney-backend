@@ -161,8 +161,8 @@ class Drawee(models.Model):
     assignor = models.ForeignKey(
         'assignor.Assignor', on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Cedente'))
 
-    operation = models.ForeignKey(
-        'Operation', null=True, on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Operação'))
+    history_summary = models.ForeignKey(
+        'drawee.HistorySummary', null=True, on_delete=models.CASCADE, related_name='drawee', verbose_name=_('Operação'))
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -174,7 +174,7 @@ class Drawee(models.Model):
         verbose_name_plural = _('Sacados')
 
 
-class Operation(models.Model):
+class HistorySummary(models.Model):
     operation_code = models.CharField(
         max_length=100, unique=True, verbose_name=_('Código da Operação'))
     assignor = models.ForeignKey(
