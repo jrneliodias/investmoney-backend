@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import FileUploadView, FileListView, FileDownloadView, S3FileSoftDeleteView
+from .views import FileUploadView, FileListView, FileDownloadView, S3FileSoftDeleteView, DraweeFilesDownloadView
 
 
 urlpatterns = [
@@ -9,4 +9,6 @@ urlpatterns = [
          FileDownloadView.as_view(), name='file-download'),
     path('files/<int:id>/',
          S3FileSoftDeleteView.as_view(), name='file-soft-delete'),
+    path('files/drawee/<int:drawee_id>/download',
+         DraweeFilesDownloadView.as_view(), name='drawee-files-download'),
 ]

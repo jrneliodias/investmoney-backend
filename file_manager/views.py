@@ -1,4 +1,3 @@
-from django.shortcuts import render
 import boto3
 from django.conf import settings
 from rest_framework import generics, status, permissions
@@ -7,11 +6,14 @@ from rest_framework.response import Response
 from .models import S3File
 from .serializers import S3FileSerializer
 from rest_framework.views import APIView
-from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
+from authentication.permissions import IsAdmin, IsDrawee
 from drawee.models import Drawee
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, FieldError
+from django.db import DatabaseError
+from drf_yasg.utils import swagger_auto_schema
+from .schemas import drawee_files_download_response_schema
 
 
 class FileUploadView(generics.CreateAPIView):
@@ -176,3 +178,46 @@ class S3FileSoftDeleteView(APIView):
         s3_file.save()
 
         return Response({'message': 'File marked as deleted successfully.'}, status=status.HTTP_200_OK)
+
+
+class DraweeFilesDownloadView(APIView):
+    permission_classes = (
+        permissions.IsAuthenticated,
+        IsAdmin | IsDrawee
+    )
+
+    @swagger_auto_schema(**drawee_files_download_response_schema)
+    def get(self, request, drawee_id):
+        try:
+            drawee = get_object_or_404(Drawee, id=drawee_id)
+            s3_files = S3File.objects.filter(drawee=drawee, is_deleted=False)
+
+            s3 = boto3.client(
+                's3',
+                aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+                aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+                region_name=settings.AWS_S3_REGION_NAME
+            )
+
+            files_data = []
+
+            for s3_file in s3_files:
+                presigned_url = s3.generate_presigned_url(
+                    'get_object',
+                    Params={'Bucket': settings.AWS_STORAGE_BUCKET_NAME,
+                            'Key': s3_file.file_name},
+                    ExpiresIn=3600
+                )
+                file_data = S3FileSerializer(s3_file).data
+                file_data['download_url'] = presigned_url
+                files_data.append(file_data)
+
+            return Response(files_data, status=status.HTTP_200_OK)
+        except Drawee.DoesNotExist:
+            return Response({'error': 'Drawee not found'}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        except FieldError as fe:
+            return Response({'error': 'Invalid field used in query'}, status=status.HTTP_400_BAD_REQUEST)
+        except DatabaseError as de:
+            return Response({'error': 'Database connection issue'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

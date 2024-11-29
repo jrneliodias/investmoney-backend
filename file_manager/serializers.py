@@ -14,4 +14,4 @@ class S3FileSerializer(serializers.ModelSerializer):
         model = S3File
         fields = ['id', 'file_name', 'file_url',
                   'uploaded_at', 'type', 'status', 'drawee', 'file_name', 'file_url']
-        read_only_fields = ['uploaded_at', 'is_deleted']
+        read_only_fields = ['created_at', 'updated_at', 'is_deleted']
