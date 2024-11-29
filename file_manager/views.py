@@ -160,7 +160,6 @@ class FileDownloadView(APIView):
 
 
 class S3FileSoftDeleteView(APIView):
-<<<<<<< HEAD
     """
     Soft-delete a file by its ID.
     """
@@ -168,8 +167,6 @@ class S3FileSoftDeleteView(APIView):
                           IsAdmin | IsDrawee
                           )
 
-=======
->>>>>>> 900018e175074983cdcc3a7c9d93bee5036a4bfd
     def delete(self, request, id):
         # Retrieve the file object
         s3_file = get_object_or_404(S3File, id=id, is_deleted=False)
