@@ -3,6 +3,7 @@ from rest_framework import permissions
 from assignor.models import Assignor, PreRegisterProcedure, Procedure, ProcedureCategory
 from drawee.models import Drawee, PreRegister, Person
 from rest_framework.exceptions import PermissionDenied
+from file_manager.models import S3File
 
 
 class IsAdmin(permissions.BasePermission):
@@ -163,6 +164,9 @@ class IsDrawee(permissions.BasePermission):
 
         if viewName in ['DraweeCreateListView', 'DraweeUpdateView'] and request.method not in ['DELETE']:
             return True
+
+        if viewName in ['FileUploadView', 'FileListView', 'FileDownloadView', 'FileSoftDeleteView', 'DraweeFilesDownloadView']:
+            return True
         return request.method in permissions.SAFE_METHODS
 
     def has_object_permission(self, request, view, obj):
@@ -177,6 +181,9 @@ class IsDrawee(permissions.BasePermission):
 
         if isinstance(obj, PreRegister) and obj.cpf == request.user.username:
             return request.method in ['GET', 'PUT', 'PATCH']
+
+        if isinstance(obj, S3File) and obj.user == request.user:
+            return request.method not in ['GET']
 
 
 class IsAdminOrAssignorOrDrawee(permissions.BasePermission):
