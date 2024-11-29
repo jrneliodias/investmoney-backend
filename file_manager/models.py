@@ -34,6 +34,9 @@ class S3File(models.Model):
     updated_at = models.DateTimeField(
         auto_now=True, verbose_name=_('Atualizado em'))
 
+    is_deleted = models.BooleanField(
+        default=False, verbose_name=_('Excluído'))
+
     def __str__(self):
         return self.file_name
 

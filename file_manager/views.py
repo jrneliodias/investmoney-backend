@@ -14,6 +14,7 @@ from django.core.exceptions import ValidationError, FieldError
 from django.db import DatabaseError
 from drf_yasg.utils import swagger_auto_schema
 from .schemas import drawee_files_download_response_schema
+from utils.pagination import CustomPagination
 
 
 class FileUploadView(generics.CreateAPIView):
@@ -117,6 +118,7 @@ class FileListView(generics.ListAPIView):
     Admin: List all files in database. 
     Drawee: List all files related to drawee in database.
     """
+    pagination_class = CustomPagination
     queryset = S3File.objects.all()
     serializer_class = S3FileSerializer
     permission_classes = (permissions.IsAuthenticated,
