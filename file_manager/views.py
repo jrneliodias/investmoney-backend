@@ -1,21 +1,31 @@
 from django.shortcuts import render
 import boto3
 from django.conf import settings
-from rest_framework import generics, status
+from rest_framework import generics, status, permissions
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from .models import S3File
 from .serializers import S3FileSerializer
 from rest_framework.views import APIView
+from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
+from drawee.models import Drawee
+from django.shortcuts import get_object_or_404
+from rest_framework import serializers
+from django.core.exceptions import ValidationError
 
 
 class FileUploadView(generics.CreateAPIView):
     parser_classes = (MultiPartParser, FormParser)
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsAssignor | IsDrawee)
     queryset = S3File.objects.all()
     serializer_class = S3FileSerializer
 
     def perform_create(self, serializer):
         file = self.request.FILES['file']
+        if not file:
+            return Response({'error': 'File is required'}, status=status.HTTP_400_BAD_REQUEST)
+
         s3 = boto3.client(
             's3',
             aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
@@ -23,9 +33,66 @@ class FileUploadView(generics.CreateAPIView):
             region_name=settings.AWS_S3_REGION_NAME
         )
         bucket_name = settings.AWS_STORAGE_BUCKET_NAME
-        s3.upload_fileobj(file, bucket_name, file.name)
-        file_url = f'https://{bucket_name}.s3.amazonaws.com/{file.name}'
+        try:
+            file_name = self._create_file_object(file.name)
+        except ValidationError as e:
+            return Response(
+                {'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST
+            )
+        s3.upload_fileobj(file, bucket_name, file_name)
+        file_url = f'https://{bucket_name}.s3.amazonaws.com/{file_name}'
         serializer.save(file_name=file.name, file_url=file_url)
+
+    def _create_file_object(self, file_name):
+        drawee_id = self.request.data.get('drawee', None)
+        if drawee_id:
+            return self._get_drawee_cpf_number(file_name, drawee_id)
+
+        if self._is_admin_user():
+            # return a validation error if the user is not an admin
+            raise serializers.ValidationError(
+                "Admin have to pass the drawee id."
+            )
+
+        # Here the user is a drawee, so have a drawee relation with this user
+        user = self.request.user
+        return self._get_drawee_cpf_number(file_name, user=user)
+
+    def _is_admin_user(self):
+        return self.request.user.is_superuser or self.request.user.groups.filter(name='admin').exists()
+
+    def _get_drawee_cpf_number(self, file_name, drawee_id=None, user=None):
+        if not user and not drawee_id:
+            raise ValueError(
+                "Either 'id' or 'user' must be provided to fetch the Drawee."
+            )
+        if user and drawee_id:
+            raise ValueError(
+                "Only one of 'id' or 'user' can be provided to fetch the Drawee."
+            )
+
+        if drawee_id:
+            drawee = get_object_or_404(
+                Drawee.objects
+                .select_related('person')
+                .prefetch_related('person__personal_documents'),
+                id=drawee_id
+            )
+        elif user:
+            drawee = get_object_or_404(
+                Drawee.objects.select_related('person').prefetch_related(
+                    'person__personal_documents'),
+                user=user
+            )
+
+        cpf_document = next(
+            (doc for doc in drawee.person.personal_documents.all()
+             if doc.type_doc.upper() == 'CPF'),
+            None
+        )
+        if cpf_document:
+            identification_number = cpf_document.identification_number
+            return f"user_uploads/{identification_number}/{file_name}"
 
 
 class FileListView(generics.ListAPIView):
