@@ -21,10 +21,30 @@ class FileUploadView(generics.CreateAPIView):
     queryset = S3File.objects.all()
     serializer_class = S3FileSerializer
 
-    def perform_create(self, serializer):
-        file = self.request.FILES['file']
-        if not file:
+    def create(self, request):
+        file = self.request.FILES.get('file')
+        if file is None:
             return Response({'error': 'File is required'}, status=status.HTTP_400_BAD_REQUEST)
+
+        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+
+        try:
+            file_name = self._create_file_object(file.name)
+        except ValidationError as e:
+            return Response(
+                {'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST
+            )
+
+        file_url = f'https://{bucket_name}.s3.amazonaws.com/{file_name}'
+
+        s3_file_data = {
+            'file_name': file.name,
+            'file_url': file_url,
+            'type': request.data.get('type'),
+            'drawee': request.data.get('drawee'),
+        }
+        s3_file_serializer = S3FileSerializer(data=s3_file_data)
+        s3_file_serializer.is_valid(raise_exception=True)
 
         s3 = boto3.client(
             's3',
@@ -32,16 +52,11 @@ class FileUploadView(generics.CreateAPIView):
             aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
             region_name=settings.AWS_S3_REGION_NAME
         )
-        bucket_name = settings.AWS_STORAGE_BUCKET_NAME
-        try:
-            file_name = self._create_file_object(file.name)
-        except ValidationError as e:
-            return Response(
-                {'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST
-            )
         s3.upload_fileobj(file, bucket_name, file_name)
-        file_url = f'https://{bucket_name}.s3.amazonaws.com/{file_name}'
-        serializer.save(file_name=file.name, file_url=file_url)
+
+        s3_file_serializer.save()
+
+        return Response(s3_file_serializer.data, status=status.HTTP_201_CREATED)
 
     def _create_file_object(self, file_name):
         drawee_id = self.request.data.get('drawee', None)
