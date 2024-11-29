@@ -17,7 +17,7 @@ from django.core.exceptions import ValidationError
 class FileUploadView(generics.CreateAPIView):
     parser_classes = (MultiPartParser, FormParser)
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsAssignor | IsDrawee)
+                          IsAdmin | IsDrawee)
     queryset = S3File.objects.all()
     serializer_class = S3FileSerializer
 
@@ -111,15 +111,31 @@ class FileUploadView(generics.CreateAPIView):
 
 
 class FileListView(generics.ListAPIView):
+    """
+    Admin: List all files in database. 
+    Drawee: List all files related to drawee in database.
+    """
     queryset = S3File.objects.all()
     serializer_class = S3FileSerializer
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsDrawee)
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_superuser or user.groups.filter(name='admin').exists():
+            return S3File.objects.filter(is_deleted=False)
+        if user.groups.filter(name='drawee').exists():
+            return S3File.objects.filter(drawee__user=user).filter(is_deleted=False)
+        return S3File.objects.none()
 
 
 class FileDownloadView(APIView):
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsDrawee)
 
-    def get(self, request, pk):
+    def get(self, request, id):
         try:
-            s3_file = S3File.objects.get(pk=pk)
+            s3_file = get_object_or_404(S3File, id=id, is_deleted=False)
 
             s3 = boto3.client(
                 's3',
@@ -141,3 +157,22 @@ class FileDownloadView(APIView):
 
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class S3FileSoftDeleteView(APIView):
+    """
+    Soft-delete a file by its ID.
+    """
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsDrawee
+                          )
+
+    def delete(self, request, id):
+        # Retrieve the file object
+        s3_file = get_object_or_404(S3File, id=id, is_deleted=False)
+
+        # Mark as deleted
+        s3_file.is_deleted = True
+        s3_file.save()
+
+        return Response({'message': 'File marked as deleted successfully.'}, status=status.HTTP_200_OK)

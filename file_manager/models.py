@@ -32,6 +32,9 @@ class S3File(models.Model):
     uploaded_at = models.DateTimeField(
         auto_now_add=True, verbose_name=_('Data de Upload'))
 
+    is_deleted = models.BooleanField(
+        default=False, verbose_name=_('Excluído'))
+
     def __str__(self):
         return self.file_name
 
