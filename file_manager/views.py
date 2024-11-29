@@ -4,7 +4,7 @@ from rest_framework import generics, status, permissions
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from .models import S3File
-from .serializers import S3FileSerializer
+from .serializers import S3FileSerializer, S3FileUpdateSerializer
 from rest_framework.views import APIView
 from authentication.permissions import IsAdmin, IsDrawee
 from drawee.models import Drawee
@@ -46,6 +46,7 @@ class FileUploadView(generics.CreateAPIView):
             'type': request.data.get('type'),
             'drawee': request.data.get('drawee'),
         }
+
         s3_file_serializer = S3FileSerializer(data=s3_file_data)
         s3_file_serializer.is_valid(raise_exception=True)
 
@@ -163,7 +164,7 @@ class FileDownloadView(APIView):
             return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
-class S3FileSoftDeleteView(APIView):
+class FileSoftDeleteView(APIView):
     """
     Soft-delete a file by its ID.
     """
@@ -193,6 +194,7 @@ class DraweeFilesDownloadView(APIView):
         try:
             drawee = get_object_or_404(Drawee, id=drawee_id)
             s3_files = S3File.objects.filter(drawee=drawee, is_deleted=False)
+            print(s3_files)
 
             s3 = boto3.client(
                 's3',
@@ -223,3 +225,18 @@ class DraweeFilesDownloadView(APIView):
             return Response({'error': 'Invalid field used in query'}, status=status.HTTP_400_BAD_REQUEST)
         except DatabaseError as de:
             return Response({'error': 'Database connection issue'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class FileUpdateView(generics.UpdateAPIView):
+    queryset = S3File.objects.all()
+    serializer_class = S3FileUpdateSerializer
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsDrawee)
+
+    def get_object(self):
+
+        file_id = self.kwargs.get('id')
+        return get_object_or_404(S3File, id=file_id, is_deleted=False)
+
+    def patch(self, request, *args, **kwargs):
+        return self.partial_update(request, *args, **kwargs)
