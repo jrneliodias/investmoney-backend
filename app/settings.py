@@ -136,6 +136,8 @@ STORAGES = {
 STATIC_URL = '/static/'
 # Ensure your app knows where to find static files
 
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 
