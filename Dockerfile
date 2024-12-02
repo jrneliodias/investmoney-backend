@@ -22,7 +22,7 @@ RUN set -ex && \
     rm -rf /root/.cache/
 COPY . /code
 
-ENV SECRET_KEY "5lS6WGRduW2dnTWX2jF3wPWXskkAjPpQNrtSjNE5EL0sCUgNgr"
+ENV SECRET_KEY "VV6M7DgtQT1VoHTQuqpcHzXcGeA1jcTEFBvVodCff2FSFYyRyg"
 RUN python manage.py collectstatic --noinput
 
 EXPOSE 8000
