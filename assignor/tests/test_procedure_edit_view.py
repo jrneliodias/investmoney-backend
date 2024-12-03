@@ -92,12 +92,13 @@ class ProcedureEditTest(BaseUserSetup):
     def test_admin_edit_procedure_name_success(self):
         # Data for the procedure to be edited
         procedure_new_name = {
-            "name": "Foot Massage"
+            "name": "Foot Massage 2"
         }
 
         # Make PUT request to edite procedure
         response = self.client.patch(
             self.edit_url, data=procedure_new_name, format='json')
+        print(response.data)
 
         # Check that the request was successful and procedure edited
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -132,6 +133,25 @@ class ProcedureEditTest(BaseUserSetup):
         # Data for the procedure to be edited
         self.authenticate(self.assignor_user)
         # Make PUT request to edite procedure
+        response = self.client.put(
+            self.edit_url, data=self.procedure_data, format='json')
+
+        # Check that the request was successful and procedure edited
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        # Verify the procedure was edited with expected data
+        edited_procedure = Procedure.objects.get(name="Facial Cleanse".upper())
+        self.assertEqual(edited_procedure.description,
+                         "Deep cleansing of the skin")
+        self.assertEqual(float(edited_procedure.price), 50.00)
+        self.assertEqual(edited_procedure.isActive, True)
+        self.assertEqual(edited_procedure.category, self.category)
+
+    def test_assignor_edit_own_procedure_without_send_assignor_id_success(self):
+        # Data for the procedure to be edited
+        self.authenticate(self.assignor_user)
+        # Make PUT request to edite procedure
+        self.procedure_data['assignor'] = None
         response = self.client.put(
             self.edit_url, data=self.procedure_data, format='json')
 

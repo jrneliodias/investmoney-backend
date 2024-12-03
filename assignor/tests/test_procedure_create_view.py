@@ -95,6 +95,17 @@ class ProcedureCreateTest(BaseUserSetup):
         # Check that the request was successful and procedure created
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
+    def test_assignor_create_own_procedure_without_send_assignor_id_success(self):
+        self.authenticate(self.assignor_user)
+        self.assignor_procedure_data['assignor'] = None
+
+        # Make POST request to create procedure
+        response = self.client.post(
+            self.create_url, data=self.assignor_procedure_data, format='json')
+        # Check that the request was successful and procedure created
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['assignor'], self.assignor.id)
+
     def test_assignor_create_other_assignor_procedure_fails(self):
         self.authenticate(self.assignor_user)
 

@@ -22,6 +22,11 @@ class ProcedureDetailSerializer(serializers.ModelSerializer):
 
 
 class ProcedureSerializer(serializers.ModelSerializer):
+    assignor = serializers.PrimaryKeyRelatedField(
+        queryset=Assignor.objects.all(),
+        required=False,
+        allow_null=True
+    )
 
     class Meta:
         model = Procedure
