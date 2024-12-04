@@ -136,6 +136,11 @@ STORAGES = {
 STATIC_URL = '/static/'
 # Ensure your app knows where to find static files
 
+# Twilio Message
+
+TWILIO_ACCOUNT_SID = os.getenv('TWILIO_ACCOUNT_SID')
+TWILIO_AUTH_TOKEN = os.getenv('TWILIO_AUTH_TOKEN')
+
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 
