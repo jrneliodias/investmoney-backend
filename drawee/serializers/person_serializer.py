@@ -63,10 +63,18 @@ class PersonSerializer(serializers.ModelSerializer):
                 Business.objects.create(person=person, **employment_data)
 
         except IntegrityError as e:
-            if 'unique constraint' in str(e).lower():
-                raise ValidationError({
-                    'personal_documents': _('A personal document with the same identification number already exists.')
-                })
+            error_message = str(e)
+            if 'duplicate key value violates unique constraint' in error_message:
+
+                detail = (
+                    error_message
+                    .split('\nDETAIL: ')[-1]
+                    if '\n' in error_message
+                    else error_message
+                )
+                # Raise a custom response with a meaningful error message
+                raise serializers.ValidationError(
+                    {'error': detail})
             raise ValidationError(
                 _('An unexpected error occurred while creating the person.'))
 
