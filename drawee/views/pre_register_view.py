@@ -17,6 +17,8 @@ from drawee.filters.pre_register_filter import PreRegisterFilter
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from django.contrib.auth.models import User, Group
 from authentication.serializers import UserSerializer
+from assignor.models import Assignor
+from django.shortcuts import get_object_or_404
 
 
 class PreRegisterView(generics.ListCreateAPIView):
@@ -52,6 +54,14 @@ class PreRegisterView(generics.ListCreateAPIView):
         return super().get(request, *args, **kwargs)
 
     def post(self, request):
+        if (self._is_assinor_user()):
+            assignor_id = get_object_or_404(Assignor, user=request.user).id
+        else:
+            assignor_id = request.data.get('assignor', None)
+            if not assignor_id:
+                return Response({"detail": "Assignor id is required."}, status=status.HTTP_400_BAD_REQUEST)
+
+        request.data['assignor'] = assignor_id
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
@@ -65,6 +75,9 @@ class PreRegisterView(generics.ListCreateAPIView):
         # return the user in the response
         serializer.data['user'] = user
         return Response(response_data, status=status.HTTP_201_CREATED, headers=headers)
+
+    def _is_assinor_user(self):
+        return self.request.user.groups.filter(name='assignor').exists()
 
     def _create_user(self, request):
 

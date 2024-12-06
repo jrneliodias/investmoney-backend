@@ -29,6 +29,8 @@ class PersonSerializer(serializers.ModelSerializer):
     class Meta:
         model = Person
         fields = '__all__'
+        read_only_fields = ['created_at', 'updated_at',
+                            'email_confirmation_code', 'phone_confirmation_code']
 
     @transaction.atomic
     def create(self, validated_data):

@@ -8,7 +8,7 @@ from utils.inspector import LimitOffsetPaginatorInspectorClass
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 
 
-class PersonCreateLisView(generics.ListCreateAPIView):
+class PersonCreateListView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
         (IsAdmin | IsAssignor | IsDrawee)
