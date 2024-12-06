@@ -27,7 +27,6 @@ class TwilioService:
             raise ValueError(f"Error sending SMS: {e}")
 
     def send_whatsapp_verification_code_message(self, verification_code: str, to: str, from_: str = 'whatsapp:+14155238886'):
-        print(from_)
         try:
             content_variables = json.dumps({"1": verification_code})
             message = self.client.messages.create(
