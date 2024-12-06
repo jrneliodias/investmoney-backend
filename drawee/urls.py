@@ -2,7 +2,7 @@ from django.urls import path
 from drawee.views.drawee_view import DraweeUpdateView, DraweeCreateListView
 from drawee.views.pre_register_view import PreRegisterStatusSummaryView, PreRegisterUpdateView, PreRegisterView
 from drawee.views.constants_view import ConstantsListView
-from drawee.views.drawee_person_view import PersonCreateLisView, PersonUpdateView
+from drawee.views.drawee_person_view import PersonCreateListView, PersonUpdateView
 urlpatterns = [
     path(
         'drawee/',
@@ -16,7 +16,7 @@ urlpatterns = [
     ),
     path(
         'drawee/person/',
-        PersonCreateLisView.as_view(),
+        PersonCreateListView.as_view(),
         name='drawee-person-create-list'
     ),
     path(
