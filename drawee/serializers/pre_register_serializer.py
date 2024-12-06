@@ -10,12 +10,14 @@ from assignor.models import PreRegisterProcedure
 from authentication.serializers import UserSerializer
 from django.contrib.auth.models import User
 from assignor.models import Assignor
+from assignor.serializers.assignor_serializer import AssignorSerializer
 
 
 class PreRegisterDetailsSerializer(serializers.ModelSerializer):
     user = serializers.SerializerMethodField()
     procedures = PreRegisterProcedureDetailsSerializer(
         many=True, source='pre_register_procedures')
+    assignor = AssignorSerializer()
 
     class Meta:
         model = PreRegister
