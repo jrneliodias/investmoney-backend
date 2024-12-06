@@ -155,11 +155,12 @@ class IsDrawee(permissions.BasePermission):
 
         viewName = view.__class__.__name__
 
-        if viewName in ['PersonCreateListView', 'PersonUpdateView'] and request.method not in ['POST', 'DELETE']:
+        if viewName in ['PersonCreateListView', 'PersonUpdateView'] and request.method not in ['DELETE']:
             object_id = view.kwargs.get('id')
 
             self.check_related_object_access(
                 request, Person, object_id)
+
             return True
 
         if viewName in ['DraweeCreateListView', 'DraweeUpdateView'] and request.method not in ['DELETE']:

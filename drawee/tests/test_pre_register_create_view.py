@@ -161,6 +161,20 @@ class PreRegisterCreateListViewTest(BaseUserSetup):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('cpf', response.data)
 
+    def test_admin_create_preregister_not_passing_assignor_id_in_payload_fails(self):
+        self.authenticate(self.admin_user)
+        """
+        Ensure a PreRegister can be created successfully with valid data.
+        """
+        self.valid_preregister_payload['assignor'] = None
+
+        response = self.client.post(
+            self.create_url,
+            self.valid_preregister_payload, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('Assignor id is required.', response.data['detail'])
+
     def test_assignor_create_preregister_success(self):
         self.authenticate(self.assignor_user)
         """
@@ -183,7 +197,7 @@ class PreRegisterCreateListViewTest(BaseUserSetup):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(PreRegister.objects.count(), 1)
 
-    def test_assignor_create_preregister_invalid_cpf(self):
+    def test_assignor_create_preregister_invalid_cpf_fails(self):
         self.authenticate(self.assignor_user)
 
         """
@@ -195,7 +209,7 @@ class PreRegisterCreateListViewTest(BaseUserSetup):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('cpf', response.data)
 
-    def test_assignor_create_preregister_missing_email(self):
+    def test_assignor_create_preregister_missing_email_fails(self):
         self.authenticate(self.assignor_user)
         """
         Ensure creating a PreRegister without an email fails.
@@ -206,7 +220,7 @@ class PreRegisterCreateListViewTest(BaseUserSetup):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('email', response.data)
 
-    def test_assignor_create_preregister_invalid_phone(self):
+    def test_assignor_create_preregister_invalid_phone_fails(self):
         self.authenticate(self.assignor_user)
         """
         Ensure creating a PreRegister with an invalid phone number fails.
@@ -217,7 +231,7 @@ class PreRegisterCreateListViewTest(BaseUserSetup):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('phone', response.data)
 
-    def test_assignor_create_preregister_duplicate_cpf(self):
+    def test_assignor_create_preregister_duplicate_cpf_fails(self):
         self.authenticate(self.assignor_user)
         """
         Ensure creating a PreRegister with a duplicate CPF fails.
@@ -243,6 +257,20 @@ class PreRegisterCreateListViewTest(BaseUserSetup):
             self.create_url,
             self.valid_preregister_payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_assignor_create_preregister_not_passing_assignor_id_in_payload_success(self):
+        self.authenticate(self.assignor_user)
+        """
+        Ensure a PreRegister can be created successfully with valid data.
+        """
+        self.valid_preregister_payload['assignor'] = None
+        response = self.client.post(
+            self.create_url,
+            self.valid_preregister_payload, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['assignor'], self.assignor.id)
+        self.assertEqual(PreRegister.objects.count(), 1)
 
     def test_drawee_create_preregister_fails(self):
         self.authenticate(self.drawee_user)

@@ -381,7 +381,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         self.assertEquals(Person.objects.count(), 1)
         self.assertEqual(Person.objects.get().full_name, 'John Doe')
 
-    def test_drawee_create_assignor_person_fails(self):
+    def test_drawee_create_assignor_person_success(self):
         """
         Ensure we can create a new drawee with valid data.
         """
@@ -389,4 +389,4 @@ class DraweeCreateListViewTest(BaseUserSetup):
 
         response = self.client.post(
             self.list_url, self.valid_payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)

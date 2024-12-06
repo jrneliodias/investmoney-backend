@@ -9,12 +9,15 @@ from assignor.serializers.pre_register_procedure_serializer import PreRegisterPr
 from assignor.models import PreRegisterProcedure
 from authentication.serializers import UserSerializer
 from django.contrib.auth.models import User
+from assignor.models import Assignor
+from assignor.serializers.assignor_serializer import AssignorSerializer
 
 
 class PreRegisterDetailsSerializer(serializers.ModelSerializer):
     user = serializers.SerializerMethodField()
     procedures = PreRegisterProcedureDetailsSerializer(
         many=True, source='pre_register_procedures')
+    assignor = AssignorSerializer()
 
     class Meta:
         model = PreRegister
@@ -30,6 +33,11 @@ class PreRegisterDetailsSerializer(serializers.ModelSerializer):
 
 class PreRegisterWriteSerializer(serializers.ModelSerializer):
 
+    assignor = serializers.PrimaryKeyRelatedField(
+        queryset=Assignor.objects.all(),
+        required=False,
+        allow_null=True
+    )
     procedures = PreRegisterProcedureWriteSerializer(
         many=True, source='pre_register_procedures')
 
