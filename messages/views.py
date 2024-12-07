@@ -82,3 +82,30 @@ class SendWhatsappVerificationCodeMessageView(APIView):
         if not _params and required:
             raise ValueError(f'"{param}" is required')
         return _params
+
+
+class RegisterCallerIdView(APIView):
+    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
+
+    def post(self, request):
+
+        twilio_service = TwilioService()
+        phone_number = self._get_request_data(request, 'phone_number')
+        friendly_name = self._get_request_data(request, 'friendly_name')
+
+        try:
+            validation_request = twilio_service.validation_phone_number(
+                phone_number=phone_number,
+                friendly_name=friendly_name
+            )
+
+            return Response(validation_request, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    def _get_request_data(self, request, param, required=True, default=None):
+        _params = request.data.get(param, default)
+        if not _params and required:
+            raise ValueError(f'"{param}" is required')
+        return _params

@@ -1,3 +1,4 @@
+import re
 from twilio.rest import Client
 from django.conf import settings
 import logging
@@ -40,3 +41,22 @@ class TwilioService:
         except Exception as e:
             logger.error(f"Error sending WhatsApp message: {e}")
             raise ValueError(f"Error sending WhatsApp message: {e}")
+
+    def validation_phone_number(self, phone_number: str, friendly_name: str):
+
+        try:
+            validation_request = self.client.validation_requests.create(
+                friendly_name=friendly_name,
+                phone_number=phone_number
+            )
+
+            return {
+                "account_sid": validation_request.account_sid,
+                "friendly_name": validation_request.friendly_name,
+                "phone_number": validation_request.phone_number,
+                "validation_code": validation_request.validation_code
+            }
+
+        except Exception as e:
+            logger.error(f"Error create valid number: {e}")
+            raise ValueError(f"Error create valid number: {e}")
