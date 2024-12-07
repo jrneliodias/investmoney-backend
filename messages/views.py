@@ -84,8 +84,40 @@ class SendWhatsappVerificationCodeMessageView(APIView):
         return _params
 
 
-class RegisterCallerIdView(APIView):
+class SendWhatsappDraweeLoginView(APIView):
     permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
+
+    def post(self, request):
+        twilio_service = TwilioService()
+        try:
+            to = self._get_request_data(request, 'to')
+            username = self._get_request_data(request, 'username')
+            password = self._get_request_data(request, 'password')
+        except ValueError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+
+            message_response = twilio_service.send_whatsapp_drawee_login(
+                to=to,
+                username=username,
+                password=password
+            )
+
+            return Response(message_response, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    def _get_request_data(self, request, param, required=True, default=None):
+        _params = request.data.get(param, default)
+        if not _params and required:
+            raise ValueError(f'"{param}" is required')
+        return _params
+
+
+class RegisterCallerIdView(APIView):
+    permission_classes = (IsAuthenticated, IsAdmin)
 
     def post(self, request):
 

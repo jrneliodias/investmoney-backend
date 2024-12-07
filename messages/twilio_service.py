@@ -42,6 +42,28 @@ class TwilioService:
             logger.error(f"Error sending WhatsApp message: {e}")
             raise ValueError(f"Error sending WhatsApp message: {e}")
 
+    def send_whatsapp_drawee_login(
+        self,
+        username: str,
+        password: str,
+        to: str,
+        from_: str = 'whatsapp:+14155238886',
+        content_sid: str = 'HX6deed87dede00c431132b779b44868ec'
+    ):
+        try:
+            content_variables = json.dumps({"1": username, "2": password})
+            message = self.client.messages.create(
+                from_=from_,
+                content_sid=content_sid,
+                content_variables=content_variables,
+                to=f"whatsapp:{to}",
+
+            )
+            return {"message_sid": message.sid}
+        except Exception as e:
+            logger.error(f"Error sending WhatsApp message: {e}")
+            raise ValueError(f"Error sending WhatsApp message: {e}")
+
     def validation_phone_number(self, phone_number: str, friendly_name: str):
 
         try:
