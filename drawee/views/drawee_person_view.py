@@ -30,14 +30,13 @@ class PersonCreateListView(generics.ListCreateAPIView):
     pagination_class = CustomPagination
 
     def get_serializer_class(self):
-
         return PersonSerializer
 
     def perform_create(self, serializer):
         person = serializer.save()
-        self._send_verificati_code_sms_to_drawee_person_phone(person)
+        self._send_verification_code_sms_to_drawee_person_phone(person)
 
-    def _send_verificati_code_sms_to_drawee_person_phone(self, person):
+    def _send_verification_code_sms_to_drawee_person_phone(self, person):
         phone_confirmation_code = person.phone_confirmation_code
         drawee_phone = person.phone
         twillio_service = TwilioService()
