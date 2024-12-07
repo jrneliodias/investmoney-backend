@@ -6,13 +6,20 @@ def validate_phone_number(phone):
     """
     Custom validator to check that phone number is 11 characters long and contains only digits.
     """
-    if len(phone) != 11:
+    if len(phone) != 14:
         raise serializers.ValidationError(
-            "The phone number must have exactly 11 characters.")
+            "The phone number must have exactly 14 characters.")
 
-    if not re.match(r'^\d{11}$', phone):
+    if not phone[1:].isdigit():
         raise serializers.ValidationError(
-            "The phone number must contain only digits.")
+            "Phone number must contain only digits after '+'.")
+
+    if not phone.startswith('+'):
+        raise serializers.ValidationError("Phone number must start with '+'.")
+
+    if not phone.startswith('+55'):
+        raise serializers.ValidationError(
+            "Phone number must start with '+55'.")
 
     return phone
 
