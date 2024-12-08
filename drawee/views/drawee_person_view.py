@@ -39,10 +39,10 @@ class PersonCreateListView(generics.ListCreateAPIView):
     def _send_verification_code_sms_to_drawee_person_phone(self, person):
         phone_confirmation_code = person.phone_confirmation_code
         drawee_phone = person.phone
-        twillio_service = TwilioService()
+        twilio_service = TwilioService()
         message_body = f"INVEST MONEY APP: Seu código de confirmação é {phone_confirmation_code}"
         try:
-            twillio_service.send_sms_message(
+            twilio_service.send_sms_message(
                 body=message_body,
                 to=drawee_phone
             )

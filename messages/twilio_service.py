@@ -50,16 +50,28 @@ class TwilioService:
         from_: str = 'whatsapp:+14155238886',
         content_sid: str = 'HX6deed87dede00c431132b779b44868ec'
     ):
+
         try:
             content_variables = json.dumps({"1": username, "2": password})
+            _to = f"whatsapp:{to}"
             message = self.client.messages.create(
                 from_=from_,
                 content_sid=content_sid,
                 content_variables=content_variables,
-                to=f"whatsapp:{to}",
+                to=_to,
 
             )
-            return {"message_sid": message.sid}
+            return {
+                "message_sid": message.sid,
+                "status": message.status,
+                "error_code": message.error_code,
+                "error_message": message.error_message,
+                "date_sent": message.date_sent,
+                "date_updated": message.date_updated,
+                "price": message.price,
+                "price_unit": message.price_unit
+
+            }
         except Exception as e:
             logger.error(f"Error sending WhatsApp message: {e}")
             raise ValueError(f"Error sending WhatsApp message: {e}")
