@@ -3,9 +3,7 @@ from rest_framework.response import Response
 from drawee.models import PreRegister
 from assignor.models import Assignor
 from drawee.serializers.pre_register_serializer import PreRegisterDetailsSerializer, PreRegisterWriteSerializer
-from drawee.permissions import DraweePermission
 from rest_framework.views import APIView
-from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
@@ -19,6 +17,8 @@ from django.contrib.auth.models import User, Group
 from authentication.serializers import UserSerializer
 from assignor.models import Assignor
 from django.shortcuts import get_object_or_404
+from messages.twilio_service import TwilioService
+from rest_framework import serializers
 
 
 class PreRegisterView(generics.ListCreateAPIView):
@@ -54,12 +54,9 @@ class PreRegisterView(generics.ListCreateAPIView):
         return super().get(request, *args, **kwargs)
 
     def post(self, request):
-        if (self._is_assinor_user()):
-            assignor_id = get_object_or_404(Assignor, user=request.user).id
-        else:
-            assignor_id = request.data.get('assignor', None)
-            if not assignor_id:
-                return Response({"detail": "Assignor id is required."}, status=status.HTTP_400_BAD_REQUEST)
+        assignor_id = self._get_assignor_id(request)
+        if not assignor_id:
+            return Response({"detail": "Assignor id is required."}, status=status.HTTP_400_BAD_REQUEST)
 
         request.data['assignor'] = assignor_id
         serializer = self.get_serializer(data=request.data)
@@ -67,14 +64,26 @@ class PreRegisterView(generics.ListCreateAPIView):
         self.perform_create(serializer)
         user = self._create_user(request)
 
-        user_data = UserSerializer(user).data if user else None
+        user_data = UserSerializer(user).data
         response_data = serializer.data
         response_data['user'] = user_data
+        user_phone = response_data.get('phone')
+        try:
+            message_response = self._send_drawee_login_to_user_whatsapp(
+                user, user_phone)
+        except serializers.ValidationError as e:
+            return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
 
         headers = self.get_success_headers(serializer.data)
         # return the user in the response
         serializer.data['user'] = user
         return Response(response_data, status=status.HTTP_201_CREATED, headers=headers)
+
+    def _get_assignor_id(self, request):
+        if (self._is_assinor_user()):
+            return get_object_or_404(Assignor, user=request.user).id
+
+        return request.data.get('assignor', None)
 
     def _is_assinor_user(self):
         return self.request.user.groups.filter(name='assignor').exists()
@@ -82,24 +91,38 @@ class PreRegisterView(generics.ListCreateAPIView):
     def _create_user(self, request):
 
         cpf = request.data.get('cpf', None)
-
-        if not cpf:
-            # Return error response if CPF is not provided
-            print("no cpf")
-            return None
-
-        if User.objects.filter(username=cpf).exists():
-            return user
-        user = User.objects.create_user(
-            username=cpf,
-            password=cpf[0:5],
-            first_name=request.data.get('name', None),
-            email=request.data.get('email', None)
-        )
-        drawee_group = Group.objects.get(name='drawee')
-        user.groups.add(drawee_group)
+        try:
+            user = User.objects.get(username=cpf)
+        except User.DoesNotExist:
+            # Create a new user if no match is found
+            user = User.objects.create_user(
+                username=cpf,
+                password=cpf[:5],
+                first_name=request.data.get('name', None),
+                email=request.data.get('email', None)
+            )
+            drawee_group = Group.objects.get(name='drawee')
+            user.groups.add(drawee_group)
 
         return user
+
+    def _send_drawee_login_to_user_whatsapp(self, user, user_phone):
+        username = user.username
+        password = username[:5]
+        twilio_service = TwilioService()
+
+        try:
+            message_response = twilio_service.send_whatsapp_drawee_login(
+                to=user_phone,
+                username=username,
+                password=password
+            )
+
+            return message_response
+
+        except Exception as e:
+            raise serializers.ValidationError(
+                {'detail': f"Failed to send WhatsApp message: {str(e)}"})
 
 
 class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):

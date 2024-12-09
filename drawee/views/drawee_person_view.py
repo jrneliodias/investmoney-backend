@@ -1,4 +1,4 @@
-from rest_framework import generics, permissions
+from rest_framework import generics, permissions, serializers
 from drawee.models import Person
 from drawee.serializers import PersonSerializer
 from drf_yasg.utils import swagger_auto_schema
@@ -6,6 +6,7 @@ from drf_yasg.utils import swagger_auto_schema
 from utils.pagination import CustomPagination
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
+from messages.twilio_service import TwilioService
 
 
 class PersonCreateListView(generics.ListCreateAPIView):
@@ -29,8 +30,25 @@ class PersonCreateListView(generics.ListCreateAPIView):
     pagination_class = CustomPagination
 
     def get_serializer_class(self):
-
         return PersonSerializer
+
+    def perform_create(self, serializer):
+        person = serializer.save()
+        self._send_verification_code_sms_to_drawee_person_phone(person)
+
+    def _send_verification_code_sms_to_drawee_person_phone(self, person):
+        phone_confirmation_code = person.phone_confirmation_code
+        drawee_phone = person.phone
+        twilio_service = TwilioService()
+        message_body = f"INVEST MONEY APP: Seu código de confirmação é {phone_confirmation_code}"
+        try:
+            twilio_service.send_sms_message(
+                body=message_body,
+                to=drawee_phone
+            )
+        except Exception as e:
+            raise serializers.ValidationError(
+                {"sms_error": f"Failed to send SMS: {str(e)}"})
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):

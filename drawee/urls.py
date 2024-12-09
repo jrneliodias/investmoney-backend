@@ -3,6 +3,9 @@ from drawee.views.drawee_view import DraweeUpdateView, DraweeCreateListView
 from drawee.views.pre_register_view import PreRegisterStatusSummaryView, PreRegisterUpdateView, PreRegisterView
 from drawee.views.constants_view import ConstantsListView
 from drawee.views.drawee_person_view import PersonCreateListView, PersonUpdateView
+from drawee.views.verification_code_view import VerifyPhoneCodeView
+
+
 urlpatterns = [
     path(
         'drawee/',
@@ -23,6 +26,11 @@ urlpatterns = [
         'drawee/person/<int:id>/',
         PersonUpdateView.as_view(),
         name='drawee-person-update'
+    ),
+    path(
+        'messages/sms/verify-phone-code/',
+        VerifyPhoneCodeView.as_view(),
+        name='drawee-verify-phone-code'
     ),
     path(
         'constants/',

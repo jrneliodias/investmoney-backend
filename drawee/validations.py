@@ -4,15 +4,27 @@ from rest_framework import serializers
 
 def validate_phone_number(phone):
     """
-    Custom validator to check that phone number is 11 characters long and contains only digits.
+    Custom validator to check that phone number is 13 characters long and contains only digits.
     """
-    if len(phone) != 11:
+    # verify if sixth digit is 9
+    if phone[5] == '9':
         raise serializers.ValidationError(
-            "The phone number must have exactly 11 characters.")
+            "The phone number must not start with '9'.")
 
-    if not re.match(r'^\d{11}$', phone):
+    if len(phone) != 13:
         raise serializers.ValidationError(
-            "The phone number must contain only digits.")
+            "The phone number must have exactly 13 characters.")
+
+    if not phone[1:].isdigit():
+        raise serializers.ValidationError(
+            "Phone number must contain only digits after '+'.")
+
+    if not phone.startswith('+'):
+        raise serializers.ValidationError("Phone number must start with '+'.")
+
+    if not phone.startswith('+55'):
+        raise serializers.ValidationError(
+            "Phone number must start with '+55'.")
 
     return phone
 

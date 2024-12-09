@@ -66,13 +66,19 @@ class Person(models.Model):
         max_length=10, blank=True, null=True, verbose_name=_('Código de confirmação de email'))
     phone_confirmation_code = models.CharField(
         max_length=10, blank=True, null=True, verbose_name=_('Código de confirmação de telefone'))
+    is_phone_confirmed = models.BooleanField(
+        default=False, verbose_name=_('Telefone confirmado')
+    )
+    is_email_confirmed = models.BooleanField(
+        default=False, verbose_name=_('Email confirmado')
+    )
     mother_name = models.CharField(
         max_length=255, verbose_name=_('Nome da Mãe'))
     father_name = models.CharField(
         max_length=255, blank=True, null=True, verbose_name=_('Nome do Pai'))
     additional_phone = models.CharField(
-        max_length=11, blank=True, null=True, verbose_name=_('Telefone adicional'))
-    phone = models.CharField(max_length=11, default='',
+        max_length=13, blank=True, null=True, verbose_name=_('Telefone adicional'))
+    phone = models.CharField(max_length=14,
                              verbose_name=_('Telefone'))
     email = models.EmailField(verbose_name=_('E-mail'))
     address = models.ForeignKey(
@@ -87,6 +93,18 @@ class Person(models.Model):
     class Meta:
         verbose_name = _('Pessoa')
         verbose_name_plural = _('Pessoas')
+
+    def save(self, *args, **kwargs):
+        if not self.phone_confirmation_code:
+            self.phone_confirmation_code = self._generate_confirmation_code()
+        if not self.email_confirmation_code:
+            self.email_confirmation_code = self._generate_confirmation_code()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def _generate_confirmation_code():
+        import random
+        return str(random.randint(100000, 999999))
 
 
 class Spouse(models.Model):
@@ -213,7 +231,7 @@ class PreRegister(models.Model):
     name = models.CharField(max_length=255, verbose_name=_('Nome'))
     email = models.EmailField(verbose_name=_('E-mail'))
     cpf = models.CharField(max_length=11, unique=True, verbose_name=_('CPF'))
-    phone = models.CharField(max_length=11, verbose_name=_('Telefone'))
+    phone = models.CharField(max_length=13, verbose_name=_('Telefone'))
     register_link = models.CharField(
         max_length=255, verbose_name=_('Link do Cadastro'))
     status = models.CharField(max_length=50, choices=(
