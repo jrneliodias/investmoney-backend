@@ -23,7 +23,8 @@ RUN set -ex && \
 COPY . /code
 
 ENV SECRET_KEY "VV6M7DgtQT1VoHTQuqpcHzXcGeA1jcTEFBvVodCff2FSFYyRyg"
-RUN python manage.py collectstatic --noinput
+
+# RUN python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
