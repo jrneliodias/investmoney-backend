@@ -19,6 +19,7 @@ class PersonCreateListView(generics.ListCreateAPIView):
         user = self.request.user
         if user.groups.filter(name='admin').exists() or user.is_superuser:
             return Person.objects.all()
+
         if user.groups.filter(name='assignor').exists():
             return Person.objects.filter(drawee__assignor__user=user)
 
@@ -33,8 +34,8 @@ class PersonCreateListView(generics.ListCreateAPIView):
         return PersonSerializer
 
     def perform_create(self, serializer):
-        person = serializer.save()
-        self._send_verification_code_sms_to_drawee_person_phone(person)
+        person_data = serializer.save()
+        self._send_verification_code_sms_to_drawee_person_phone(person_data)
 
     def _send_verification_code_sms_to_drawee_person_phone(self, person):
         phone_confirmation_code = person.phone_confirmation_code
@@ -47,6 +48,7 @@ class PersonCreateListView(generics.ListCreateAPIView):
                 to=drawee_phone
             )
         except Exception as e:
+            person.delete()
             raise serializers.ValidationError(
                 {"sms_error": f"Failed to send SMS: {str(e)}"})
 
