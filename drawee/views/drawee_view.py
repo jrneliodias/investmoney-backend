@@ -1,13 +1,11 @@
 from rest_framework import generics, permissions, serializers, filters, status
 from rest_framework.response import Response
-from drawee.models import Person, Drawee
+from drawee.models import Person, Drawee, PreRegister
 from assignor.models import Assignor
-from drawee.serializers import DraweeSerializer, PersonSerializer, DraweeDetailSerializer
-from drawee.permissions import DraweePermission
+from drawee.serializers import DraweeSerializer, DraweeDetailSerializer
 from django.db import IntegrityError, transaction
 from drf_yasg.utils import swagger_auto_schema
 from utils.pagination import CustomPagination
-from drf_yasg.utils import swagger_auto_schema
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from django_filters.rest_framework import DjangoFilterBackend
 from drawee.filters.drawee_filter import DraweeFilter
@@ -55,12 +53,13 @@ class DraweeCreateListView(generics.ListCreateAPIView):
 
             if user_id:
                 user = self._get_user_by_id(user_id)
-                if not user:
-                    return Response({"detail": "User not found."}, status=status.HTTP_404_NOT_FOUND)
                 return serializer.save(user=user)
 
             person = self._get_person(self.request)
             user = self._create_user(self.request, person)
+            cpf = self._get_person_cpf(person)
+            self._change_pre_register_status(cpf)
+
             return serializer.save(user=user)
 
         except IntegrityError as e:
@@ -78,36 +77,34 @@ class DraweeCreateListView(generics.ListCreateAPIView):
                 raise serializers.ValidationError(
                     {'error': detail})
             # Handle any other IntegrityError
-            raise serializers.ValidationError(
-                {'error': 'An integrity error occurred. Please check your data.'})
+        except Exception as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except serializers.ValidationError as e:
+            return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
 
     def _get_user_by_id(self, user_id):
         try:
             return User.objects.get(id=user_id)
         except User.DoesNotExist:
-            return None
+            raise serializers.ValidationError({'error': "User not found."})
 
     def _get_person(self, request):
         person_id = request.data.get('person')
         if not person_id:
-            return Response({"detail": "Person id is required."}, status=status.HTTP_400_BAD_REQUEST)
+            raise serializers.ValidationError(
+                {'error': "Person id is required."})
         try:
             return Person.objects.get(id=person_id)
         except Person.DoesNotExist:
-            return Response({"detail": "Person not found."}, status=status.HTTP_404_NOT_FOUND)
+            raise serializers.ValidationError({'error': "Person not found."})
 
     def _create_user(self, request, person):
-        personal_documents = person.personal_documents.all()
 
-        cpf = next(
-            (doc.identification_number for doc in personal_documents if doc.type_doc == 'CPF'), None)
-
-        if not cpf:
-            # Return error response if CPF is not provided
-            return None
+        cpf = self._get_person_cpf(person)
 
         if User.objects.filter(username=cpf).exists():
             return User.objects.get(username=cpf)
+
         user = User.objects.create_user(
             username=cpf,
             password=cpf[0:5],
@@ -118,6 +115,26 @@ class DraweeCreateListView(generics.ListCreateAPIView):
         user.groups.add(drawee_group)
 
         return user
+
+    def _get_person_cpf(self, person):
+        personal_documents = person.personal_documents.all()
+
+        cpf = next(
+            (doc.identification_number for doc in personal_documents if doc.type_doc == 'CPF'), None)
+
+        if not cpf:
+            # Return error response if CPF is not provided
+            raise serializers.ValidationError({'error': "CPF is required."})
+
+        return cpf
+
+    def _change_pre_register_status(self, cpf):
+        try:
+            pre_register = PreRegister.objects.get(cpf=cpf)
+            pre_register.status = 'registred'
+            pre_register.save()
+        except PreRegister.DoesNotExist:
+            pass
 
 
 class DraweeUpdateView(generics.RetrieveUpdateAPIView):
