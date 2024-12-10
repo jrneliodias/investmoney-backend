@@ -4,7 +4,7 @@ from drawee.views.pre_register_view import PreRegisterStatusSummaryView, PreRegi
 from drawee.views.constants_view import ConstantsListView
 from drawee.views.drawee_person_view import PersonCreateListView, PersonUpdateView
 from drawee.views.verification_code_view import VerifyPhoneCodeView
-
+from drawee.views.drawee_register_status_view import DraweeRegisterStatusView
 
 urlpatterns = [
     path(
@@ -52,4 +52,9 @@ urlpatterns = [
         PreRegisterStatusSummaryView.as_view(),
         name="pre-register-status-summary"
     ),
+    path(
+        "drawee/register-status/<str:user_cpf>/",
+        DraweeRegisterStatusView.as_view(),
+        name="drawee-register-status"
+    )
 ]
