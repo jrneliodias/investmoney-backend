@@ -207,8 +207,6 @@ class DraweeFilesDownloadView(ExtractFileKeyView):
         try:
             drawee = get_object_or_404(Drawee, id=drawee_id)
             s3_files = S3File.objects.filter(drawee=drawee, is_deleted=False)
-            print(s3_files)
-
             s3 = boto3.client(
                 's3',
                 aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
