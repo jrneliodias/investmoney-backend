@@ -15,6 +15,9 @@ class TwilioService:
         self.twilio_sms_number = '+14176703588'
 
     def send_sms_message(self, body: str, to: str, from_: str = "+14176703588"):
+        if not to.startswith("+55"):
+            to = f"+55{to}"
+
         try:
             message = self.client.messages.create(
                 body=body,
@@ -22,7 +25,15 @@ class TwilioService:
                 to=to,
 
             )
-            return {"message_sid": message.sid}
+            return {
+                "message_sid": message.sid,
+                "body": message.body,
+                "status": message.status,
+                "error_code": message.error_code,
+                "error_message": message.error_message,
+                "date_sent": message.date_sent,
+                "date_updated": message.date_updated,
+            }
         except Exception as e:
             logger.error(f"Error sending SMS: {e}")
             raise ValueError(f"Error sending SMS: {e}")
@@ -50,10 +61,13 @@ class TwilioService:
         from_: str = 'whatsapp:+14155238886',
         content_sid: str = 'HX6deed87dede00c431132b779b44868ec'
     ):
+        # Remove the proxy number 9 from the phone number
+        if len(to) == 11 and to[2] == '9':
+            to = to[:2] + to[3:]
 
         try:
             content_variables = json.dumps({"1": username, "2": password})
-            _to = f"whatsapp:{to}"
+            _to = f"whatsapp:+55{to}"
             message = self.client.messages.create(
                 from_=from_,
                 content_sid=content_sid,
