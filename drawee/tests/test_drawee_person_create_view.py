@@ -27,6 +27,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
             "mother_name": "Jane Doe",
             "father_name": "Robert Doe",
             "additional_phone": "5551234",
+            "phone": "91989079292"
         }
 
         self.spouse_data = {
