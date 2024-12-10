@@ -15,6 +15,7 @@ from django.db import DatabaseError
 from drf_yasg.utils import swagger_auto_schema
 from .schemas import drawee_files_download_response_schema
 from utils.pagination import CustomPagination
+from urllib.parse import urlparse
 
 
 class FileUploadView(generics.CreateAPIView):
@@ -32,13 +33,13 @@ class FileUploadView(generics.CreateAPIView):
         bucket_name = settings.AWS_STORAGE_BUCKET_NAME
 
         try:
-            file_name = self._create_file_object(file.name)
+            file_key = self._create_file_object(file.name)
         except ValidationError as e:
             return Response(
                 {'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST
             )
 
-        file_url = f'https://{bucket_name}.s3.amazonaws.com/{file_name}'
+        file_url = f'https://{bucket_name}.s3.amazonaws.com/{file_key}'
 
         s3_file_data = {
             'file_name': file.name,
@@ -56,7 +57,7 @@ class FileUploadView(generics.CreateAPIView):
             aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
             region_name=settings.AWS_S3_REGION_NAME
         )
-        s3.upload_fileobj(file, bucket_name, file_name)
+        s3.upload_fileobj(file, bucket_name, file_key)
 
         s3_file_serializer.save()
 
@@ -134,7 +135,17 @@ class FileListView(generics.ListAPIView):
         return S3File.objects.none()
 
 
-class FileDownloadView(APIView):
+class ExtractFileKeyView(APIView):
+
+    def extract_file_key(self, file_url):
+        # Parse the URL
+        parsed_url = urlparse(file_url)
+
+        # Extract the path and remove the leading '/'
+        return parsed_url.path.lstrip('/')
+
+
+class FileDownloadView(ExtractFileKeyView):
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee)
 
@@ -151,8 +162,10 @@ class FileDownloadView(APIView):
 
             presigned_url = s3.generate_presigned_url(
                 'get_object',
-                Params={'Bucket': settings.AWS_STORAGE_BUCKET_NAME,
-                        'Key': s3_file.file_name},
+                Params={
+                    'Bucket': settings.AWS_STORAGE_BUCKET_NAME,
+                    'Key': self.extract_file_key(s3_file.file_url)
+                },
                 ExpiresIn=3600
             )
 
@@ -183,7 +196,7 @@ class FileSoftDeleteView(APIView):
         return Response({'message': 'File marked as deleted successfully.'}, status=status.HTTP_200_OK)
 
 
-class DraweeFilesDownloadView(APIView):
+class DraweeFilesDownloadView(ExtractFileKeyView):
     permission_classes = (
         permissions.IsAuthenticated,
         IsAdmin | IsDrawee
@@ -208,8 +221,10 @@ class DraweeFilesDownloadView(APIView):
             for s3_file in s3_files:
                 presigned_url = s3.generate_presigned_url(
                     'get_object',
-                    Params={'Bucket': settings.AWS_STORAGE_BUCKET_NAME,
-                            'Key': s3_file.file_name},
+                    Params={
+                        'Bucket': settings.AWS_STORAGE_BUCKET_NAME,
+                        'Key': self.extract_file_key(s3_file.file_url)
+                    },
                     ExpiresIn=3600
                 )
                 file_data = S3FileSerializer(s3_file).data
