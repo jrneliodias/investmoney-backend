@@ -2,18 +2,49 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.contrib.auth.models import User, Group
 from rest_framework import serializers
 from enum import Enum
+from assignor.models import Assignor
+from drawee.models import Drawee
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
         data = super().validate(attrs)
 
-        # Add custom claims like the username
-        data['username'] = self.user.username
-        group_names = list(self.user.groups.values_list('name', flat=True))
-        data['groups'] = group_names
+        self.add_user_info(data)
+        self.add_related_group_data(data)
 
         return data
+
+    def add_user_info(self, data):
+        data['username'] = self.user.username
+        data['groups'] = list(self.user.groups.values_list('name', flat=True))
+
+    def add_related_group_data(self, data):
+        groups = data.get('groups', [])
+        print(groups)
+
+        if 'assignor' in groups:
+            self.add_assignor_data(data)
+
+        if 'drawee' in groups:
+            self.add_drawee_data(data)
+
+    def add_assignor_data(self, data):
+        assignor = Assignor.objects.filter(user=self.user).first()
+        if assignor is not None:
+            data['assignor'] = {
+                'id': assignor.id,
+                'fantasy_name': assignor.fantasy_name,
+                'cnpj': assignor.cnpj
+            }
+
+    def add_drawee_data(self, data):
+        drawee = Drawee.objects.filter(user=self.user).first()
+        if drawee is not None:
+            data['drawee'] = {
+                'id': drawee.id,
+                'full_name': drawee.person.full_name,
+            }
 
 
 class UserGroup(Enum):
