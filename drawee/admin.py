@@ -1,37 +1,76 @@
 from django.contrib import admin
 from .models import *
 from assignor.models import Assignor
+from django.utils.translation import gettext_lazy as _
+from file_manager.models import S3File
 # Register your models here.
 
 
-class DraweeAdmin(admin.ModelAdmin):
+class S3FileInline(admin.TabularInline):
+    model = S3File
+    extra = 1
 
-    list_display = ('person', 'status', )
-    search_fields = ('assignor',)
-    list_filter = ('status',)
+
+class DraweeAdmin(admin.ModelAdmin):
+    inlines = [S3FileInline]
+    list_display = ('person', 'id', 'assignor', 'user', 'status', 'history_summary',
+                    'created_at', 'updated_at')
+    search_fields = ('assignor__cnpj', 'person__name',
+                     'person__personal_documents__identification_number')
+    list_filter = ('status', 'assignor', 'person', 'user')
+
+
+class BusinessInline(admin.TabularInline):
+    model = Business
+    extra = 1  # Number of empty forms to show in the admin
+
+
+class SpouseInline(admin.TabularInline):
+    model = Spouse
+    extra = 1  # Number of empty forms to show in the admin
+
+
+class PersonalDocumentInline(admin.TabularInline):
+    model = PersonalDocument
+    extra = 1  # Number of empty forms to show in the admin
+
+
+class DraweeInline(admin.TabularInline):
+    model = Drawee
+    extra = 1  # Number of empty forms to show in the admin
 
 
 class PersonAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'birth_date', 'birthplace',
-                    'nationality', 'profession', 'income', 'marital_status')
+    inlines = [DraweeInline, PersonalDocumentInline,
+               SpouseInline, BusinessInline]
+    search_fields = ('full_name', 'drawee__assignor__fantasy_name',
+                     'drawee__assignor__cnpj', 'email', 'phone', 'personal_documents__identification_number')
+
+    list_display = ('full_name', 'id',  'drawee__assignor__fantasy_name', 'drawee__assignor__cnpj',
+                    'email', 'phone',  'created_at', 'updated_at',)
+    list_filter = ('drawee', 'drawee__assignor', 'drawee__assignor__fantasy_name',
+                   'drawee__assignor__cnpj')
 
 
 class AdressAdmin(admin.ModelAdmin):
-    list_display = ('street', 'number', 'city', 'state', 'country')
+    list_display = ('street', 'id', 'number',
+                    'city', 'state', 'country', 'postal_code', 'created_at', 'updated_at')
 
 
 class PersonalDocumentAdmin(admin.ModelAdmin):
     list_display = ('user', 'spouse', 'type_doc', 'identification_number',
-                    'issuer_date', 'issuer_state', 'issuing_institution')
+                    'issuer_date', 'issuer_state', 'issuing_institution', 'created_at', 'updated_at')
 
 
 class SpouseAdmin(admin.ModelAdmin):
-    list_display = ('user', 'name', 'nationality')
+    list_display = ('user', 'id', 'name', 'nationality',
+                    'birthplace', 'created_at', 'updated_at', 'created_at', 'updated_at')
     search_fields = ('user', 'name', 'nationality')
 
 
 class BusinessAdmin(admin.ModelAdmin):
-    list_display = ('employer_name', 'person', 'cnpj', 'phone')
+    list_display = ('employer_name', 'id', 'person', 'cnpj', 'phone', 'admission_date',
+                    'housing_type', 'created_at', 'updated_at')
 
 
 class HistorySummaryAdmin(admin.ModelAdmin):
@@ -41,7 +80,11 @@ class HistorySummaryAdmin(admin.ModelAdmin):
 
 class PreRegisterAdmin(admin.ModelAdmin):
 
-    list_display = ('name', 'email', 'cpf', 'phone', 'status')
+    list_display = ('name', 'id', 'assignor',
+                    'email', 'cpf', 'phone', 'status', 'created_at', 'updated_at')
+    search_fields = ('name', 'email', 'cpf', 'phone', 'assignor__fantasy_name',
+                     'assignor__cnpj', 'assignor__user__username')
+    list_filter = ('assignor', 'status', )
 
 
 admin.site.register(PreRegister, PreRegisterAdmin)
