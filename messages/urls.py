@@ -16,5 +16,10 @@ urlpatterns = [
     path('messages/caller-id/register/',
          RegisterCallerIdView.as_view(),
          name='register-caller-id'),
+    path(
+        'messages/sms/resend-verification-code/',
+        ResendSmsVerificationCodeMessageView.as_view(),
+        name='resend-sms-verification-code-message'
+    ),
 
 ]

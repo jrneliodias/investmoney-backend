@@ -3,13 +3,18 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from .twilio_service import TwilioService
-from authentication.permissions import IsAdmin, IsAssignor
+from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from rest_framework.permissions import IsAuthenticated
+from rest_framework import serializers
+from drawee.models import Person
+from drf_yasg.utils import swagger_auto_schema
+from .schemas import *
 
 
 class SendSmsMessageView(APIView):
     permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
 
+    @swagger_auto_schema(**SEND_SMS_MESSAGE_DOC)
     def post(self, request):
         twilio_service = TwilioService()
         try:
@@ -21,10 +26,7 @@ class SendSmsMessageView(APIView):
                 required=False,
                 default=twilio_service.twilio_sms_number
             )
-        except ValueError as e:
-            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-        try:
             twilio_service = TwilioService()
             message_response = twilio_service.send_sms_message(
                 body=body,
@@ -36,6 +38,8 @@ class SendSmsMessageView(APIView):
 
         except Exception as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except ValueError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
     def _get_request_data(self, request, param, required=True, default=None):
         _params = request.data.get(param, default)
@@ -44,9 +48,59 @@ class SendSmsMessageView(APIView):
         return _params
 
 
+class ResendSmsVerificationCodeMessageView(APIView):
+    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor | IsDrawee)
+
+    @swagger_auto_schema(**RESEND_SMS_VERIFICATION_CODE_DOC)
+    def post(self, request):
+
+        try:
+            person_id = self._get_request_data(request, 'person_id')
+
+            person = self._get_person_by_id(person_id)
+            message_response = self._send_verification_code_sms_to_drawee_person_phone(
+                person)
+
+            return Response(message_response, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+        except ValueError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    def _get_request_data(self, request, param, required=True, default=None):
+        _params = request.data.get(param, default)
+        if not _params and required:
+            raise ValueError(f'"{param}" is required')
+        return _params
+
+    def _send_verification_code_sms_to_drawee_person_phone(self, person):
+        phone_confirmation_code = person.phone_confirmation_code
+        drawee_phone = person.phone
+        twilio_service = TwilioService()
+        message_body = f"INVEST MONEY APP: Seu código de confirmação é {phone_confirmation_code}"
+        try:
+            return twilio_service.send_sms_message(
+                body=message_body,
+                to=drawee_phone
+            )
+        except Exception as e:
+            person.delete()
+            raise serializers.ValidationError(
+                {"sms_error": f"Failed to send SMS: {str(e)}"})
+
+    def _get_person_by_id(self, person_id):
+        try:
+            return Person.objects.get(id=person_id)
+        except Person.DoesNotExist:
+            raise serializers.ValidationError({'error': "Person not found."})
+
+
 class SendWhatsappVerificationCodeMessageView(APIView):
     permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
 
+    @swagger_auto_schema(**SEND_WHATSAPP_VERIFICATION_CODE_DOC)
     def post(self, request):
         twilio_service = TwilioService()
         try:
@@ -61,10 +115,6 @@ class SendWhatsappVerificationCodeMessageView(APIView):
                 required=False,
                 default=twilio_service.twilio_whatsapp_number
             )
-        except ValueError as e:
-            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
 
             message_response = twilio_service.send_whatsapp_verification_code_message(
                 verification_code=verification_code,
@@ -77,6 +127,9 @@ class SendWhatsappVerificationCodeMessageView(APIView):
         except Exception as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
+        except ValueError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
     def _get_request_data(self, request, param, required=True, default=None):
         _params = request.data.get(param, default)
         if not _params and required:
@@ -87,16 +140,13 @@ class SendWhatsappVerificationCodeMessageView(APIView):
 class SendWhatsappDraweeLoginView(APIView):
     permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
 
+    @swagger_auto_schema(**SEND_WHATSAPP_DRAWEE_LOGIN_DOC)
     def post(self, request):
         twilio_service = TwilioService()
         try:
             to = self._get_request_data(request, 'to')
             username = self._get_request_data(request, 'username')
             password = self._get_request_data(request, 'password')
-        except ValueError as e:
-            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
-        try:
 
             message_response = twilio_service.send_whatsapp_drawee_login(
                 to=to,
@@ -107,6 +157,8 @@ class SendWhatsappDraweeLoginView(APIView):
             return Response(message_response, status=status.HTTP_200_OK)
 
         except Exception as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except ValueError as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
     def _get_request_data(self, request, param, required=True, default=None):
@@ -119,6 +171,7 @@ class SendWhatsappDraweeLoginView(APIView):
 class RegisterCallerIdView(APIView):
     permission_classes = (IsAuthenticated, IsAdmin)
 
+    @swagger_auto_schema(**REGISTER_CALLER_ID_DOC)
     def post(self, request):
 
         twilio_service = TwilioService()
