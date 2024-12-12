@@ -1,7 +1,7 @@
 from rest_framework import status
 from rest_framework.response import Response
 from utils.constants.list_of_states import STATES
-from utils.constants.document_types import DOCUMENT_TYPES
+from utils.constants.document_types import DOCUMENT_TYPES, DOCUMENT_UPLOAD_TYPES
 from utils.constants.issuing_institutions import ISSUING_INSTITUTIONS
 from utils.constants.list_of_countries import COUNTRIES
 from rest_framework.views import APIView
@@ -33,6 +33,7 @@ class ConstantsListView(APIView):
             'document_types': self.format_constant(DOCUMENT_TYPES),
             'issuing_institutions': self.format_constant(ISSUING_INSTITUTIONS),
             'countries': self.format_constant(COUNTRIES),
+            'document_upload_types': self.format_constant(DOCUMENT_UPLOAD_TYPES)
         }
 
         return Response(constants_data, status=status.HTTP_200_OK)
@@ -42,4 +43,4 @@ class ConstantsListView(APIView):
         Helper method to format each constant as an object with label and value.
         """
 
-        return [{'label': label, 'value': value} for label, value in constant]
+        return [{'label': label, 'value': value} for value, label in constant]

@@ -107,7 +107,7 @@ class PreRegisterUpdateViewTest(BaseUserSetup):
         }
 
         self.valid_update_only_status = {
-            "status": "registred"
+            "status": "registered"
         }
         self.same_cpf_update_payload = {
 
@@ -232,7 +232,7 @@ class PreRegisterUpdateViewTest(BaseUserSetup):
 
     def test_admin_update_preregister_status_success(self):
         """
-        Ensure a PreRegister status  can be updated successfully with registred.
+        Ensure a PreRegister status  can be updated successfully with registered.
         """
         response = self.client.patch(
             self.update_url,
@@ -353,7 +353,7 @@ class PreRegisterUpdateViewTest(BaseUserSetup):
     def test_assignor_own_data_update_preregister_status_success(self):
         self.authenticate(self.assignor_user)
         """
-        Ensure a PreRegister status  can be updated successfully with registred.
+        Ensure a PreRegister status  can be updated successfully with registered.
         """
         response = self.client.patch(
             self.update_url,

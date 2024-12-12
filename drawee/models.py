@@ -235,7 +235,7 @@ class PreRegister(models.Model):
     register_link = models.CharField(
         max_length=255, verbose_name=_('Link do Cadastro'))
     status = models.CharField(max_length=50, choices=(
-        ('pending', 'Pending'), ('registred', 'Registred'), ('rejected', 'Rejected')), default='pending', verbose_name=_('Status'))
+        ('pending', 'Pending'), ('registered', 'Registered'), ('rejected', 'Rejected')), default='pending', verbose_name=_('Status'))
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

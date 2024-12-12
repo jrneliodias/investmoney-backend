@@ -168,14 +168,14 @@ class PreRegisterStatusSummaryView(APIView):
                 type=openapi.TYPE_OBJECT,
                 properties={
                     'pending': openapi.Schema(type=openapi.TYPE_INTEGER),
-                    'registred': openapi.Schema(type=openapi.TYPE_INTEGER),
+                    'registered': openapi.Schema(type=openapi.TYPE_INTEGER),
                     'rejected': openapi.Schema(type=openapi.TYPE_INTEGER),
                 }
             ),
             examples={
                 'application/json': {
                     'pending': 1,
-                    'registred': 1,
+                    'registered': 1,
                     'rejected': 1,
                     'total': 3
                 }
@@ -199,7 +199,7 @@ class PreRegisterStatusSummaryView(APIView):
         else:
             return Response({"detail": "You do not have permission to access this resource."}, status=status.HTTP_403_FORBIDDEN)
 
-        all_statuses = ['pending', 'registred', 'rejected']
+        all_statuses = ['pending', 'registered', 'rejected']
 
         pre_register_count = pre_register_queryset.count()
 

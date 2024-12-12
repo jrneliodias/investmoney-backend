@@ -39,10 +39,10 @@ class DraweeRegisterStatusView(APIView):
             pre_register = PreRegister.objects.get(cpf=user_cpf)
             return {
                 "is_pre_register_created": True,
-                "is_pre_registred": pre_register.status == 'registred'
+                "is_pre_registered": pre_register.status == 'registered'
             }
         except PreRegister.DoesNotExist:
-            return {"is_pre_register_created": False, "is_pre_registred": False}
+            return {"is_pre_register_created": False, "is_pre_registered": False}
 
     def get_user_person(self, user_cpf):
         try:
