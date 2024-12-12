@@ -52,6 +52,13 @@ example_constants_response = {
     'countries': [
         {'label': 'Brazil', 'value': 'BR'},
         {'label': 'United States', 'value': 'US'},
+    ],
+    'document_upload_types': [
+        {'label': 'Document', 'value': 'document'},
+        {'label': 'Documento de CPF', 'value': 'cpf_document'},
+        {'label': 'Frente do RG', 'value': 'front_rg_document'},
+        {'label': 'Verso do RG', 'value': 'back_rg_document'},
+
     ]
 }
 
@@ -63,7 +70,7 @@ drawee_register_status_schema = {
         Retrieves various status indicators related to the user's registration process based on CPF.
 
         - **is_pre_register_created:** True if a PreRegister record exists for the CPF.
-        - **is_pre_registred:** True if the PreRegister is in 'registred' status.
+        - **is_pre_registered:** True if the PreRegister is in 'registered' status.
         - **is_personal_document_number_registered:** True if PersonalDocument for this CPF exists.
         - **is_person_created:** True if a Person record associated with the CPF exists.
         - **is_phone_confirmed:** Indicates if the user's phone number is verified.
@@ -89,7 +96,7 @@ drawee_register_status_schema = {
                 examples={
                     "application/json": {
                         "is_pre_register_created": True,
-                        "is_pre_registred": True,
+                        "is_pre_registered": True,
                         "is_personal_document_number_registered": True,
                         "is_person_created": True,
                         "is_phone_confirmed": False,
@@ -106,9 +113,9 @@ drawee_register_status_schema = {
                             type=openapi.TYPE_BOOLEAN,
                             description="Indicates if a pre-registration record exists for the given CPF."
                         ),
-                        "is_pre_registred": openapi.Schema(
+                        "is_pre_registered": openapi.Schema(
                             type=openapi.TYPE_BOOLEAN,
-                            description="Indicates if the user is pre-registered (status == 'registred')."
+                            description="Indicates if the user is pre-registered (status == 'registered')."
                         ),
                         "is_personal_document_number_registered": openapi.Schema(
                             type=openapi.TYPE_BOOLEAN,
