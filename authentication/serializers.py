@@ -75,11 +75,12 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class UserDetailSerializer(serializers.ModelSerializer):
-    from drawee.serializers.drawee_serializer import DraweeSerializer
+    from drawee.serializers.drawee_serializer import DraweeDetailSerializer
+
     from assignor.serializers.assignor_serializer import AssignorSerializer
 
     assignor_profile = AssignorSerializer()
-    drawee_profile = DraweeSerializer()
+    drawee_profile = DraweeDetailSerializer()
     groups = serializers.SlugRelatedField(
         many=True,
         slug_field='name',
