@@ -47,7 +47,7 @@ class PreRegisterListFilterTest(BaseUserSetup):
             email="jane@example.com",
             cpf=generate_cpf(),
             phone="0987654321",
-            status="registred",
+            status="registered",
         )
 
         self.pre_register_procedure_2 = PreRegisterProcedure.objects.create(

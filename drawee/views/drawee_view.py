@@ -131,7 +131,7 @@ class DraweeCreateListView(generics.ListCreateAPIView):
     def _change_pre_register_status(self, cpf):
         try:
             pre_register = PreRegister.objects.get(cpf=cpf)
-            pre_register.status = 'registred'
+            pre_register.status = 'registered'
             pre_register.save()
         except PreRegister.DoesNotExist:
             pass

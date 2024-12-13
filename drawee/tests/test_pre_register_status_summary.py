@@ -51,7 +51,7 @@ class PreRegisterStatusCountViewTest(BaseUserSetup):
             email="jane@example.com",
             cpf="13404209009",
             phone="0987654321",
-            status="registred",
+            status="registered",
 
         )
         self.pre_register_procedure_2 = PreRegisterProcedure.objects.create(
@@ -96,10 +96,10 @@ class PreRegisterStatusCountViewTest(BaseUserSetup):
         url = reverse('pre-register-status-summary')
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
-        # Expected output: {'pending': 1, 'registred': 1, 'rejected': 1}
+        # Expected output: {'pending': 1, 'registered': 1, 'rejected': 1}
         self.assertEqual(response.json(), {
             'pending': 2,
-            'registred': 1,
+            'registered': 1,
             'rejected': 1,
             'total': 4
         })
@@ -109,11 +109,11 @@ class PreRegisterStatusCountViewTest(BaseUserSetup):
         url = reverse('pre-register-status-summary')
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
-        # Expected output: {'pending': 1, 'registred': 1, 'rejected': 1}
+        # Expected output: {'pending': 1, 'registered': 1, 'rejected': 1}
 
         self.assertEqual(response.json(), {
             'pending': 1,
-            'registred': 1,
+            'registered': 1,
             'rejected': 1,
             'total': 3
         })
@@ -123,4 +123,4 @@ class PreRegisterStatusCountViewTest(BaseUserSetup):
         url = reverse('pre-register-status-summary')
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
-        # Expected output: {'pending': 1, 'registred': 1, 'rejected': 1}
+        # Expected output: {'pending': 1, 'registered': 1, 'rejected': 1}

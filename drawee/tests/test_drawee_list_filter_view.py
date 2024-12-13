@@ -327,7 +327,7 @@ class DraweeFilterTest(BaseUserSetup):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_drawee_no_registred_get_empty_data_success(self):
+    def test_drawee_no_registered_get_empty_data_success(self):
         """Test filtering drawees by name."""
         self.authenticate(self.drawee_user)
         response = self.client.get(f"{self.list_url}")

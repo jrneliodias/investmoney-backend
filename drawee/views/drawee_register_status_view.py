@@ -39,10 +39,10 @@ class DraweeRegisterStatusView(APIView):
             pre_register = PreRegister.objects.get(cpf=user_cpf)
             return {
                 "is_pre_register_created": True,
-                "is_pre_registred": pre_register.status == 'registred'
+                "is_pre_registered": pre_register.status == 'registered'
             }
         except PreRegister.DoesNotExist:
-            return {"is_pre_register_created": False, "is_pre_registred": False}
+            return {"is_pre_register_created": False, "is_pre_registered": False}
 
     def get_user_person(self, user_cpf):
         try:
@@ -51,7 +51,7 @@ class DraweeRegisterStatusView(APIView):
                 .get(identification_number=user_cpf)
                 .user
             )
-            person = Person.objects.get(id=person.id)
+
             return {
                 "is_personal_document_number_registered": True,
                 "is_person_created": True,
@@ -59,7 +59,12 @@ class DraweeRegisterStatusView(APIView):
                 "is_email_confirmed": person.is_email_confirmed
             }, person
         except PersonalDocument.DoesNotExist:
-            return {"is_personal_document_number_registered": False, "is_person_created": False}, None
+            return {
+                "is_personal_document_number_registered": False,
+                "is_person_created": False,
+                "is_phone_confirmed": False,
+                "is_email_confirmed": False
+            }, None
 
         except Person.DoesNotExist:
             return {"is_personal_document_number_registered": True, "is_person_created": False}, None
@@ -80,9 +85,42 @@ class DraweeRegisterStatusView(APIView):
         if not drawee_id:
             return {"is_documents_uploaded": False}
         try:
-            upload_document = S3File.objects.filter(drawee=drawee_id).exists()
+            upload_document = S3File.objects.filter(drawee=drawee_id)
             return {
-                "is_documents_uploaded": upload_document
+                "is_front_rg_uploaded": upload_document.filter(
+                    type='front_rg_document'
+                ).exists(),
+                "is_back_rg_uploaded": upload_document.filter(
+                    type='back_rg_document'
+                ).exists(),
+                "is_front_cnh_uploaded": upload_document.filter(
+                    type='front_cnh_document'
+                ).exists(),
+                "is_back_cnh_uploaded": upload_document.filter(
+                    type='back_cnh_document'
+                ).exists(),
+                "is_front_selfie_uploaded": upload_document.filter(
+                    type='front_selfie_document'
+                ).exists(),
+                "is_document_selfie_uploaded": upload_document.filter(
+                    type='document_selfie_document'
+                ).exists(),
+                "is_income_proof_uploaded": upload_document.filter(
+                    type='income_proof_document'
+                ).exists(),
+                "is_residence_proof_uploaded": upload_document.filter(
+                    type='residence_proof_document'
+                ).exists(),
+
             }
         except S3File.DoesNotExist:
-            return {"is_documents_uploaded": False}
+            return {
+                "is_front_rg_uploaded": False,
+                "is_back_rg_uploaded": False,
+                "is_front_cnh_uploaded": False,
+                "is_back_cnh_uploaded": False,
+                "is_front_selfie_uploaded": False,
+                "is_document_selfie_uploaded": False,
+                "is_income_proof_uploaded": False,
+                "is_residence_proof_uploaded": False
+            }

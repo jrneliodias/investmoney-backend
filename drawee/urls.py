@@ -2,7 +2,7 @@ from django.urls import path
 from drawee.views.drawee_view import DraweeUpdateView, DraweeCreateListView
 from drawee.views.pre_register_view import PreRegisterStatusSummaryView, PreRegisterUpdateView, PreRegisterView
 from drawee.views.constants_view import ConstantsListView
-from drawee.views.drawee_person_view import PersonCreateListView, PersonUpdateView
+from drawee.views.drawee_person_view import PersonCreateListView, PersonUpdateView, PersonByIdentificationNumberView
 from drawee.views.verification_code_view import VerifyPhoneCodeView
 from drawee.views.drawee_register_status_view import DraweeRegisterStatusView
 
@@ -26,6 +26,11 @@ urlpatterns = [
         'drawee/person/<int:id>/',
         PersonUpdateView.as_view(),
         name='drawee-person-update'
+    ),
+    path(
+        'drawee/person/cpf/<str:identification_number>/',
+        PersonByIdentificationNumberView.as_view(),
+        name='person-by-identification-number'
     ),
     path(
         'messages/sms/verify-phone-code/',
@@ -56,5 +61,7 @@ urlpatterns = [
         "drawee/register-status/<str:user_cpf>/",
         DraweeRegisterStatusView.as_view(),
         name="drawee-register-status"
-    )
+    ),
+
+
 ]

@@ -19,7 +19,7 @@ class Command(BaseCommand):
             'phone': lambda x: seeder.faker.numerify('###########'),
             'email': lambda x: seeder.faker.email(),
             'register_link': lambda x: seeder.faker.url(),
-            'status': lambda x: seeder.faker.random_element(elements=('pending', 'registred', 'rejected')),
+            'status': lambda x: seeder.faker.random_element(elements=('pending', 'registered', 'rejected')),
         })
 
         # Execute the seeder
