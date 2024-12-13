@@ -7,6 +7,8 @@ from utils.pagination import CustomPagination
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from messages.twilio_service import TwilioService
+from django.shortcuts import get_object_or_404
+from drawee.models import PersonalDocument
 
 
 class PersonCreateListView(generics.ListCreateAPIView):
@@ -79,3 +81,26 @@ class PersonUpdateView(generics.RetrieveUpdateAPIView):
         return PersonSerializer
 
     lookup_field = 'id'
+
+
+class PersonByIdentificationNumberView(generics.RetrieveAPIView):
+    permission_classes = (
+        permissions.IsAuthenticated,
+        (IsAdmin | IsAssignor | IsDrawee)
+    )
+
+    serializer_class = PersonSerializer
+
+    def get_object(self):
+        identification_number = self.kwargs.get('identification_number')
+        print("identification_number")
+        print(identification_number)
+
+        personal_document = get_object_or_404(
+            PersonalDocument.objects.select_related(
+                'user__address').prefetch_related('user__personal_documents'),
+            identification_number=identification_number
+        )
+
+        # Return the associated Person instance
+        return personal_document.user

@@ -51,7 +51,7 @@ class DraweeRegisterStatusView(APIView):
                 .get(identification_number=user_cpf)
                 .user
             )
-            person = Person.objects.get(id=person.id)
+
             return {
                 "is_personal_document_number_registered": True,
                 "is_person_created": True,
