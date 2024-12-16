@@ -15,6 +15,7 @@ class DraweeDetailSerializer(serializers.ModelSerializer):
         model = Drawee
         fields = ['id', 'person', 'assignor',
                   'status', 'history_summary', 'user']
+        read_only_fields = ['created_at', 'updated_at']
 
     def validate(self, data):
         user = self.context['request'].user
@@ -54,7 +55,9 @@ class DraweeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Drawee
-        fields = ['person', 'assignor', 'status', 'history_summary', 'user']
+        fields = ['id', 'person', 'assignor',
+                  'status', 'history_summary', 'user']
+        read_only_fields = ['id', 'created_at', 'updated_at']
 
     def validate(self, data):
 

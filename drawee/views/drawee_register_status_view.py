@@ -100,16 +100,16 @@ class DraweeRegisterStatusView(APIView):
                     type='back_cnh_document'
                 ).exists(),
                 "is_front_selfie_uploaded": upload_document.filter(
-                    type='front_selfie_document'
+                    type='front_selfie'
                 ).exists(),
                 "is_document_selfie_uploaded": upload_document.filter(
-                    type='document_selfie_document'
+                    type='document_selfie'
                 ).exists(),
                 "is_income_proof_uploaded": upload_document.filter(
-                    type='income_proof_document'
+                    type='income_proof'
                 ).exists(),
                 "is_residence_proof_uploaded": upload_document.filter(
-                    type='residence_proof_document'
+                    type='residence_proof'
                 ).exists(),
 
             }
