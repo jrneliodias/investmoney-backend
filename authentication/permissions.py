@@ -47,6 +47,10 @@ class IsAssignor(permissions.BasePermission):
     def has_permission(self, request, view):
         viewName = view.__class__.__name__
 
+        if not request.user.is_authenticated or not request.user:
+            print("User is not authenticated")
+            return False
+
         if not request.user.groups.filter(name='assignor').exists():
             return False
 
@@ -149,6 +153,8 @@ class IsDrawee(permissions.BasePermission):
             )
 
     def has_permission(self, request, view):
+        if not request.user.is_authenticated or not request.user:
+            return False
 
         if not request.user.groups.filter(name='drawee').exists():
             return False

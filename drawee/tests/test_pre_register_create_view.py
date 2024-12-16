@@ -237,9 +237,11 @@ class PreRegisterCreateListViewTest(BaseUserSetup):
         Ensure creating a PreRegister with a duplicate CPF fails.
         """
         # First, create a valid PreRegister
-        self.client.post(self.create_url,
-
-                         self.valid_preregister_payload, format='json')
+        self.client.post(
+            self.create_url,
+            self.valid_preregister_payload,
+            format='json'
+        )
 
         # Try to create another PreRegister with the same CPF
         response = self.client.post(

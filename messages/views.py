@@ -49,7 +49,6 @@ class SendSmsMessageView(APIView):
 
 
 class ResendSmsVerificationCodeMessageView(APIView):
-    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor | IsDrawee)
 
     @swagger_auto_schema(**RESEND_SMS_VERIFICATION_CODE_DOC)
     def post(self, request):
