@@ -141,6 +141,8 @@ STATIC_URL = '/static/'
 TWILIO_ACCOUNT_SID = os.getenv('TWILIO_ACCOUNT_SID')
 TWILIO_AUTH_TOKEN = os.getenv('TWILIO_AUTH_TOKEN')
 
+FRONTEND_PROD_URL = os.getenv('FRONTEND_PROD_URL')
+
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 
