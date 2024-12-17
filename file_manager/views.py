@@ -34,9 +34,14 @@ class FileUploadView(generics.CreateAPIView):
 
         try:
             file_key = self._create_file_object(file.name)
+            drawee_id = self._get_drawee_id()
         except ValidationError as e:
             return Response(
                 {'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST
+            )
+        except Drawee.DoesNotExist:
+            return Response(
+                {'detail': 'Drawee not found.'}, status=status.HTTP_404_NOT_FOUND
             )
 
         file_url = f'https://{bucket_name}.s3.amazonaws.com/{file_key}'
@@ -45,7 +50,7 @@ class FileUploadView(generics.CreateAPIView):
             'file_name': file.name,
             'file_url': file_url,
             'type': request.data.get('type'),
-            'drawee': request.data.get('drawee'),
+            'drawee': drawee_id,
         }
 
         s3_file_serializer = S3FileSerializer(data=s3_file_data)
@@ -63,10 +68,28 @@ class FileUploadView(generics.CreateAPIView):
 
         return Response(s3_file_serializer.data, status=status.HTTP_201_CREATED)
 
+    def _get_drawee_id(self):
+        drawee_id = self.request.data.get('drawee', None)
+        if drawee_id:
+            return drawee_id
+
+        if self._is_admin_user():
+            # return a validation error if the user is not an admin
+            raise serializers.ValidationError(
+                "Admin have to pass the drawee id."
+            )
+        drawee_id = (
+            Drawee.objects
+            .get(user=self.request.user)
+            .id
+
+        )
+        return drawee_id
+
     def _create_file_object(self, file_name):
         drawee_id = self.request.data.get('drawee', None)
         if drawee_id:
-            return self._get_drawee_cpf_number(file_name, drawee_id)
+            return self._get_drawee_cpf_number(file_name, drawee_id=drawee_id)
 
         if self._is_admin_user():
             # return a validation error if the user is not an admin
