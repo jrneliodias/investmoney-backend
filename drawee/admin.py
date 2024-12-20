@@ -3,15 +3,18 @@ from .models import *
 from assignor.models import Assignor
 from django.utils.translation import gettext_lazy as _
 from file_manager.models import S3File
+from .forms import DisableValidationModelForm
 # Register your models here.
 
 
 class S3FileInline(admin.TabularInline):
+    form = DisableValidationModelForm
     model = S3File
     extra = 1
 
 
 class DraweeAdmin(admin.ModelAdmin):
+    form = DisableValidationModelForm
     inlines = [S3FileInline]
     list_display = ('person', 'id', 'assignor', 'user', 'status', 'history_summary',
                     'created_at', 'updated_at')
@@ -21,26 +24,31 @@ class DraweeAdmin(admin.ModelAdmin):
 
 
 class BusinessInline(admin.TabularInline):
+    form = DisableValidationModelForm
     model = Business
     extra = 1  # Number of empty forms to show in the admin
 
 
 class SpouseInline(admin.TabularInline):
+    form = DisableValidationModelForm
     model = Spouse
     extra = 1  # Number of empty forms to show in the admin
 
 
 class PersonalDocumentInline(admin.TabularInline):
+    form = DisableValidationModelForm
     model = PersonalDocument
     extra = 1  # Number of empty forms to show in the admin
 
 
 class DraweeInline(admin.TabularInline):
+    form = DisableValidationModelForm
     model = Drawee
     extra = 1  # Number of empty forms to show in the admin
 
 
 class PersonAdmin(admin.ModelAdmin):
+    form = DisableValidationModelForm
     inlines = [DraweeInline, PersonalDocumentInline,
                SpouseInline, BusinessInline]
     search_fields = ('full_name', 'drawee__assignor__fantasy_name',
@@ -53,32 +61,39 @@ class PersonAdmin(admin.ModelAdmin):
 
 
 class AdressAdmin(admin.ModelAdmin):
+    form = DisableValidationModelForm
+
     list_display = ('street', 'id', 'number',
                     'city', 'state', 'country', 'postal_code', 'created_at', 'updated_at')
 
 
 class PersonalDocumentAdmin(admin.ModelAdmin):
+    form = DisableValidationModelForm
     list_display = ('user', 'spouse', 'type_doc', 'identification_number',
                     'issuer_date', 'issuer_state', 'issuing_institution', 'created_at', 'updated_at')
 
 
 class SpouseAdmin(admin.ModelAdmin):
+    form = DisableValidationModelForm
     list_display = ('user', 'id', 'name', 'nationality',
                     'birthplace', 'created_at', 'updated_at', 'created_at', 'updated_at')
     search_fields = ('user', 'name', 'nationality')
 
 
 class BusinessAdmin(admin.ModelAdmin):
+    form = DisableValidationModelForm
     list_display = ('employer_name', 'id', 'person', 'cnpj', 'phone', 'admission_date',
                     'housing_type', 'created_at', 'updated_at')
 
 
 class HistorySummaryAdmin(admin.ModelAdmin):
+    form = DisableValidationModelForm
     list_display = ('operation_code', 'assignor', 'free_consultations', 'needs_proofs',
                     'has_previous_assignor', 'previous_procedure', 'is_continuous', 'im_contact')
 
 
 class PreRegisterAdmin(admin.ModelAdmin):
+    form = DisableValidationModelForm
 
     list_display = ('name', 'id', 'assignor',
                     'email', 'cpf', 'phone', 'status', 'created_at', 'updated_at')
