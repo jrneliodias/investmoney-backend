@@ -137,6 +137,39 @@ SEND_WHATSAPP_DRAWEE_LOGIN_DOC = {
     }
 }
 
+
+RESEND_WHATSAPP_DRAWEE_LOGIN_DOC = {
+    "operation_description": "Resend WhatsApp message with login details (username and password) to a specified phone number.",
+    "request_body": openapi.Schema(
+        type=openapi.TYPE_OBJECT,
+        required=["pre_register_id", "body"],
+        properties={
+            "pre_register_id": openapi.Schema(
+                type=openapi.TYPE_INTEGER,
+                description="Pre RegisterID."
+            ),
+
+        }
+    ),
+    "responses": {
+        200: openapi.Response(
+            description="WhatsApp message successfully sent.",
+            examples={
+                "application/json": {
+                    "message_sid": "SM9e8afe6423e2396fd874a08b6dbbabd1",
+                    "body": "INVEST MONEY APP: Seu código de confirmação é 842914",
+                    "status": "queued",
+                    "error_code": None,
+                    "error_message": None,
+                    "date_sent": None,
+                    "date_updated": "2024-12-11T03:05:43Z"
+                }
+            }
+        ),
+        400: "Bad Request"
+    }
+}
+
 REGISTER_CALLER_ID_DOC = {
     "operation_description": "Register a caller ID with Twilio by providing a phone number and a friendly name.",
     "request_body": openapi.Schema(

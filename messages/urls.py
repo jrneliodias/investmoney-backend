@@ -21,5 +21,10 @@ urlpatterns = [
         ResendSmsVerificationCodeMessageView.as_view(),
         name='resend-sms-verification-code-message'
     ),
+    path(
+        'messages/whatsapp/resend-drawee-login/',
+        ResendWhatsappDraweeLoginView.as_view(),
+        name='resend-whatsapp-drawee-login'
+    )
 
 ]
