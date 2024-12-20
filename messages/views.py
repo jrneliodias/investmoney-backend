@@ -167,6 +167,7 @@ class SendWhatsappDraweeLoginView(APIView):
 
 
 class ResendWhatsappDraweeLoginView(APIView):
+    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
 
     @swagger_auto_schema(**RESEND_WHATSAPP_DRAWEE_LOGIN_DOC)
     def post(self, request):
