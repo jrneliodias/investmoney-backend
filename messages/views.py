@@ -6,7 +6,7 @@ from .twilio_service import TwilioService
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import serializers
-from drawee.models import Person
+from drawee.models import Person, PreRegister
 from drf_yasg.utils import swagger_auto_schema
 from .schemas import *
 
@@ -85,7 +85,6 @@ class ResendSmsVerificationCodeMessageView(APIView):
                 to=drawee_phone
             )
         except Exception as e:
-            person.delete()
             raise serializers.ValidationError(
                 {"sms_error": f"Failed to send SMS: {str(e)}"})
 
@@ -165,6 +164,55 @@ class SendWhatsappDraweeLoginView(APIView):
         if not _params and required:
             raise ValueError(f'"{param}" is required')
         return _params
+
+
+class ResendWhatsappDraweeLoginView(APIView):
+    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
+
+    @swagger_auto_schema(**RESEND_WHATSAPP_DRAWEE_LOGIN_DOC)
+    def post(self, request):
+
+        try:
+            pre_register_id = self._get_request_data(
+                request, 'pre_register_id')
+
+            pre_register = self._get_pre_register_by_id(pre_register_id)
+            message_response = self._send_drawee_login_whatsapp(pre_register)
+
+            return Response(message_response, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+        except ValueError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    def _get_request_data(self, request, param, required=True, default=None):
+        _params = request.data.get(param, default)
+        if not _params and required:
+            raise ValueError(f'"{param}" is required')
+        return _params
+
+    def _send_drawee_login_whatsapp(self, pre_register):
+        phone = pre_register.phone
+        username = pre_register.cpf
+        password = username[:5]
+        twilio_service = TwilioService()
+        try:
+            return twilio_service.send_whatsapp_drawee_login(
+                to=phone,
+                username=username,
+                password=password
+            )
+        except Exception as e:
+            raise serializers.ValidationError(
+                {"message_error": f"Failed to send whatsapp message: {str(e)}"})
+
+    def _get_pre_register_by_id(self, pre_register_id):
+        try:
+            return PreRegister.objects.get(id=pre_register_id)
+        except PreRegister.DoesNotExist:
+            raise serializers.ValidationError("PreRegister not found.")
 
 
 class RegisterCallerIdView(APIView):

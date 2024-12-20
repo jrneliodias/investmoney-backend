@@ -11,7 +11,7 @@ class TwilioService:
         self.account_sid = settings.TWILIO_ACCOUNT_SID
         self.auth_token = settings.TWILIO_AUTH_TOKEN
         self.client = Client(self.account_sid, self.auth_token)
-        self.twilio_whatsapp_number = 'whatsapp:+14155238886'
+        self.twilio_whatsapp_number = 'whatsapp:+554199743398'
         self.twilio_sms_number = '+14176703588'
 
     def send_sms_message(self, body: str, to: str, from_: str = "+14176703588"):
@@ -58,8 +58,8 @@ class TwilioService:
         username: str,
         password: str,
         to: str,
-        from_: str = 'whatsapp:+14155238886',
-        content_sid: str = 'HX6deed87dede00c431132b779b44868ec'
+        from_: str = 'whatsapp:+554199743398',
+        content_sid: str = 'HXa2ca94a4d9ae8edfb036b0c106aee6d2'
     ):
         # Remove the proxy number 9 from the phone number
         if len(to) == 11 and to[2] == '9':
