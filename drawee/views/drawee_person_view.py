@@ -1,3 +1,4 @@
+from django.forms import ValidationError
 from rest_framework import generics, permissions
 from drawee.models import Person, PersonalDocument
 from drawee.serializers import PersonSerializer
@@ -7,6 +8,7 @@ from utils.pagination import CustomPagination
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from django.shortcuts import get_object_or_404
+from rest_framework import serializers
 
 
 class PersonCreateListView(generics.ListCreateAPIView):
@@ -41,9 +43,13 @@ class PersonCreateListView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         message_service = MessageService(self.request)
         person_data = serializer.save()
-        return message_service.send_verification_code_sms_to_drawee_person_phone(
-            person_data
-        )
+        try:
+            message_service.send_verification_code_sms_to_drawee_person_phone(
+                person_data
+            )
+        except ValidationError as e:
+            person_data.delete()
+            raise e
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):
