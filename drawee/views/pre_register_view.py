@@ -27,17 +27,21 @@ class PreRegisterView(generics.ListCreateAPIView):
         (IsAdmin | IsAssignor | IsDrawee)
     )
     queryset = PreRegister.objects.all()
+    ordering_fields = ['created_at', 'updated_at']
+    ordering = '-updated_at'
 
     def get_queryset(self):
+        queryset = PreRegister.objects.none()
         user = self.request.user
+
         if user.groups.filter(name='admin').exists() or user.is_superuser:
-            return PreRegister.objects.all()
+            queryset = PreRegister.objects.all()
         if user.groups.filter(name='assignor').exists():
-            assignor = Assignor.objects.get(user=user)
-            return PreRegister.objects.filter(assignor=assignor)
+            queryset = PreRegister.objects.filter(assignor__user=user)
         if user.groups.filter(name='drawee').exists():
-            return PreRegister.objects.filter(cpf=user.username)
-        return PreRegister.objects.none()
+            queryset = PreRegister.objects.filter(cpf=user.username)
+        ordering = self.request.query_params.get('order', self.ordering)
+        return queryset.order_by(ordering)
 
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend]

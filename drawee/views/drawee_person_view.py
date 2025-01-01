@@ -18,21 +18,26 @@ class PersonCreateListView(generics.ListCreateAPIView):
         permissions.IsAuthenticated,
         (IsAdmin | IsAssignor | IsDrawee)
     )
+    ordering_fields = ['created_at', 'updated_at']
+    ordering = '-updated_at'
+    pagination_class = CustomPagination
 
     def get_queryset(self):
+        queryset = Person.objects.none()
         user = self.request.user
+
         if user.groups.filter(name='admin').exists() or user.is_superuser:
-            return Person.objects.all()
+            queryset = Person.objects.all()
 
         if user.groups.filter(name='assignor').exists():
-            return Person.objects.filter(drawee__assignor__user=user)
+            queryset = Person.objects.filter(drawee__assignor__user=user)
 
         if user.groups.filter(name='drawee').exists():
-            return Person.objects.filter(drawee__user=user)
+            queryset = Person.objects.filter(drawee__user=user)
 
-        return Person.objects.none()
+        ordering = self.request.query_params.get('order', self.ordering)
 
-    pagination_class = CustomPagination
+        return queryset.order_by(ordering)
 
     def get_serializer_class(self):
         return PersonSerializer
