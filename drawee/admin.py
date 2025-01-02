@@ -23,12 +23,6 @@ class DraweeAdmin(admin.ModelAdmin):
     list_filter = ('status', 'assignor', 'person', 'user')
 
 
-class BusinessInline(admin.TabularInline):
-    form = DisableValidationModelForm
-    model = Business
-    extra = 1  # Number of empty forms to show in the admin
-
-
 class SpouseInline(admin.TabularInline):
     form = DisableValidationModelForm
     model = Spouse
@@ -50,7 +44,7 @@ class DraweeInline(admin.TabularInline):
 class PersonAdmin(admin.ModelAdmin):
     form = DisableValidationModelForm
     inlines = [DraweeInline, PersonalDocumentInline,
-               SpouseInline, BusinessInline]
+               SpouseInline]
     search_fields = ('full_name', 'drawee__assignor__fantasy_name',
                      'drawee__assignor__cnpj', 'email', 'phone', 'personal_documents__identification_number')
 
@@ -82,7 +76,7 @@ class SpouseAdmin(admin.ModelAdmin):
 
 class BusinessAdmin(admin.ModelAdmin):
     form = DisableValidationModelForm
-    list_display = ('employer_name', 'id', 'person', 'cnpj', 'phone', 'admission_date',
+    list_display = ('employer_name', 'id', 'cnpj', 'phone', 'admission_date',
                     'housing_type', 'created_at', 'updated_at')
 
 

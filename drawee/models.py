@@ -84,6 +84,10 @@ class Person(models.Model):
     address = models.ForeignKey(
         'Address', on_delete=models.CASCADE, related_name='residents', verbose_name=_('Endereço')
     )
+    business = models.ForeignKey(
+        'Business', on_delete=models.SET_NULL, related_name='employees',
+        verbose_name=_('Empresa'), blank=True, null=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -129,8 +133,7 @@ class Spouse(models.Model):
 
 
 class Business(models.Model):
-    person = models.ForeignKey(
-        Person, on_delete=models.CASCADE, related_name='business', verbose_name=_('Pessoa'))
+
     employer_name = models.CharField(
         max_length=255, verbose_name=_('Nome da Empresa'))
     cnpj = models.CharField(max_length=18, unique=True, verbose_name=_('CNPJ'))
