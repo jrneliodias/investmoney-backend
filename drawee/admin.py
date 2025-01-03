@@ -76,8 +76,13 @@ class SpouseAdmin(admin.ModelAdmin):
 
 class BusinessAdmin(admin.ModelAdmin):
     form = DisableValidationModelForm
-    list_display = ('employer_name', 'id', 'cnpj', 'phone', 'admission_date',
+    list_display = ('person__full_name', 'id', 'enterprise__name',  'admission_date',
                     'housing_type', 'created_at', 'updated_at')
+
+
+class EnterpriseAdmin(admin.ModelAdmin):
+    form = DisableValidationModelForm
+    list_display = ('name', 'id', 'cnpj', 'created_at', 'updated_at')
 
 
 class HistorySummaryAdmin(admin.ModelAdmin):
@@ -102,6 +107,7 @@ admin.site.register(HistorySummary, HistorySummaryAdmin)
 admin.site.register(PersonalDocument, PersonalDocumentAdmin)
 admin.site.register(Spouse, SpouseAdmin)
 admin.site.register(Business, BusinessAdmin)
+admin.site.register(Enterprise, EnterpriseAdmin)
 admin.site.register(Address, AdressAdmin)
 admin.site.register(Person, PersonAdmin)
 admin.site.register(Drawee, DraweeAdmin)

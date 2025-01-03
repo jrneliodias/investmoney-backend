@@ -84,10 +84,6 @@ class Person(models.Model):
     address = models.ForeignKey(
         'Address', on_delete=models.CASCADE, related_name='residents', verbose_name=_('Endereço')
     )
-    business = models.ForeignKey(
-        'Business', on_delete=models.SET_NULL, related_name='employees',
-        verbose_name=_('Empresa'), blank=True, null=True
-    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -132,24 +128,41 @@ class Spouse(models.Model):
         verbose_name_plural = _('Cônjuges')
 
 
-class Business(models.Model):
-
-    employer_name = models.CharField(
-        max_length=255, verbose_name=_('Nome da Empresa'))
+class Enterprise(models.Model):
+    name = models.CharField(max_length=255, verbose_name=_('Nome'))
     cnpj = models.CharField(max_length=18, unique=True, verbose_name=_('CNPJ'))
+    email = models.EmailField(verbose_name=_('E-mail'))
     phone = models.CharField(max_length=20, blank=True,
                              null=True, verbose_name=_('Telefone'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = _('Empresa')
+        verbose_name_plural = _('Empresas')
+
+
+class Business(models.Model):
+    person = models.ForeignKey(
+        'Person', on_delete=models.CASCADE, related_name='businesses', verbose_name=_('Pessoa')
+    )
+    enterprise = models.ForeignKey(
+        'Enterprise', on_delete=models.CASCADE, related_name='businesses', verbose_name=_('Empresa')
+    )
     admission_date = models.DateField(verbose_name=_('Data de Admissão'))
     housing_type = models.CharField(max_length=50, verbose_name=_('Vinculo'))
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return self.employer_name
+        return f"{self.person.full_name} at {self.enterprise.name}"
 
     class Meta:
-        verbose_name = _('Empresa')
-        verbose_name_plural = _('Empresas')
+        verbose_name = _('Empregabilidade')
+        verbose_name_plural = _('Empregabilidades')
 
 
 class Address(models.Model):
