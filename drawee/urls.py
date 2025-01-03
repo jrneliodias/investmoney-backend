@@ -5,6 +5,7 @@ from drawee.views.constants_view import ConstantsListView
 from drawee.views.drawee_person_view import PersonCreateListView, PersonUpdateView, PersonByIdentificationNumberView
 from drawee.views.verification_code_view import VerifyPhoneCodeView
 from drawee.views.drawee_register_status_view import DraweeRegisterStatusView
+from drawee.views.drawee_enterprise_view import DraweeEnterpriseView
 
 urlpatterns = [
     path(
@@ -61,6 +62,11 @@ urlpatterns = [
         "drawee/register-status/<str:user_cpf>/",
         DraweeRegisterStatusView.as_view(),
         name="drawee-register-status"
+    ),
+    path(
+        "drawee/enterprises/",
+        DraweeEnterpriseView.as_view(),
+        name="drawee-enterprise"
     ),
 
 
