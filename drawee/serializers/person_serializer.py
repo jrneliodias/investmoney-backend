@@ -183,28 +183,19 @@ class PersonSerializer(serializers.ModelSerializer):
                 user=instance, defaults=spouse_data)
 
     def _update_business(self, instance, business_data):
+        if not business_data:
+            return
+
+        enterprise = business_data.pop('enterprise', None)
+        if enterprise:
+            enterprise, created = Enterprise.objects.update_or_create(
+                defaults=enterprise)
+
         """Update or create Employment instances."""
-        for employment_data in business_data:
-            cnpj = employment_data.get('cnpj', None)
 
-            if not cnpj:
-                Business.objects.update_or_create(
-                    person=instance,
-                    defaults=employment_data
-                )
-                continue
-           # Try to retrieve the existing business with matching CNPJ for the person
-            business, created = Business.objects.get_or_create(
-                person=instance, defaults=employment_data)
-
-            # If business already exists, check if CNPJ matches
-            if business.cnpj == cnpj:
-                # Update only other fields
-                employment_data.pop('cnpj', None)
-
-            # Update or create with the current employment data
-            Business.objects.update_or_create(
-                person=instance, defaults=employment_data)
+        # Try to retrieve the existing business with matching CNPJ for the person
+        business, created = Business.objects.get_or_create(
+            person=instance, enterprise=enterprise, defaults=business_data)
 
     def _update_address(self, instance, addresses_data):
         """Update or create Address instance."""
