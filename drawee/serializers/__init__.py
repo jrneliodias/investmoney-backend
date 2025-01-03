@@ -5,3 +5,4 @@ from .address_serializer import AddressSerializer
 from .person_serializer import PersonSerializer
 from .pre_register_serializer import PreRegisterDetailsSerializer, PreRegisterProcedureWriteSerializer
 from .drawee_serializer import DraweeSerializer, DraweeDetailSerializer
+from .enterprise_serializer import EnterpriseSerializer

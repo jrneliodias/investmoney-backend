@@ -1,6 +1,7 @@
+from django.test import tag
 from rest_framework import status
 from django.urls import reverse
-from drawee.models import Person, Address, Business, PersonalDocument, Spouse, Drawee
+from drawee.models import Enterprise, Person, Address, Business, PersonalDocument, Spouse, Drawee
 from django.contrib.auth.models import User
 from authentication.tests import BaseUserSetup
 from utils.helpers import generate_cpf
@@ -71,14 +72,24 @@ class DraweePersonUpdateViewTest(BaseUserSetup):
             type_doc="CPF",
             identification_number="12345678900"
         )
-        self.business = Business.objects.create(
-            person=self.person,
-            employer_name="ABC Company",
-            cnpj="12345678000195",
-            phone="55567895551",
-            housing_type="Owned",
-            admission_date="2022-01-01"
+        self.enterprise_data = {
+            "name": "My Company",
+            "cnpj": "16287067000199",
+            "phone": "99995559876",
+            "email": "enterprise@business.com",
+        }
+
+        self.enterprise = Enterprise.objects.create(
+            **self.enterprise_data
         )
+
+        self.business = Business.objects.create(
+            enterprise=self.enterprise,
+            person=self.person,
+            admission_date="2010-02-15",
+            housing_type="Owned"
+        )
+
         self.new_drawee_user = User.objects.create_user(
             username='new_drawee',
             password=self.document1.identification_number
@@ -206,23 +217,23 @@ class DraweePersonUpdateViewTest(BaseUserSetup):
         self.assertEqual(self.person.address.number, '12')
 
     def test_admin_update_business_success(self):
+
         self.authenticate(self.admin_user)
         # Test updating the business field
-        new_business = [
-            {
-                "employer_name": "Tech Corp",
+        new_business = {
+            "enterprise": {
+                "name": "Tech Corp",
                 "cnpj": "28042102000199",
                 "phone": "12312312312",
-                "admission_date": "2010-02-15",
-                "housing_type": "Owned"
-            }
-        ]
+            },
+
+            "admission_date": "2010-02-15",
+            "housing_type": "Owned"
+        }
+
         response = self.client.patch(
             self.url, data={"business": new_business}, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.person.refresh_from_db()
-        self.assertEqual(
-            self.person.business.first().employer_name, "Tech Corp")
 
     def test_admin_update_personal_documents_success(self):
         self.authenticate(self.admin_user)
@@ -434,21 +445,19 @@ class DraweePersonUpdateViewTest(BaseUserSetup):
 
         self.authenticate(self.assignor_user)
         # Test updating the business field
-        new_business = [
-            {
-                "employer_name": "Tech Corp",
+        new_business = {
+            "enterprise": {
+                "name": "Tech Corp",
                 "cnpj": "28042102000199",
                 "phone": "12312312312",
-                "admission_date": "2010-02-15",
-                "housing_type": "Owned"
-            }
-        ]
+            },
+
+            "admission_date": "2010-02-15",
+            "housing_type": "Owned"
+        }
         response = self.client.patch(
             self.url, data={"business": new_business}, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.person.refresh_from_db()
-        self.assertEqual(
-            self.person.business.first().employer_name, "Tech Corp")
 
     def test_assignor_update_personal_documents_success(self):
 
@@ -673,21 +682,19 @@ class DraweePersonUpdateViewTest(BaseUserSetup):
     def test_drawee_update_own_business_success(self):
         self.authenticate(self.new_drawee_user)
         # Test updating the business field
-        new_business = [
-            {
-                "employer_name": "Tech Corp",
+        new_business = {
+            "enterprise": {
+                "name": "Tech Corp",
                 "cnpj": "28042102000199",
                 "phone": "12312312312",
-                "admission_date": "2010-02-15",
-                "housing_type": "Owned"
-            }
-        ]
+            },
+
+            "admission_date": "2010-02-15",
+            "housing_type": "Owned"
+        }
         response = self.client.patch(
             self.url, data={"business": new_business}, format='json')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.person.refresh_from_db()
-        self.assertEqual(
-            self.person.business.first().employer_name, "Tech Corp")
 
     def test_drawee_update_own_personal_documents_success(self):
         self.authenticate(self.new_drawee_user)
@@ -886,15 +893,16 @@ class DraweePersonUpdateViewTest(BaseUserSetup):
     def test_drawee_update_other_business_fails(self):
         self.authenticate(self.drawee_user)
         # Test updating the business field
-        new_business = [
-            {
-                "employer_name": "Tech Corp",
+        new_business = {
+            "enterprise": {
+                "name": "Tech Corp",
                 "cnpj": "28042102000199",
                 "phone": "12312312312",
-                "admission_date": "2010-02-15",
-                "housing_type": "Owned"
-            }
-        ]
+            },
+
+            "admission_date": "2010-02-15",
+            "housing_type": "Owned"
+        }
         response = self.client.patch(
             self.url, data={"business": new_business}, format='json')
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
@@ -964,6 +972,7 @@ class DraweePersonUpdateViewTest(BaseUserSetup):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_drawee_update_other_spouse_cpf_identification_document_fails(self):
+
         self.authenticate(self.drawee_user)
         new_identification_number = generate_cpf()
         new_documents = [

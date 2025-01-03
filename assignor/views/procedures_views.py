@@ -19,16 +19,18 @@ class ProcedureCreateListView(generics.ListCreateAPIView):
         (IsAdmin | IsAssignor)
     )
 
-    queryset = Procedure.objects.all()
+    ordering_fields = ['created_at', 'updated_at']
+    ordering = '-updated_at'
 
     def get_queryset(self):
+        queryset = Procedure.objects.none()
         user = self.request.user
         if user.groups.filter(name='admin').exists() or user.is_superuser:
-            return Procedure.objects.all()
+            queryset = Procedure.objects.all()
         if user.groups.filter(name='assignor').exists():
-            assignor = Assignor.objects.get(user=user)
-            return Procedure.objects.filter(assignor=assignor)
-        return Procedure.objects.none()
+            queryset = Procedure.objects.filter(assignor__user=user)
+        ordering = self.request.query_params.get('order', self.ordering)
+        return queryset.order_by(ordering)
 
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend]

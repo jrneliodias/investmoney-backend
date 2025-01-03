@@ -22,6 +22,8 @@ class DraweeCreateListView(generics.ListCreateAPIView):
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_class = DraweeFilter
+    ordering_fields = ['created_at', 'updated_at']
+    ordering = '-updated_at'
     search_fields = ['person__name',
                      'person__personal_documents__identification_number']
 
@@ -32,15 +34,17 @@ class DraweeCreateListView(generics.ListCreateAPIView):
         return DraweeSerializer
 
     def get_queryset(self):
+        queryset = Drawee.objects.none()
         user = self.request.user
+
         if user.groups.filter(name='admin').exists() or user.is_superuser:
-            return Drawee.objects.distinct()
+            queryset = Drawee.objects.distinct()
         if user.groups.filter(name='assignor').exists():
-            assignor = Assignor.objects.get(user=user)
-            return Drawee.objects.filter(assignor=assignor).distinct()
+            queryset = Drawee.objects.filter(assignor__user=user).distinct()
         if user.groups.filter(name='drawee').exists():
-            return Drawee.objects.filter(user=user).distinct()
-        return Drawee.objects.none()
+            queryset = Drawee.objects.filter(user=user).distinct()
+        ordering = self.request.query_params.get('order', self.ordering)
+        return queryset.order_by(ordering)
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):

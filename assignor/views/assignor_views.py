@@ -19,17 +19,21 @@ class AssignorCreateListView(generics.ListCreateAPIView):
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend]
     filterset_class = AssignorFilter
+    ordering_fields = ['created_at', 'updated_at']
+    ordering = '-updated_at'
 
     def get_serializer_class(self):
         return AssignorDetailSerializer
 
     def get_queryset(self):
+        queryset = Assignor.objects.none()
         user = self.request.user
         if user.groups.filter(name='admin').exists() or user.is_superuser:
-            return Assignor.objects.all()
+            queryset = Assignor.objects.all()
         if user.groups.filter(name='assignor').exists():
-            return Assignor.objects.filter(user=user)
-        return Assignor.objects.none()
+            queryset = Assignor.objects.filter(user=user)
+        ordering = self.request.query_params.get('order', self.ordering)
+        return queryset.order_by(ordering, self.ordering)
 
     @swagger_auto_schema(pagination_class=CustomPagination, paginator_inspectors=[LimitOffsetPaginatorInspectorClass])
     def get(self, request, *args, **kwargs):

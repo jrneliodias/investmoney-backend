@@ -1,7 +1,7 @@
 from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
 from django.urls import reverse
-from drawee.models import Person, Address, Business, PersonalDocument, Spouse, Drawee
+from drawee.models import Enterprise, Person, Address, Business, PersonalDocument, Spouse, Drawee
 from django.contrib.auth.models import User
 import json
 from utils.helpers import generate_cpf
@@ -74,13 +74,22 @@ class DraweeUpdateViewTest(BaseUserSetup):
             type_doc="CPF",
             identification_number="12345678900"
         )
+        self.enterprise_data = {
+            "name": "My Company",
+            "cnpj": "16287067000199",
+            "phone": "99995559876",
+            "email": "enterprise@business.com",
+        }
+
+        self.enterprise = Enterprise.objects.create(
+            **self.enterprise_data
+        )
+
         self.business = Business.objects.create(
+            enterprise=self.enterprise,
             person=self.person,
-            employer_name="ABC Company",
-            cnpj="12345678000195",
-            phone="55567895551",
-            housing_type="Owned",
-            admission_date="2022-01-01"
+            admission_date="2010-02-15",
+            housing_type="Owned"
         )
         self.new_drawee_user = User.objects.create_user(
             username='new_drawee',
