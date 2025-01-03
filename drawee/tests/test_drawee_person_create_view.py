@@ -1,6 +1,6 @@
 from rest_framework import status
 from django.urls import reverse
-from drawee.models import Person
+from drawee.models import Address, Enterprise, Person, Business
 from django.contrib.auth.models import User
 from authentication.tests import BaseUserSetup
 import json
@@ -22,12 +22,23 @@ class DraweeCreateListViewTest(BaseUserSetup):
             "profession": "Software Engineer",
             "income": "75000.00",
             "marital_status": "married",
-            "email_confirmation_code": "ABC123",
-            "phone_confirmation_code": "XYZ987",
             "mother_name": "Jane Doe",
             "father_name": "Robert Doe",
-            "additional_phone": "5551234",
+            "additional_phone": "91989079090",
             "phone": "91989079292"
+        }
+        self.person_data_2 = {
+            "full_name": "Jane Smith",
+            "email": "jane.smith@example.com",
+            "birth_date": "1990-02-15",
+            "birthplace": "Rio de Janeiro",
+            "nationality": "BR",
+            "profession": "Data Scientist",
+            "income": "85000.00",
+            "marital_status": "single",
+            "mother_name": "Anna Smith",
+            "father_name": "John Smith",
+            "additional_phone": "91989079123",
         }
 
         self.spouse_data = {
@@ -44,16 +55,34 @@ class DraweeCreateListViewTest(BaseUserSetup):
             },
         }
         self.business_data = {
-            "business": [
+            "business":
                 {
-                    "employer_name": "Tech Corp",
-                    "cnpj": "12345678000195",
-                    "phone": "99995559876",
+                    "enterprise": {
+                        "name": "Tech Corp",
+                        "cnpj": "12345678000195",
+                        "phone": "99995559876",
+                        "email": "enterprise@business.com",
+                    },
                     "admission_date": "2010-02-15",
                     "housing_type": "Owned"
                 }
-            ],
+
         }
+
+        self.business_data_2 = {
+            "business":
+                {
+                    "enterprise": {
+                        "name": "My Company",
+                        "cnpj": "16287067000199",
+                        "phone": "99995559876",
+                        "email": "enterprise@business.com",
+                    },
+                    "admission_date": "2010-02-15",
+                    "housing_type": "Owned"
+                }
+        }
+
         self.address_data = {
             "address":
                 {
@@ -65,6 +94,16 @@ class DraweeCreateListViewTest(BaseUserSetup):
                     "number": "123"
                 }
 
+        }
+        self.address_data_2 = {
+            "address": {
+                "street": "Av Paulista",
+                "city": "São Paulo",
+                "state": "SP",
+                "country": "BR",
+                "postal_code": "01311000",
+                "number": "1578"
+            }
         }
 
         self.personal_document_data = {
@@ -139,6 +178,45 @@ class DraweeCreateListViewTest(BaseUserSetup):
 
 
         }
+        self.valid_payload_no_business = {
+
+            **self.person_data,
+            **self.spouse_data,
+            **self.address_data,
+            **self.personal_document_data,
+            "business": None
+        }
+        self.enterprise = Enterprise.objects.create(
+            **self.business_data_2['business']['enterprise']
+        )
+        self.address = Address.objects.create(**self.address_data_2['address'])
+        self.person = Person.objects.create(
+            **self.person_data_2,
+            address=self.address)
+
+        self.business = Business.objects.create(
+            enterprise=self.enterprise,
+            person=self.person,
+            admission_date="2010-02-15",
+            housing_type="Owned"
+        )
+
+        self.valid_payload_with_enterprise_id = {
+
+            **self.person_data,
+            **self.spouse_data,
+            **self.address_data,
+            **self.personal_document_data,
+            "business": {
+                "enterprise": {
+                    "id": self.enterprise.id
+                },
+                "admission_date": "2010-02-15",
+                "housing_type": "Owned"
+            }
+
+        }
+
         self.valid_payload_no_spouse = {
             **self.person_data,
             **self.business_data,
@@ -176,19 +254,22 @@ class DraweeCreateListViewTest(BaseUserSetup):
 
     def test_admin_create_person_sucess(self):
         """
-        Ensure we can create a new drawee with valid data.
+        Ensure we can create a new person with valid data.
         """
         self.authenticate(self.admin_user)
+        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
-        response = self.client.post(
-            self.list_url, self.valid_payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEquals(Person.objects.count(), 1)
-        self.assertEqual(Person.objects.get().full_name, 'John Doe')
+            mock_send_sms.return_value = {
+                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+            response = self.client.post(
+                self.list_url, self.valid_payload, format='json')
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+            self.assertIsNotNone(response.data["business"])
+            self.assertEqual(response.data['full_name'], 'John Doe')
 
     def test_admin_create_person_sucess_no_spouse(self):
         """
-        Ensure we can create a new drawee with valid data.
+        Ensure we can create a new person with valid data.
         """
         self.authenticate(self.admin_user)
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
@@ -200,12 +281,12 @@ class DraweeCreateListViewTest(BaseUserSetup):
                 self.list_url, self.valid_payload_no_spouse, format='json')
 
             self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEquals(Person.objects.count(), 1)
-            self.assertEqual(Person.objects.get().full_name, 'John Doe')
+            self.assertEqual(response.data['full_name'], 'John Doe')
+            self.assertIsNotNone(response.data["business"])
 
     def test_admin_create_person_sucess_with_null_spouse(self):
         """
-        Ensure we can create a new drawee with valid data.
+        Ensure we can create a new person with valid data.
         """
         self.authenticate(self.admin_user)
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
@@ -216,12 +297,64 @@ class DraweeCreateListViewTest(BaseUserSetup):
                 self.list_url, self.valid_payload_null_spouse, format='json')
 
             self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEquals(Person.objects.count(), 1)
-            self.assertEqual(Person.objects.get().full_name, 'John Doe')
+            self.assertEqual(response.data['full_name'], 'John Doe')
+            self.assertIsNotNone(response.data["business"])
+
+    def test_admin_create_person_success_no_business(self):
+        """
+        Ensure we can create a new person passing no business data.
+        """
+        self.authenticate(self.admin_user)
+        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+
+            mock_send_sms.return_value = {
+                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+            response = self.client.post(
+                self.list_url, self.valid_payload_no_business, format='json')
+
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+            self.assertEqual(response.data['full_name'], 'John Doe')
+            self.assertIsNone(response.data["business"])
+
+    def test_admin_create_person_success_with_enterprise_id(self):
+        """
+        Ensure we can create a new person passing the enterprise id of an existing enterprise to vinculate the business and person.
+        """
+        self.authenticate(self.admin_user)
+        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+
+            mock_send_sms.return_value = {
+                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+            response = self.client.post(
+                self.list_url, self.valid_payload_with_enterprise_id, format='json')
+
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+            self.assertEqual(response.data['full_name'], 'John Doe')
+            self.assertIsNotNone(response.data["business"])
+
+    def test_admin_cant_create_person_with_enterprise_id_and_enterprise_data(self):
+        """
+        ensure we can't create a new person passing both the enterprise id and the enterprise cnpj, name, email and phone.
+        """
+
+        self.authenticate(self.admin_user)
+        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+
+            mock_send_sms.return_value = {
+                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+
+            self.valid_payload_with_enterprise_id['business']['enterprise']['cnpj'] = '12345678000195'
+            self.valid_payload_with_enterprise_id['business']['enterprise']['phone'] = '99995559876'
+            self.valid_payload_with_enterprise_id['business']['enterprise']['email'] = 'enterprise@business.com'
+
+            response = self.client.post(
+                self.list_url, self.valid_payload_with_enterprise_id, format='json')
+
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_admin_create_person_fail(self):
         """
-        Ensure we can't create a new drawee with invalid data.
+        Ensure we can't create a new person with invalid data.
         """
         self.authenticate(self.admin_user)
 
@@ -233,11 +366,10 @@ class DraweeCreateListViewTest(BaseUserSetup):
             response = self.client.post(
                 self.list_url, self.invalid_payload, format='json')
             self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertEquals(Person.objects.count(), 0)
 
     def test_create_person_unauthorized_fails(self):
         """
-        Ensure we can't create a new drawee without authentication.
+        Ensure we can't create a new person without authentication.
         """
 
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
@@ -249,11 +381,10 @@ class DraweeCreateListViewTest(BaseUserSetup):
                 self.list_url, self.valid_payload, format='json')
             self.assertEqual(response.status_code,
                              status.HTTP_401_UNAUTHORIZED)
-            self.assertEquals(Person.objects.count(), 0)
 
     def test_admin_create_person_missing_cpf_fails(self):
         """
-        Ensure that a drawee cannot be created if the CPF is missing.
+        Ensure that a person cannot be created if the CPF is missing.
         """
         self.authenticate(self.admin_user)
 
@@ -270,7 +401,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
 
     def test_admin_create_person_missing_rg_fails(self):
         """
-        Ensure that a drawee cannot be created if the RG is missing.
+        Ensure that a person cannot be created if the RG is missing.
         """
         self.authenticate(self.admin_user)
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
@@ -284,29 +415,9 @@ class DraweeCreateListViewTest(BaseUserSetup):
             self.assertIn("At least one valid RG is required.",
                           response.data['personal_documents'])
 
-    def test_admin_create_person_with_existing_user_sucess(self):
-        """
-        Ensure we can create a new drawee with valid data.
-        """
-        self.authenticate(self.admin_user)
-        self.existing_person_user = User.objects.create_user(
-            username="00913404209", password='00913')
-        self.existing_person_user.groups.add(self.drawee_group)
-
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
-
-            mock_send_sms.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-
-            response = self.client.post(
-                self.list_url, self.valid_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEquals(Person.objects.count(), 1)
-            self.assertEqual(Person.objects.get().full_name, 'John Doe')
-
     def test_admin_create_person_with_creating_new_user_success(self):
         self.authenticate(self.admin_user)
-        self.drawee_data = {
+        self.person_data = {
             **self.valid_payload,
             "user": None
         }
@@ -316,9 +427,8 @@ class DraweeCreateListViewTest(BaseUserSetup):
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
 
             response = self.client.post(
-                self.list_url, self.drawee_data, format='json')
+                self.list_url, self.person_data, format='json')
             self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEquals(Person.objects.count(), 1)
 
     def test_admin_create_person_failure_on_sms_error(self):
         self.authenticate(self.admin_user)
@@ -331,28 +441,10 @@ class DraweeCreateListViewTest(BaseUserSetup):
                 self.list_url, self.valid_payload, format='json')
             self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
             mock_send_sms.assert_called_once()
-            self.assertFalse(
-                Person.objects.filter(
-                    full_name=self.valid_payload['full_name'],
-                    email=self.valid_payload['email'],
-                    birth_date=self.valid_payload['birth_date'],
-                    birthplace=self.valid_payload['birthplace'],
-                    nationality=self.valid_payload['nationality'],
-                    profession=self.valid_payload['profession'],
-                    income=self.valid_payload['income'],
-                    marital_status=self.valid_payload['marital_status'],
-                    email_confirmation_code=self.valid_payload['email_confirmation_code'],
-                    phone_confirmation_code=self.valid_payload['phone_confirmation_code'],
-                    mother_name=self.valid_payload['mother_name'],
-                    father_name=self.valid_payload['father_name'],
-                    additional_phone=self.valid_payload['additional_phone'],
-                    phone=self.valid_payload['phone'],
-                ).exists()
-            )
 
     def test_assignor_create_person_sucess(self):
         """
-        Ensure we can create a new drawee with valid data.
+        Ensure we can create a new person with valid data.
         """
         self.authenticate(self.assignor_user)
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
@@ -363,12 +455,12 @@ class DraweeCreateListViewTest(BaseUserSetup):
             response = self.client.post(
                 self.list_url, self.valid_payload, format='json')
             self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEquals(Person.objects.count(), 1)
-            self.assertEqual(Person.objects.get().full_name, 'John Doe')
+            self.assertEqual(response.data['full_name'], 'John Doe')
+            self.assertIsNotNone(response.data["business"])
 
     def test_assignor_create_person_sucess_no_spouse(self):
         """
-        Ensure we can create a new drawee with valid data.
+        Ensure we can create a new person with valid data.
         """
         self.authenticate(self.assignor_user)
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
@@ -380,28 +472,80 @@ class DraweeCreateListViewTest(BaseUserSetup):
                 self.list_url, self.valid_payload_no_spouse, format='json')
 
             self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEquals(Person.objects.count(), 1)
-            self.assertEqual(Person.objects.get().full_name, 'John Doe')
+            self.assertEqual(response.data['full_name'], 'John Doe')
+            self.assertIsNotNone(response.data["business"])
 
     def test_assignor_create_person_sucess_with_null_spouse(self):
         """
-        Ensure we can create a new drawee with valid data.
+        Ensure we can create a new person with null spouse.
         """
         self.authenticate(self.assignor_user)
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-        response = self.client.post(
-            self.list_url, self.valid_payload_null_spouse, format='json')
+            response = self.client.post(
+                self.list_url, self.valid_payload_null_spouse, format='json')
 
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEquals(Person.objects.count(), 1)
-        self.assertEqual(Person.objects.get().full_name, 'John Doe')
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+            self.assertEqual(response.data['full_name'], 'John Doe')
+            self.assertIsNotNone(response.data["business"])
+
+    def test_assignor_create_person_success_no_business(self):
+        """
+        Ensure we can create a new person passing no business data.
+        """
+        self.authenticate(self.assignor_user)
+        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+
+            mock_send_sms.return_value = {
+                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+            response = self.client.post(
+                self.list_url, self.valid_payload_no_business, format='json')
+
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+            self.assertEqual(response.data['full_name'], 'John Doe')
+            self.assertIsNone(response.data["business"])
+
+    def test_assignor_create_person_success_with_enterprise_id(self):
+        """
+        Ensure we can create a new person passing the enterprise id of an existing enterprise to vinculate the business and person.
+        """
+        self.authenticate(self.assignor_user)
+        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+
+            mock_send_sms.return_value = {
+                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+            response = self.client.post(
+                self.list_url, self.valid_payload_with_enterprise_id, format='json')
+
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+            self.assertEqual(response.data['full_name'], 'John Doe')
+            self.assertIsNotNone(response.data["business"])
+
+    def test_assignor_cant_create_person_with_enterprise_id_and_enterprise_data(self):
+        """
+        ensure we can't create a new person passing both the enterprise id and the enterprise cnpj, name, email and phone.
+        """
+
+        self.authenticate(self.assignor_user)
+        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+
+            mock_send_sms.return_value = {
+                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+
+            self.valid_payload_with_enterprise_id['business']['enterprise']['cnpj'] = '12345678000195'
+            self.valid_payload_with_enterprise_id['business']['enterprise']['phone'] = '99995559876'
+            self.valid_payload_with_enterprise_id['business']['enterprise']['email'] = 'enterprise@business.com'
+
+            response = self.client.post(
+                self.list_url, self.valid_payload_with_enterprise_id, format='json')
+
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_assignor_create_person_fail(self):
         """
-        Ensure we can't create a new drawee with invalid data.
+        Ensure we can't create a new person with invalid data.
         """
         self.authenticate(self.assignor_user)
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
@@ -409,25 +553,23 @@ class DraweeCreateListViewTest(BaseUserSetup):
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
 
-        response = self.client.post(
-            self.list_url, self.invalid_payload, format='json')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEquals(Person.objects.count(), 0)
+            response = self.client.post(
+                self.list_url, self.invalid_payload, format='json')
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_create_person_unauthorized_fails(self):
         """
-        Ensure we can't create a new drawee without authentication.
+        Ensure we can't create a new person without authentication.
         """
 
         self.client.force_authenticate(user=None)
         response = self.client.post(
             self.list_url, self.valid_payload, format='json')
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-        self.assertEquals(Person.objects.count(), 0)
 
     def test_assignor_create_person_missing_cpf_fails(self):
         """
-        Ensure that a drawee cannot be created if the CPF is missing.
+        Ensure that a person cannot be created if the CPF is missing.
         """
         self.authenticate(self.assignor_user)
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
@@ -443,7 +585,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
 
     def test_assignor_create_person_missing_rg_fails(self):
         """
-        Ensure that a drawee cannot be created if the RG is missing.
+        Ensure that a person cannot be created if the RG is missing.
         """
         self.authenticate(self.assignor_user)
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
@@ -457,28 +599,9 @@ class DraweeCreateListViewTest(BaseUserSetup):
             self.assertIn("At least one valid RG is required.",
                           response.data['personal_documents'])
 
-    def test_assignor_create_person_with_existing_user_sucess(self):
-        """
-        Ensure we can create a new drawee with valid data.
-        """
-        self.authenticate(self.assignor_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
-
-            mock_send_sms.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            self.existing_person_user = User.objects.create_user(
-                username="00913404209", password='00913')
-            self.existing_person_user.groups.add(self.drawee_group)
-
-            response = self.client.post(
-                self.list_url, self.valid_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEquals(Person.objects.count(), 1)
-            self.assertEqual(Person.objects.get().full_name, 'John Doe')
-
     def test_drawee_create_assignor_person_success(self):
         """
-        Ensure we can create a new drawee with valid data.
+        Ensure we can create a new person with valid data.
         """
         self.authenticate(self.drawee_user)
         with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:

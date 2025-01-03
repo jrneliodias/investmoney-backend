@@ -1,10 +1,10 @@
 
 from django.db import transaction
 from rest_framework import serializers
-from drawee.models import Person, Spouse, Business, Address, PersonalDocument
+from drawee.models import Person, Spouse, Business, Address, PersonalDocument, Enterprise
 from drawee.validations import validate_phone_number, validate_CPF_and_RG_is_present
-from . import PersonalDocumentSerializer, SpouseSerializer, BusinessSerializer, AddressSerializer
-from datetime import datetime
+from drawee.serializers import PersonalDocumentSerializer, SpouseSerializer, BusinessSerializer, AddressSerializer
+
 from rest_framework.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django.db import IntegrityError
@@ -12,7 +12,7 @@ from django.db import IntegrityError
 
 class PersonSerializer(serializers.ModelSerializer):
     spouse = SpouseSerializer(required=False, allow_null=True)
-    business = BusinessSerializer(many=True)
+    business = BusinessSerializer(required=False, allow_null=True)
     address = AddressSerializer()
     personal_documents = PersonalDocumentSerializer(many=True)
 
@@ -42,31 +42,25 @@ class PersonSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
 
         try:
-
             spouse_data = validated_data.pop('spouse', None)
             business_data = validated_data.pop('business', [])
             addresses_data = validated_data.pop('address', None)
             personal_documents_data = validated_data.pop(
                 'personal_documents', [])
 
-            address = Address.objects.create(**addresses_data)
+            address = self._create_address(addresses_data)
 
             # Create Person
-            person = Person.objects.create(address=address, **validated_data
-                                           )
+            person = self._create_person(validated_data, address=address)
+            # Create Spouse
+            self._create_spouse(spouse_data, person)
 
-            if spouse_data:
-                spouse_documents_data = spouse_data.pop('spouse_documents', [])
-                spouse = Spouse.objects.create(user=person, **spouse_data)
-                for document_data in spouse_documents_data:
-                    PersonalDocument.objects.create(
-                        spouse=spouse, **document_data)
+            # Create Personal Documents
+            self._create_personal_documents(
+                personal_documents_data, person
+            )
 
-            for document_data in personal_documents_data:
-                PersonalDocument.objects.create(user=person, **document_data)
-
-            for employment_data in business_data:
-                Business.objects.create(person=person, **employment_data)
+            self._create_business(business_data, person)
 
         except IntegrityError as e:
             error_message = str(e)
@@ -84,7 +78,58 @@ class PersonSerializer(serializers.ModelSerializer):
             raise ValidationError(
                 _('An unexpected error occurred while creating the person.'))
 
+        except ValidationError as e:
+            raise e
+
         return person
+
+    def _create_address(self, validated_data):
+        address, created = Address.objects.get_or_create(**validated_data)
+        return address
+
+    def _create_spouse(self, spouse_data, person):
+        if not spouse_data:
+            return
+
+        spouse_documents_data = spouse_data.pop('spouse_documents', [])
+        if not spouse_documents_data:
+            raise ValidationError(
+                "Spouse documents data is required when creating a spouse."
+            )
+
+        spouse = Spouse.objects.create(user=person, **spouse_data)
+
+        self._create_personal_documents(
+            spouse_documents_data, person, spouse)
+
+    def _create_person(self, validated_data, address):
+        return Person.objects.create(**validated_data, address=address)
+
+    def _create_personal_documents(self, personal_documents_data, person=None, spouse=None):
+        for document_data in personal_documents_data:
+            PersonalDocument.objects.create(
+                user=person, **document_data, spouse=spouse)
+
+    def _create_business(self, business_data, person):
+
+        if not business_data:
+            return
+
+        enterprise = business_data.pop('enterprise', None)
+        if not enterprise:
+            raise ValidationError(
+                "Enterprise data is required when creating a business."
+            )
+        if not isinstance(enterprise, Enterprise):
+            enterprise = Enterprise.objects.create(**enterprise)
+
+        business = Business.objects.create(
+            person=person, enterprise=enterprise, **business_data
+        )
+
+        person.business = business  # Explicitly set the business relation
+        person.save()
+        return business
 
     @transaction.atomic
     def update(self, instance, validated_data):
