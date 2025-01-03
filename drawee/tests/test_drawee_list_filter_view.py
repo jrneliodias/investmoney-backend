@@ -1,6 +1,6 @@
 from django.urls import reverse
 from rest_framework import status
-from drawee.models import Person, Spouse, PersonalDocument, Address, Drawee, Business
+from drawee.models import Enterprise, Person, Spouse, PersonalDocument, Address, Drawee, Business
 from authentication.tests import BaseUserSetup
 from django.contrib.auth.models import User, Group
 import json
@@ -66,13 +66,22 @@ class DraweeFilterTest(BaseUserSetup):
             type_doc="RG",
             identification_number="123456789",
         )
+        self.enterprise_data = {
+            "name": "My Company",
+            "cnpj": "16287067000199",
+            "phone": "99995559876",
+            "email": "enterprise@business.com",
+        }
+
+        self.enterprise = Enterprise.objects.create(
+            **self.enterprise_data
+        )
+
         self.business = Business.objects.create(
+            enterprise=self.enterprise,
             person=self.person,
-            employer_name="ABC Company",
-            cnpj="12345678000195",
-            phone="55567895551",
-            housing_type="Owned",
-            admission_date="2022-01-01"
+            admission_date="2010-02-15",
+            housing_type="Owned"
         )
         self.new_drawee_user = User.objects.create_user(
             username='new_drawee',

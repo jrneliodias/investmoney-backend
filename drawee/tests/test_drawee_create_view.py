@@ -1,6 +1,6 @@
 from rest_framework import status
 from django.urls import reverse
-from drawee.models import Person, Address, Business, PersonalDocument, Spouse
+from drawee.models import Enterprise, Person, Address, Business, PersonalDocument, Spouse
 from django.contrib.auth.models import User
 from authentication.tests import BaseUserSetup
 import json
@@ -31,8 +31,6 @@ class DraweeCreateListViewTest(BaseUserSetup):
             marital_status="married",
             mother_name="Jane Doe",
             father_name="Robert Doe",
-            email_confirmation_code="CODE123",
-            phone_confirmation_code="CODE456",
             additional_phone="5559876543",
             address_id=self.address.id
         )
@@ -68,13 +66,22 @@ class DraweeCreateListViewTest(BaseUserSetup):
             type_doc="CPF",
             identification_number="12345678900"
         )
+        self.enterprise_data = {
+            "name": "My Company",
+            "cnpj": "16287067000199",
+            "phone": "99995559876",
+            "email": "enterprise@business.com",
+        }
+
+        self.enterprise = Enterprise.objects.create(
+            **self.enterprise_data
+        )
+
         self.business = Business.objects.create(
+            enterprise=self.enterprise,
             person=self.person,
-            employer_name="ABC Company",
-            cnpj="12345678000195",
-            phone="55567895551",
-            housing_type="Owned",
-            admission_date="2022-01-01"
+            admission_date="2010-02-15",
+            housing_type="Owned"
         )
 
         self.list_url = reverse('drawee-create-list')

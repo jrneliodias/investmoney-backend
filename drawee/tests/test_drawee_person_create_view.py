@@ -257,7 +257,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person with valid data.
         """
         self.authenticate(self.admin_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -272,7 +272,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person with valid data.
         """
         self.authenticate(self.admin_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -289,7 +289,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person with valid data.
         """
         self.authenticate(self.admin_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -305,7 +305,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person passing no business data.
         """
         self.authenticate(self.admin_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -321,7 +321,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person passing the enterprise id of an existing enterprise to vinculate the business and person.
         """
         self.authenticate(self.admin_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -338,7 +338,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         """
 
         self.authenticate(self.admin_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -358,7 +358,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         """
         self.authenticate(self.admin_user)
 
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -372,7 +372,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can't create a new person without authentication.
         """
 
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -388,7 +388,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         """
         self.authenticate(self.admin_user)
 
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -404,7 +404,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure that a person cannot be created if the RG is missing.
         """
         self.authenticate(self.admin_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -421,7 +421,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
             **self.valid_payload,
             "user": None
         }
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -433,7 +433,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
     def test_admin_create_person_failure_on_sms_error(self):
         self.authenticate(self.admin_user)
 
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.side_effect = Exception("Failed to send SMS")
 
@@ -447,7 +447,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person with valid data.
         """
         self.authenticate(self.assignor_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -463,7 +463,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person with valid data.
         """
         self.authenticate(self.assignor_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -480,7 +480,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person with null spouse.
         """
         self.authenticate(self.assignor_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -496,7 +496,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person passing no business data.
         """
         self.authenticate(self.assignor_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -512,7 +512,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person passing the enterprise id of an existing enterprise to vinculate the business and person.
         """
         self.authenticate(self.assignor_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -529,7 +529,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         """
 
         self.authenticate(self.assignor_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -548,7 +548,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can't create a new person with invalid data.
         """
         self.authenticate(self.assignor_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -572,7 +572,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure that a person cannot be created if the CPF is missing.
         """
         self.authenticate(self.assignor_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -588,7 +588,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure that a person cannot be created if the RG is missing.
         """
         self.authenticate(self.assignor_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
@@ -604,7 +604,7 @@ class DraweeCreateListViewTest(BaseUserSetup):
         Ensure we can create a new person with valid data.
         """
         self.authenticate(self.drawee_user)
-        with patch('messages.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
+        with patch('messages.services.twilio_service.TwilioService.send_sms_message') as mock_send_sms:
 
             mock_send_sms.return_value = {
                 "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
