@@ -1,5 +1,5 @@
 import re
-from messages.twilio_service import TwilioService
+from messages.services.twilio_service import TwilioService
 from django.conf import settings
 from rest_framework import serializers
 

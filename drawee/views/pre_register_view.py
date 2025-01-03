@@ -17,7 +17,7 @@ from django.contrib.auth.models import User, Group
 from authentication.serializers import UserSerializer
 from assignor.models import Assignor
 from django.shortcuts import get_object_or_404
-from messages.twilio_service import TwilioService
+from messages.services.twilio_service import TwilioService
 from rest_framework import serializers
 
 

@@ -3,7 +3,7 @@ from rest_framework import generics, permissions
 from drawee.models import Person, PersonalDocument
 from drawee.serializers import PersonSerializer
 from drf_yasg.utils import swagger_auto_schema
-from messages.message_service import MessageService
+from messages.services.message_service import MessageService
 from utils.pagination import CustomPagination
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
