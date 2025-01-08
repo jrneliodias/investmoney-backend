@@ -12,7 +12,7 @@ from django.db import IntegrityError
 
 class PersonSerializer(serializers.ModelSerializer):
     spouse = SpouseSerializer(required=False, allow_null=True)
-    business = BusinessSerializer(required=False, allow_null=True)
+    business = BusinessSerializer(read_only=True)
     address = AddressSerializer()
     personal_documents = PersonalDocumentSerializer(many=True)
 

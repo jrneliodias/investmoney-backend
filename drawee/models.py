@@ -86,6 +86,9 @@ class Person(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    business = models.ForeignKey(
+        'drawee.business', on_delete=models.SET_NULL, null=True, blank=True, related_name='persons', verbose_name=_('Empregabilidade')
+    )
 
     def __str__(self):
         return self.full_name
@@ -146,9 +149,7 @@ class Enterprise(models.Model):
 
 
 class Business(models.Model):
-    person = models.ForeignKey(
-        'Person', on_delete=models.CASCADE, related_name='businesses', verbose_name=_('Pessoa')
-    )
+
     enterprise = models.ForeignKey(
         'Enterprise', on_delete=models.CASCADE, related_name='businesses', verbose_name=_('Empresa')
     )
@@ -158,7 +159,7 @@ class Business(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.person.full_name} at {self.enterprise.name}"
+        return f"{self.enterprise.name}"
 
     class Meta:
         verbose_name = _('Empregabilidade')

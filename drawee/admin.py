@@ -43,8 +43,11 @@ class DraweeInline(admin.TabularInline):
 
 class PersonAdmin(admin.ModelAdmin):
     form = DisableValidationModelForm
-    inlines = [DraweeInline, PersonalDocumentInline,
-               SpouseInline]
+    inlines = [
+        DraweeInline,
+        PersonalDocumentInline,
+        SpouseInline,
+    ]
     search_fields = ('full_name', 'drawee__assignor__fantasy_name',
                      'drawee__assignor__cnpj', 'email', 'phone', 'personal_documents__identification_number')
 
@@ -76,7 +79,7 @@ class SpouseAdmin(admin.ModelAdmin):
 
 class BusinessAdmin(admin.ModelAdmin):
     form = DisableValidationModelForm
-    list_display = ('person__full_name', 'id', 'enterprise__name',  'admission_date',
+    list_display = ('enterprise__name', 'id',  'admission_date',
                     'housing_type', 'created_at', 'updated_at')
 
 
