@@ -12,7 +12,8 @@ from django.db import IntegrityError
 
 class PersonSerializer(serializers.ModelSerializer):
     spouse = SpouseSerializer(required=False, allow_null=True)
-    business = BusinessSerializer(required=False, allow_null=True)
+    business = BusinessSerializer(
+        required=False, allow_null=True)
     address = AddressSerializer()
     personal_documents = PersonalDocumentSerializer(many=True)
 
@@ -43,7 +44,7 @@ class PersonSerializer(serializers.ModelSerializer):
 
         try:
             spouse_data = validated_data.pop('spouse', None)
-            business_data = validated_data.pop('business', [])
+            business_data = validated_data.pop('business', None)
             addresses_data = validated_data.pop('address', None)
             personal_documents_data = validated_data.pop(
                 'personal_documents', [])
@@ -137,7 +138,7 @@ class PersonSerializer(serializers.ModelSerializer):
 
         # Extract related data
         spouse_data = validated_data.pop('spouse', None)
-        business_data = validated_data.pop('business', [])
+        business_data = validated_data.pop('business', None)
         addresses_data = validated_data.pop('address', [])
         personal_documents_data = validated_data.pop('personal_documents', [])
 
@@ -187,15 +188,29 @@ class PersonSerializer(serializers.ModelSerializer):
             return
 
         enterprise = business_data.pop('enterprise', None)
-        if enterprise:
-            enterprise, created = Enterprise.objects.update_or_create(
-                defaults=enterprise)
 
-        """Update or create Employment instances."""
+        admission_date = business_data.pop('admission_date', None)
+        housing_type = business_data.pop('housing_type', None)
 
-        # Try to retrieve the existing business with matching CNPJ for the person
-        business, created = Business.objects.get_or_create(
-            person=instance, enterprise=enterprise, defaults=business_data)
+        if instance.business:
+            business = instance.business
+            if admission_date:
+                business.admission_date = admission_date
+            if housing_type:
+                business.housing_type = housing_type
+            if enterprise:
+                business.enterprise = enterprise
+            business.save()
+
+        else:
+            business = Business.objects.create(
+                person=instance,
+                enterprise=enterprise,
+                admission_date=admission_date,
+                housing_type=housing_type
+            )
+            instance.business = business
+            instance.save()
 
     def _update_address(self, instance, addresses_data):
         """Update or create Address instance."""

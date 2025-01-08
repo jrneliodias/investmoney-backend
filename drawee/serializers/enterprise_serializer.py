@@ -18,7 +18,7 @@ class EnterpriseSerializer(serializers.ModelSerializer):
 
     def to_internal_value(self, data):
 
-        if isinstance(data, dict) and 'id' in data:
+        if isinstance(data, dict) and 'id' in data and data['id'] is not None:
             if any(key in data for key in ['name', 'email', 'phone', 'cnpj']):
                 raise ValidationError(
                     "Enterprise data cannot include id and cnpj, name, email or phone when creating a business."

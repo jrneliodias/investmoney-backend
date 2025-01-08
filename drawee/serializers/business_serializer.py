@@ -8,8 +8,6 @@ from django.utils import timezone
 
 class BusinessSerializer(serializers.ModelSerializer):
     enterprise = EnterpriseSerializer(required=False, allow_null=True)
-    person = serializers.PrimaryKeyRelatedField(
-        queryset=Business.objects.all(), required=False, allow_null=True)
 
     class Meta:
         model = Business
