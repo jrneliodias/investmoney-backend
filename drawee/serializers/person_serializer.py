@@ -125,7 +125,7 @@ class PersonSerializer(serializers.ModelSerializer):
             enterprise = Enterprise.objects.create(**enterprise)
 
         business = Business.objects.create(
-            person=person, enterprise=enterprise, **business_data
+            enterprise=enterprise, **business_data
         )
 
         person.business = business  # Explicitly set the business relation
