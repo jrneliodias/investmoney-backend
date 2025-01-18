@@ -9,7 +9,7 @@ from rest_framework import serializers
 from drawee.models import Person, PreRegister
 from drf_yasg.utils import swagger_auto_schema
 from .schemas import *
-
+from .services.sendgrid_service import SendGridService
 
 class SendSmsMessageView(APIView):
     permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
@@ -232,6 +232,34 @@ class RegisterCallerIdView(APIView):
             )
 
             return Response(validation_request, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    def _get_request_data(self, request, param, required=True, default=None):
+        _params = request.data.get(param, default)
+        if not _params and required:
+            raise ValueError(f'"{param}" is required')
+        return _params
+
+
+class SendEmailView(APIView):
+    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
+
+    @swagger_auto_schema(**SEND_EMAIL_DOC)
+    def post(self, request):
+        sendgrid_service = SendGridService()
+        try:
+            from_email = self._get_request_data(request, 'from_email')
+            to_email = self._get_request_data(request, 'to_email')
+            subject = self._get_request_data(request, 'subject')
+            html_content = self._get_request_data(request, 'html_content')
+
+            if not all([from_email, to_email, subject, html_content]):
+                return Response({'error': 'Missing parameters'}, status=status.HTTP_400_BAD_REQUEST)
+
+            sendgrid_service.send_email(from_email, to_email, subject, html_content)
+            return Response({'message': 'Email sent successfully'}, status=status.HTTP_200_OK)
 
         except Exception as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
