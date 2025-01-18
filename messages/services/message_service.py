@@ -1,12 +1,16 @@
 import re
+
+from sendgrid import email
 from messages.services.twilio_service import TwilioService
+from messages.services.sendgrid_service import SendGridService
 from django.conf import settings
 from rest_framework import serializers
 
 
 class MessageService():
-    def __init__(self, request, twilio_service=None):
+    def __init__(self, request, twilio_service=None, sendgrid_service=None):
         self.twilio_service = twilio_service or TwilioService()
+        self.sendgrid_service = sendgrid_service or SendGridService()
         self.request = request
 
     def send_verification_code_sms_to_drawee_person_phone(self, person):
@@ -45,3 +49,45 @@ class MessageService():
             re.IGNORECASE
         )
         return bool(mobile_regex.search(user_agent))
+    
+    def send_credentials_to_user(self, user,user_phone):
+        username = user.username
+        email = user.email
+        password = username[:5]
+        try:
+            self.twilio_service.send_whatsapp_drawee_login(
+                to=user_phone,
+                username=username,
+                password=password
+            )
+        except Exception as e:
+            raise serializers.ValidationError(
+                {"message_error": f"Failed to send whatsapp message: {str(e)}"})
+        
+        try:
+            return self.sendgrid_service.send_email(
+                to_email=email,
+                subject='TESTE PARA VER A API RODAR',
+                html_content='HELLO MUNDO CARALHO'
+            )
+        except Exception as e:
+            raise serializers.ValidationError(
+                {"message_error": f"Failed to send email message: {e}"})
+        
+    
+    def send_email_to_user(self, user, user_email):
+        username = user.username
+        email = user.email
+        password = username[:5]
+        try:
+            return self.sendgrid_service.send_email(
+                to=phone,
+                username=username,
+                password=password
+            )
+        except Exception as e:
+            raise serializers.ValidationError(
+                {"message_error": f"Failed to send whatsapp message: {str(e)}"})
+        
+        
+    
