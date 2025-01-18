@@ -141,9 +141,14 @@ STATIC_URL = '/static/'
 TWILIO_ACCOUNT_SID = os.getenv('TWILIO_ACCOUNT_SID')
 TWILIO_AUTH_TOKEN = os.getenv('TWILIO_AUTH_TOKEN')
 
+TWILIO_SMS_NUMBER = os.getenv('TWILIO_SMS_NUMBER')
+TWILIO_WHATSAPP_NUMBER = os.getenv('TWILIO_WHATSAPP_NUMBER')
+TWILIO_WHATSAPP_LOGIN_CONTENT_SID = os.getenv('TWILIO_WHATSAPP_LOGIN_CONTENT_SID')
+
 FRONTEND_PROD_URL = os.getenv('FRONTEND_PROD_URL')
 
 SENDGRID_API_KEY = os.getenv('SENDGRID_API_KEY')
+SENDGRID_FROM_EMAIL = os.getenv('SENDGRID_FROM_EMAIL')
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
