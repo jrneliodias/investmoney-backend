@@ -143,6 +143,8 @@ TWILIO_AUTH_TOKEN = os.getenv('TWILIO_AUTH_TOKEN')
 
 FRONTEND_PROD_URL = os.getenv('FRONTEND_PROD_URL')
 
+SENDGRID_API_KEY = os.getenv('SENDGRID_API_KEY')
+
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 
