@@ -1,11 +1,13 @@
 import re
 
-from sendgrid import email
+from sendgrid import subject
+
 from messages.services.twilio_service import TwilioService
 from messages.services.sendgrid_service import SendGridService
 from django.conf import settings
 from rest_framework import serializers
-
+import os
+from messages.templates.email_template import EMAIL_TEMPLATE 
 
 class MessageService():
     def __init__(self, request, twilio_service=None, sendgrid_service=None):
@@ -31,13 +33,15 @@ class MessageService():
                 {"sms_error": f"Failed to send SMS: {str(e)}"})
 
     def _create_sms_body(self, phone_confirmation_code, person_id):
+        confirmation_sms_header = "INVEST MONEY APP: Seu código de confirmação é "
+        confirmation_sms_footer = ". Acesse {} para confirmar seu código."
         if self._is_mobile():
-            return f"INVEST MONEY APP: Seu código de confirmação é {phone_confirmation_code}"
+            return f"{confirmation_sms_header}{phone_confirmation_code}"
 
         frontend_prod_url = settings.FRONTEND_PROD_URL
 
         confirmation_url = f"{frontend_prod_url}/drawee/person/{person_id}/confirmation-code"
-        sms_body = f"INVEST MONEY APP: Seu código de confirmação é {phone_confirmation_code}. Acesse {confirmation_url} para confirmar seu código."
+        sms_body = f"{confirmation_sms_header}{phone_confirmation_code}{confirmation_sms_footer.format(confirmation_url)}"
 
         return sms_body
 
@@ -63,12 +67,15 @@ class MessageService():
         except Exception as e:
             raise serializers.ValidationError(
                 {"message_error": f"Failed to send whatsapp message: {str(e)}"})
+            
         
+        html_content = self.build_email_message(username,password)
+        subject = 'Bem-vindo ao Invest Money App - Suas credenciais de acesso'
         try:
             return self.sendgrid_service.send_email(
                 to_email=email,
-                subject='TESTE PARA VER A API RODAR',
-                html_content='HELLO MUNDO CARALHO'
+                subject=subject,
+                html_content=html_content
             )
         except Exception as e:
             raise serializers.ValidationError(
@@ -88,6 +95,10 @@ class MessageService():
         except Exception as e:
             raise serializers.ValidationError(
                 {"message_error": f"Failed to send whatsapp message: {str(e)}"})
+    
+    def build_email_message(self,username,password):
+        html_content = EMAIL_TEMPLATE.format(username=username,password=password)
         
+        return html_content
         
     
