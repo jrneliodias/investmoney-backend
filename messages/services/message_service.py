@@ -7,7 +7,8 @@ from messages.services.sendgrid_service import SendGridService
 from django.conf import settings
 from rest_framework import serializers
 import os
-from messages.templates.email_template import EMAIL_TEMPLATE 
+from messages.templates.email_template import EMAIL_TEMPLATE
+
 
 class MessageService():
     def __init__(self, request, twilio_service=None, sendgrid_service=None):
@@ -53,8 +54,8 @@ class MessageService():
             re.IGNORECASE
         )
         return bool(mobile_regex.search(user_agent))
-    
-    def send_credentials_to_user(self, user,user_phone):
+
+    def send_credentials_to_user(self, user, user_phone):
         username = user.username
         email = user.email
         password = username[:5]
@@ -67,9 +68,8 @@ class MessageService():
         except Exception as e:
             raise serializers.ValidationError(
                 {"message_error": f"Failed to send whatsapp message: {str(e)}"})
-            
-        
-        html_content = self.build_email_message(username,password)
+
+        html_content = self.build_email_message(username, password)
         subject = 'Bem-vindo ao Invest Money App - Suas credenciais de acesso'
         try:
             return self.sendgrid_service.send_email(
@@ -80,25 +80,27 @@ class MessageService():
         except Exception as e:
             raise serializers.ValidationError(
                 {"message_error": f"Failed to send email message: {e}"})
-        
-    
+
     def send_email_to_user(self, user, user_email):
         username = user.username
         email = user.email
         password = username[:5]
+
+        html_content = self.build_email_message(username, password)
+        subject = 'Bem-vindo ao Invest Money App - Suas credenciais de acesso'
+
         try:
             return self.sendgrid_service.send_email(
-                to=phone,
-                username=username,
-                password=password
+                to_email=email,
+                subject=subject,
+                html_content=html_content
             )
         except Exception as e:
             raise serializers.ValidationError(
                 {"message_error": f"Failed to send whatsapp message: {str(e)}"})
-    
-    def build_email_message(self,username,password):
-        html_content = EMAIL_TEMPLATE.format(username=username,password=password)
-        
+
+    def build_email_message(self, username, password):
+        logo_url = settings.INVESTMONEY_LOGO_BLACK_PNG_URL
+        html_content = EMAIL_TEMPLATE.format(
+            logo_url=logo_url, username=username, password=password)
         return html_content
-        
-    
