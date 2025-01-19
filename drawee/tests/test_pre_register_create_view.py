@@ -91,276 +91,352 @@ class PreRegisterCreateListViewTest(BaseUserSetup):
 
     def test_admin_create_preregister_success(self):
         self.authenticate(self.admin_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure a PreRegister can be created successfully with valid data.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.valid_preregister_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEqual(PreRegister.objects.count(), 1)
+                response = self.client.post(
+                    self.create_url,
+                    self.valid_preregister_payload, format='json')
+                self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+                self.assertEqual(PreRegister.objects.count(), 1)
 
     def test_admin_create_preregister_multiples_procedures_success(self):
         self.authenticate(self.admin_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure a PreRegister can be created successfully with valid data.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.valid_preregister_multiple_procedures_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEqual(PreRegister.objects.count(), 1)
+                response = self.client.post(
+                    self.create_url,
+                    self.valid_preregister_multiple_procedures_payload, format='json')
+                self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+                self.assertEqual(PreRegister.objects.count(), 1)
 
     def test_admin_create_preregister_invalid_cpf(self):
         self.authenticate(self.admin_user)
 
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
 
-            """
+                """
             Ensure creating a PreRegister with invalid CPF fails.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.invalid_cpf_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('cpf', response.data)
+                response = self.client.post(
+                    self.create_url,
+                    self.invalid_cpf_payload, format='json')
+                self.assertEqual(response.status_code,
+                                 status.HTTP_400_BAD_REQUEST)
+                self.assertIn('cpf', response.data)
 
     def test_admin_create_preregister_missing_email(self):
         self.authenticate(self.admin_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure creating a PreRegister without an email fails.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.missing_email_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('email', response.data)
+                response = self.client.post(
+                    self.create_url,
+                    self.missing_email_payload, format='json')
+                self.assertEqual(response.status_code,
+                                 status.HTTP_400_BAD_REQUEST)
+                self.assertIn('email', response.data)
 
     def test_admin_create_preregister_invalid_phone(self):
         self.authenticate(self.admin_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure creating a PreRegister with an invalid phone number fails.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.invalid_phone_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('phone', response.data)
+                response = self.client.post(
+                    self.create_url,
+                    self.invalid_phone_payload, format='json')
+                self.assertEqual(response.status_code,
+                                 status.HTTP_400_BAD_REQUEST)
+                self.assertIn('phone', response.data)
 
     def test_admin_create_preregister_duplicate_cpf(self):
         self.authenticate(self.admin_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure creating a PreRegister with a duplicate CPF fails.
             """
-            # First, create a valid PreRegister
-            self.client.post(self.create_url,
+                # First, create a valid PreRegister
+                self.client.post(self.create_url,
 
-                             self.valid_preregister_payload, format='json')
+                                 self.valid_preregister_payload, format='json')
 
-            # Try to create another PreRegister with the same CPF
+                # Try to create another PreRegister with the same CPF
 
-            response = self.client.post(
-                self.create_url,
-                self.duplicate_cpf_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('cpf', response.data)
+                response = self.client.post(
+                    self.create_url,
+                    self.duplicate_cpf_payload, format='json')
+                self.assertEqual(response.status_code,
+                                 status.HTTP_400_BAD_REQUEST)
+                self.assertIn('cpf', response.data)
 
     def test_admin_create_preregister_not_passing_assignor_id_in_payload_fails(self):
         self.authenticate(self.admin_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure a PreRegister can be created successfully with valid data.
             """
-            self.valid_preregister_payload['assignor'] = None
+                self.valid_preregister_payload['assignor'] = None
 
-            response = self.client.post(
-                self.create_url,
-                self.valid_preregister_payload, format='json')
+                response = self.client.post(
+                    self.create_url,
+                    self.valid_preregister_payload, format='json')
 
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('Assignor id is required.', response.data['detail'])
+                self.assertEqual(response.status_code,
+                                 status.HTTP_400_BAD_REQUEST)
+                self.assertIn('Assignor id is required.',
+                              response.data['detail'])
 
     def test_assignor_create_preregister_success(self):
         self.authenticate(self.assignor_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure a PreRegister can be created successfully with valid data.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.valid_preregister_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEqual(PreRegister.objects.count(), 1)
+                response = self.client.post(
+                    self.create_url,
+                    self.valid_preregister_payload, format='json')
+                self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+                self.assertEqual(PreRegister.objects.count(), 1)
 
     def test_assignor_create_preregister_multiples_procedures_success(self):
         self.authenticate(self.assignor_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure a PreRegister can be created successfully with valid data.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.valid_preregister_multiple_procedures_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEqual(PreRegister.objects.count(), 1)
+                response = self.client.post(
+                    self.create_url,
+                    self.valid_preregister_multiple_procedures_payload, format='json')
+                self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+                self.assertEqual(PreRegister.objects.count(), 1)
 
     def test_assignor_create_preregister_invalid_cpf_fails(self):
         self.authenticate(self.assignor_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
 
-            """
+                """
             Ensure creating a PreRegister with invalid CPF fails.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.invalid_cpf_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('cpf', response.data)
+                response = self.client.post(
+                    self.create_url,
+                    self.invalid_cpf_payload, format='json')
+                self.assertEqual(response.status_code,
+                                 status.HTTP_400_BAD_REQUEST)
+                self.assertIn('cpf', response.data)
 
     def test_assignor_create_preregister_missing_email_fails(self):
         self.authenticate(self.assignor_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure creating a PreRegister without an email fails.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.missing_email_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('email', response.data)
+                response = self.client.post(
+                    self.create_url,
+                    self.missing_email_payload, format='json')
+                self.assertEqual(response.status_code,
+                                 status.HTTP_400_BAD_REQUEST)
+                self.assertIn('email', response.data)
 
     def test_assignor_create_preregister_invalid_phone_fails(self):
         self.authenticate(self.assignor_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure creating a PreRegister with an invalid phone number fails.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.invalid_phone_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('phone', response.data)
+                response = self.client.post(
+                    self.create_url,
+                    self.invalid_phone_payload, format='json')
+                self.assertEqual(response.status_code,
+                                 status.HTTP_400_BAD_REQUEST)
+                self.assertIn('phone', response.data)
 
     def test_assignor_create_preregister_duplicate_cpf_fails(self):
         self.authenticate(self.assignor_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure creating a PreRegister with a duplicate CPF fails.
             """
-            # First, create a valid PreRegister
-            self.client.post(
-                self.create_url,
-                self.valid_preregister_payload,
-                format='json'
-            )
+                # First, create a valid PreRegister
+                self.client.post(
+                    self.create_url,
+                    self.valid_preregister_payload,
+                    format='json'
+                )
 
-            # Try to create another PreRegister with the same CPF
+                # Try to create another PreRegister with the same CPF
 
-            response = self.client.post(
-                self.create_url,
-                self.duplicate_cpf_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-            self.assertIn('cpf', response.data)
+                response = self.client.post(
+                    self.create_url,
+                    self.duplicate_cpf_payload, format='json')
+                self.assertEqual(response.status_code,
+                                 status.HTTP_400_BAD_REQUEST)
+                self.assertIn('cpf', response.data)
 
     def test_assignor_create_preregister_to_other_assignor_fails(self):
         self.authenticate(self.assignor_user_2)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure a PreRegister can be created successfully with valid data.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.valid_preregister_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+                response = self.client.post(
+                    self.create_url,
+                    self.valid_preregister_payload, format='json')
+                self.assertEqual(response.status_code,
+                                 status.HTTP_403_FORBIDDEN)
 
     def test_assignor_create_preregister_not_passing_assignor_id_in_payload_success(self):
         self.authenticate(self.assignor_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure a PreRegister can be created successfully with valid data.
             """
-            self.valid_preregister_payload['assignor'] = None
+                self.valid_preregister_payload['assignor'] = None
 
-            response = self.client.post(
-                self.create_url,
-                self.valid_preregister_payload, format='json')
+                response = self.client.post(
+                    self.create_url,
+                    self.valid_preregister_payload, format='json')
 
-            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-            self.assertEqual(response.data['assignor'], self.assignor.id)
-            self.assertEqual(PreRegister.objects.count(), 1)
+                self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+                self.assertEqual(response.data['assignor'], self.assignor.id)
+                self.assertEqual(PreRegister.objects.count(), 1)
 
     def test_drawee_create_preregister_fails(self):
         self.authenticate(self.drawee_user)
-        with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
+        with patch('messages.services.sendgrid_service.SendGridService.send_email') as mock_send_email:
+            mock_send_email.return_value = {
+                "message": "email send successfully"
+            }
+            with patch('messages.services.twilio_service.TwilioService.send_whatsapp_drawee_login') as mock_send_whatsapp:
 
-            mock_send_whatsapp.return_value = {
-                "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
-            """
+                mock_send_whatsapp.return_value = {
+                    "sid": "SMXXXXXXXXXXXXXXXXXXXX", "status": "queued"}
+                """
             Ensure a PreRegister can be created successfully with valid data.
             """
 
-            response = self.client.post(
-                self.create_url,
-                self.valid_preregister_payload, format='json')
-            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+                response = self.client.post(
+                    self.create_url,
+                    self.valid_preregister_payload, format='json')
+                self.assertEqual(response.status_code,
+                                 status.HTTP_403_FORBIDDEN)
