@@ -2,6 +2,8 @@ from django.shortcuts import render
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+
+from messages.services.message_service import MessageService
 from .services.twilio_service import TwilioService
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from rest_framework.permissions import IsAuthenticated
@@ -11,7 +13,16 @@ from drf_yasg.utils import swagger_auto_schema
 from .schemas import *
 from .services.sendgrid_service import SendGridService
 
-class SendSmsMessageView(APIView):
+
+class ApiBaseView(APIView):
+    def _get_request_data(self, request, param, required=True, default=None):
+        _params = request.data.get(param, default)
+        if not _params and required:
+            raise ValueError(f'"{param}" is required')
+        return _params
+
+
+class SendSmsMessageView(ApiBaseView):
     permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
 
     @swagger_auto_schema(**SEND_SMS_MESSAGE_DOC)
@@ -27,7 +38,6 @@ class SendSmsMessageView(APIView):
                 default=twilio_service.twilio_sms_number
             )
 
-            twilio_service = TwilioService()
             message_response = twilio_service.send_sms_message(
                 body=body,
                 from_=from_,
@@ -41,14 +51,8 @@ class SendSmsMessageView(APIView):
         except ValueError as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-    def _get_request_data(self, request, param, required=True, default=None):
-        _params = request.data.get(param, default)
-        if not _params and required:
-            raise ValueError(f'"{param}" is required')
-        return _params
 
-
-class ResendSmsVerificationCodeMessageView(APIView):
+class ResendSmsVerificationCodeMessageView(ApiBaseView):
 
     @swagger_auto_schema(**RESEND_SMS_VERIFICATION_CODE_DOC)
     def post(self, request):
@@ -67,12 +71,6 @@ class ResendSmsVerificationCodeMessageView(APIView):
 
         except ValueError as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
-    def _get_request_data(self, request, param, required=True, default=None):
-        _params = request.data.get(param, default)
-        if not _params and required:
-            raise ValueError(f'"{param}" is required')
-        return _params
 
     def _send_verification_code_sms_to_drawee_person_phone(self, person):
         phone_confirmation_code = person.phone_confirmation_code
@@ -95,7 +93,7 @@ class ResendSmsVerificationCodeMessageView(APIView):
             raise serializers.ValidationError({'error': "Person not found."})
 
 
-class SendWhatsappVerificationCodeMessageView(APIView):
+class SendWhatsappVerificationCodeMessageView(ApiBaseView):
     permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
 
     @swagger_auto_schema(**SEND_WHATSAPP_VERIFICATION_CODE_DOC)
@@ -128,14 +126,8 @@ class SendWhatsappVerificationCodeMessageView(APIView):
         except ValueError as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-    def _get_request_data(self, request, param, required=True, default=None):
-        _params = request.data.get(param, default)
-        if not _params and required:
-            raise ValueError(f'"{param}" is required')
-        return _params
 
-
-class SendWhatsappDraweeLoginView(APIView):
+class SendWhatsappDraweeLoginView(ApiBaseView):
     permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
 
     @swagger_auto_schema(**SEND_WHATSAPP_DRAWEE_LOGIN_DOC)
@@ -159,14 +151,8 @@ class SendWhatsappDraweeLoginView(APIView):
         except ValueError as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-    def _get_request_data(self, request, param, required=True, default=None):
-        _params = request.data.get(param, default)
-        if not _params and required:
-            raise ValueError(f'"{param}" is required')
-        return _params
 
-
-class ResendWhatsappDraweeLoginView(APIView):
+class ResendWhatsappDraweeLoginView(ApiBaseView):
     permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
 
     @swagger_auto_schema(**RESEND_WHATSAPP_DRAWEE_LOGIN_DOC)
@@ -186,12 +172,6 @@ class ResendWhatsappDraweeLoginView(APIView):
 
         except ValueError as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
-    def _get_request_data(self, request, param, required=True, default=None):
-        _params = request.data.get(param, default)
-        if not _params and required:
-            raise ValueError(f'"{param}" is required')
-        return _params
 
     def _send_drawee_login_whatsapp(self, pre_register):
         phone = pre_register.phone
@@ -215,7 +195,7 @@ class ResendWhatsappDraweeLoginView(APIView):
             raise serializers.ValidationError("PreRegister not found.")
 
 
-class RegisterCallerIdView(APIView):
+class RegisterCallerIdView(ApiBaseView):
     permission_classes = (IsAuthenticated, IsAdmin)
 
     @swagger_auto_schema(**REGISTER_CALLER_ID_DOC)
@@ -236,14 +216,8 @@ class RegisterCallerIdView(APIView):
         except Exception as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-    def _get_request_data(self, request, param, required=True, default=None):
-        _params = request.data.get(param, default)
-        if not _params and required:
-            raise ValueError(f'"{param}" is required')
-        return _params
 
-
-class SendEmailView(APIView):
+class SendEmailView(ApiBaseView):
     permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
 
     @swagger_auto_schema(**SEND_EMAIL_DOC)
@@ -258,14 +232,50 @@ class SendEmailView(APIView):
             if not all([from_email, to_email, subject, html_content]):
                 return Response({'error': 'Missing parameters'}, status=status.HTTP_400_BAD_REQUEST)
 
-            sendgrid_service.send_email(from_email, to_email, subject, html_content)
+            sendgrid_service.send_email(
+                from_email, to_email, subject, html_content)
             return Response({'message': 'Email sent successfully'}, status=status.HTTP_200_OK)
 
         except Exception as e:
             return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-    def _get_request_data(self, request, param, required=True, default=None):
-        _params = request.data.get(param, default)
-        if not _params and required:
-            raise ValueError(f'"{param}" is required')
-        return _params
+
+class ResendEmailDraweeLoginView(ApiBaseView):
+    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor)
+
+    @swagger_auto_schema(**RESEND_WHATSAPP_DRAWEE_LOGIN_DOC)
+    def post(self, request):
+
+        try:
+            pre_register_id = self._get_request_data(
+                request, 'pre_register_id')
+
+            pre_register = self._get_pre_register_by_id(pre_register_id)
+            message_response = self._send_drawee_login_email(pre_register)
+
+            return Response(message_response, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+        except ValueError as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    def _send_drawee_login_email(self, pre_register):
+
+        message_service = MessageService(self.request)
+        try:
+            return message_service.send_credentials_email_to_user(
+                username=pre_register.cpf,
+                email=pre_register.email,
+                subject='Reenvio das suas credenciais de acesso'
+            )
+        except Exception as e:
+            raise serializers.ValidationError(
+                {"message_error": f"Failed to send credentials email message: {str(e)}"})
+
+    def _get_pre_register_by_id(self, pre_register_id):
+        try:
+            return PreRegister.objects.get(id=pre_register_id)
+        except PreRegister.DoesNotExist:
+            raise serializers.ValidationError("PreRegister not found.")

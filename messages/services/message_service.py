@@ -69,8 +69,16 @@ class MessageService():
             raise serializers.ValidationError(
                 {"message_error": f"Failed to send whatsapp message: {str(e)}"})
 
+        self.send_credentials_email_to_user(
+            username=username,
+            email=email,
+            subject='Bem-vindo ao Invest Money App - Suas credenciais de acesso'
+        )
+
+    def send_credentials_email_to_user(self, username,email, subject):
+        password = username[:5]
+
         html_content = self.build_email_message(username, password)
-        subject = 'Bem-vindo ao Invest Money App - Suas credenciais de acesso'
         try:
             return self.sendgrid_service.send_email(
                 to_email=email,
@@ -80,24 +88,6 @@ class MessageService():
         except Exception as e:
             raise serializers.ValidationError(
                 {"message_error": f"Failed to send email message: {e}"})
-
-    def send_email_to_user(self, user, user_email):
-        username = user.username
-        email = user.email
-        password = username[:5]
-
-        html_content = self.build_email_message(username, password)
-        subject = 'Bem-vindo ao Invest Money App - Suas credenciais de acesso'
-
-        try:
-            return self.sendgrid_service.send_email(
-                to_email=email,
-                subject=subject,
-                html_content=html_content
-            )
-        except Exception as e:
-            raise serializers.ValidationError(
-                {"message_error": f"Failed to send whatsapp message: {str(e)}"})
 
     def build_email_message(self, username, password):
         logo_url = settings.INVESTMONEY_LOGO_BLACK_PNG_URL
