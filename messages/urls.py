@@ -25,6 +25,16 @@ urlpatterns = [
         'messages/whatsapp/resend-drawee-login/',
         ResendWhatsappDraweeLoginView.as_view(),
         name='resend-whatsapp-drawee-login'
+    ),
+    path(
+        'messages/email/send/',
+        SendEmailView.as_view(),
+        name='send-email'
+    ),
+    path(
+        'messages/email/resend-drawee-login/',
+        ResendEmailDraweeLoginView.as_view(),
+        name='resend-email-drawee-login'
     )
 
 ]

@@ -8,6 +8,7 @@ from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from django.db.models import Count
+from messages.services import message_service
 from utils.pagination import CustomPagination
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from django_filters.rest_framework import DjangoFilterBackend
@@ -17,9 +18,8 @@ from django.contrib.auth.models import User, Group
 from authentication.serializers import UserSerializer
 from assignor.models import Assignor
 from django.shortcuts import get_object_or_404
-from messages.services.twilio_service import TwilioService
 from rest_framework import serializers
-
+from messages.services.message_service import MessageService
 
 class PreRegisterView(generics.ListCreateAPIView):
     permission_classes = (
@@ -29,7 +29,7 @@ class PreRegisterView(generics.ListCreateAPIView):
     queryset = PreRegister.objects.all()
     ordering_fields = ['created_at', 'updated_at']
     ordering = '-updated_at'
-
+    
     def get_queryset(self):
         queryset = PreRegister.objects.none()
         user = self.request.user
@@ -68,20 +68,23 @@ class PreRegisterView(generics.ListCreateAPIView):
         self.perform_create(serializer)
         user = self._create_user(request)
 
-        user_data = UserSerializer(user).data
-        response_data = serializer.data
-        response_data['user'] = user_data
+        response_data = self.prepare_response_data(serializer, user)
         user_phone = response_data.get('phone')
-        try:
-            message_response = self._send_drawee_login_to_user_whatsapp(
+        
+        message_response = self._send_drawee_login_to_user(
                 user, user_phone)
-        except serializers.ValidationError as e:
-            return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
 
         headers = self.get_success_headers(serializer.data)
+        
         # return the user in the response
         serializer.data['user'] = user
         return Response(response_data, status=status.HTTP_201_CREATED, headers=headers)
+    
+    def prepare_response_data(self, serializer,user):
+        user_data = UserSerializer(user).data
+        response_data = serializer.data
+        response_data['user'] = user_data
+        return response_data
 
     def _get_assignor_id(self, request):
         if (self._is_assinor_user()):
@@ -110,23 +113,16 @@ class PreRegisterView(generics.ListCreateAPIView):
 
         return user
 
-    def _send_drawee_login_to_user_whatsapp(self, user, user_phone):
-        username = user.username
-        password = username[:5]
-        twilio_service = TwilioService()
-
+    def _send_drawee_login_to_user(self, user, user_phone):
+        message_service = MessageService(self.request)
         try:
-            message_response = twilio_service.send_whatsapp_drawee_login(
-                to=user_phone,
-                username=username,
-                password=password
-            )
-
+            message_response = message_service.send_credentials_to_user(user,user_phone)
             return message_response
 
         except Exception as e:
             raise serializers.ValidationError(
-                {'detail': f"Failed to send WhatsApp message: {str(e)}"})
+            {"message_error": f"Pre-registration created and user created, but failed to send email: {str(e)}"}
+        )
 
 
 class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):

@@ -200,3 +200,40 @@ REGISTER_CALLER_ID_DOC = {
         400: "Bad Request"
     }
 }
+
+SEND_EMAIL_DOC = {
+    "operation_description": "Send an email using SendGrid.",
+    "request_body": openapi.Schema(
+        type=openapi.TYPE_OBJECT,
+        required=["from_email", "to_email", "subject", "html_content"],
+        properties={
+            "from_email": openapi.Schema(
+                type=openapi.TYPE_STRING,
+                description="The sender's email address."
+            ),
+            "to_email": openapi.Schema(
+                type=openapi.TYPE_STRING,
+                description="The recipient's email address."
+            ),
+            "subject": openapi.Schema(
+                type=openapi.TYPE_STRING,
+                description="The subject of the email."
+            ),
+            "html_content": openapi.Schema(
+                type=openapi.TYPE_STRING,
+                description="The HTML content of the email."
+            )
+        }
+    ),
+    "responses": {
+        200: openapi.Response(
+            description="Email sent successfully.",
+            examples={
+                "application/json": {
+                    "message": "Email sent successfully"
+                }
+            }
+        ),
+        400: "Missing parameters"
+    }
+}
