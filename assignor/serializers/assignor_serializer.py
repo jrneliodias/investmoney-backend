@@ -15,6 +15,25 @@ class AssignorDetailSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
+    responsible_name = serializers.CharField(
+        max_length=128,
+        required=True,
+        error_messages={
+            'required': 'Responsible name is required.'
+        }
+    )
+    responsible_email = serializers.EmailField(
+        required=True,
+        error_messages={
+            'required': 'Responsible email is required.'
+        }
+    )
+    responsible_phone = serializers.CharField(
+        required=True,
+        error_messages={
+            'required': 'Responsible phone is required.'
+        }
+    )
 
     class Meta:
         model = Assignor

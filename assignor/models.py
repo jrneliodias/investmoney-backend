@@ -16,6 +16,29 @@ class Assignor(models.Model):
         'drawee.Address', on_delete=models.CASCADE, related_name='assignor', verbose_name=_('Endereço'))
     phone = models.CharField(max_length=20, verbose_name=_('Telefone'))
     email = models.EmailField(verbose_name=_('E-mail'))
+    responsible_name = models.CharField(
+        null=True,
+        blank=True,
+        max_length=255,
+        verbose_name=_('Nome do Responsável')
+    )
+    responsible_email = models.EmailField(
+        null=True,
+        blank=True,
+        verbose_name=_('E-mail do Responsável')
+    )
+    responsible_phone = models.CharField(
+        null=True,
+        blank=True,
+        max_length=20, verbose_name=_('Telefone do Responsável')
+    )
+    status = models.CharField(
+        default='pending',
+        max_length=20,
+        verbose_name=_('Status'),
+        choices=(('active', 'Ativo'), ('inactive', 'Inativo'),
+                 ('pending', 'Pendente'))
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
