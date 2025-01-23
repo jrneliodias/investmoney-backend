@@ -29,9 +29,7 @@ EMAIL_TEMPLATE = """
     </head>
     <body>
         <main class="content">
-            <div class="content">
-                <img src="{logo_url}" alt="Logo" class="logo">
-            </div>
+            
             <div class="content">
                 <h1>Bem-vindo a Investmoney!</h1>
                 <p>Obrigado por se registrar no Investmoney. Seus credenciais de acesso são:</p>
@@ -45,7 +43,9 @@ EMAIL_TEMPLATE = """
                   <p>Equipe Investmoney SA</p>
                 </footer>
             </div>
-            
+            <div class="content">
+              <img src="{logo_url}" alt="Logo" class="logo">
+          </div>            
         </main>
     </body>
     </html>
