@@ -7,6 +7,7 @@ from assignor.views import (
     ProcedureCategoryUpdateView,
     ProcedureCategorySummaryView,
     ProcedureCategoryCreateListView,
+    PublicAssignorCreateView
 )
 
 urlpatterns = [
@@ -37,6 +38,7 @@ urlpatterns = [
     path('assignor/procedure-category/summary/',
          ProcedureCategorySummaryView.as_view(),
          name='procedure-category-summary'
-         )
-
+         ),
+    path('public/assignor/', PublicAssignorCreateView.as_view(),
+         name='public-assignor-create'),
 ]

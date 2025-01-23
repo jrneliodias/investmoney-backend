@@ -10,7 +10,7 @@ from utils.inspector import LimitOffsetPaginatorInspectorClass
 from authentication.permissions import IsAdmin, IsAssignor
 from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.assignor_filter import AssignorFilter
-from django.contrib.auth.models import User, Group
+from rest_framework.permissions import AllowAny
 
 
 class AssignorCreateListView(generics.ListCreateAPIView):
@@ -76,3 +76,23 @@ class AssignorUpdateView(generics.RetrieveUpdateAPIView):
         if user.groups.filter(name='assignor').exists():
             return Assignor.objects.filter(user=user)
         return Assignor.objects.none()
+
+
+class PublicAssignorCreateView(generics.CreateAPIView):
+    permission_classes = [AllowAny]
+    serializer_class = AssignorDetailSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            user = UserService.get_or_create_user(request.data)
+            self.perform_create(serializer, user)
+            headers = self.get_success_headers(serializer.data)
+            return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+        except ValidationError as e:
+            return Response(e.detail, status=e.status_code)
+
+    def perform_create(self, serializer, user):
+        serializer.save(user=user)

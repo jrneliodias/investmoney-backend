@@ -1,4 +1,4 @@
-from .assignor_views import AssignorCreateListView, AssignorUpdateView
+from .assignor_views import AssignorCreateListView, AssignorUpdateView, PublicAssignorCreateView
 from .procedure_category_views import ProcedureCategoryCreateListView, ProcedureCategoryUpdateView
 from .procedures_views import ProcedureCreateListView, ProcedureUpdateView
 from .procedure_category_views import ProcedureCategorySummaryView

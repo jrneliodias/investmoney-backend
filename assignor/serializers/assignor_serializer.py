@@ -19,19 +19,19 @@ class AssignorDetailSerializer(serializers.ModelSerializer):
         max_length=128,
         required=True,
         error_messages={
-            'required': 'Responsible name is required.'
+            'required': 'Nome do responsável é obrigatório.'
         }
     )
     responsible_email = serializers.EmailField(
         required=True,
         error_messages={
-            'required': 'Responsible email is required.'
+            'required': 'Email do responsável é obrigatório.'
         }
     )
     responsible_phone = serializers.CharField(
         required=True,
         error_messages={
-            'required': 'Responsible phone is required.'
+            'required': 'Telefone do responsável é obrigatório.'
         }
     )
 
