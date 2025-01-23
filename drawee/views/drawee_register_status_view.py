@@ -94,10 +94,10 @@ class DraweeRegisterStatusView(APIView):
                     type='back_rg_document'
                 ).exists(),
                 "is_front_cnh_uploaded": upload_document.filter(
-                    type='front_cnh_document'
+                    type='front_cnh'
                 ).exists(),
                 "is_back_cnh_uploaded": upload_document.filter(
-                    type='back_cnh_document'
+                    type='back_cnh'
                 ).exists(),
                 "is_front_selfie_uploaded": upload_document.filter(
                     type='front_selfie'
