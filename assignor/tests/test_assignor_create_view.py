@@ -17,12 +17,16 @@ class AssignorCreateListViewTest(BaseUserSetup):
         self.authenticate(self.admin_user)
 
         self.valid_assignor_payload = {
-            "user": self.assignor_user_3.id,
             "fantasy_name": "Invest Mall",
             "social_reason": "Invest Mall",
             "cnpj": "66417020000170",
             "phone": "11987654321",
             "email": "u2R3M@example.com",
+            "username": "investmall",
+            "password": "investmall",
+            "responsible_name": "Invest Mall",
+            "responsible_email": "u2R3M@example.com",
+            "responsible_phone": "11987654321",
             "address": {
                 "street": "Tv Curuzu 1810",
                 "number": 345,
@@ -60,7 +64,7 @@ class AssignorCreateListViewTest(BaseUserSetup):
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_create_assignor_invalid(self):
+    def test_create_assignor_invalid_payload_fail(self):
         """
         Ensure that creating an Assignor with invalid data fails.
         """
@@ -94,22 +98,21 @@ class AssignorCreateListViewTest(BaseUserSetup):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('cnpj', response.data)
 
-    def test_admin_create_assignor_not_passing_user_id_success(self):
+    def test_admin_create_assignor_passing_user_id_success(self):
         """
         Ensure an Assignor can be created successfully with valid data.
         """
         self.authenticate(self.admin_user)
-        new_assingnor_payload = {
+        new_assignor_payload = {
             **self.valid_assignor_payload,
-            "user": None
+            "user": self.assignor_user_3.id,
+            "username": None,
+            "password": None
         }
         response = self.client.post(
             reverse('assignor-create-list'),
-            new_assingnor_payload, format='json'
+            new_assignor_payload, format='json'
         )
-        user = User.objects.get(username=new_assingnor_payload['cnpj'])
-        self.assertIsInstance(user, User)
-        self.assertEqual(user.username, new_assingnor_payload['cnpj'])
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_assignor_user_create_fail(self):

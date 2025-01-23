@@ -15,10 +15,38 @@ class AssignorDetailSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
+    responsible_name = serializers.CharField(
+        max_length=128,
+        required=True,
+        error_messages={
+            'required': 'Nome do responsável é obrigatório.'
+        }
+    )
+    responsible_email = serializers.EmailField(
+        required=True,
+        error_messages={
+            'required': 'Email do responsável é obrigatório.'
+        }
+    )
+    responsible_phone = serializers.CharField(
+        required=True,
+        error_messages={
+            'required': 'Telefone do responsável é obrigatório.'
+        }
+    )
+
+    username = serializers.CharField(
+        write_only=True, required=False, allow_null=True)
+    password = serializers.CharField(
+        write_only=True, required=False, allow_null=True)
 
     class Meta:
         model = Assignor
         fields = '__all__'
+        extra_kwargs = {
+            'username': {'write_only': True},
+            'password': {'write_only': True},
+        }
 
     def validate_cnpj(self, value):
         return validate_cnpj(value)
@@ -33,6 +61,10 @@ class AssignorDetailSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         address_data = validated_data.pop('address')
         address_data = Address.objects.create(**address_data)
+
+        user_fields = ['username', 'password', 'email']
+        for field in user_fields:
+            validated_data.pop(field, None)
 
         assignor = Assignor.objects.create(
             address=address_data, **validated_data)
