@@ -1,6 +1,8 @@
+from django.forms import ValidationError
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from assignor.models import Assignor
+from assignor.services.user_service import UserService
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
 from assignor.serializers.assignor_serializer import AssignorSerializer, AssignorDetailSerializer
@@ -39,24 +41,19 @@ class AssignorCreateListView(generics.ListCreateAPIView):
     def get(self, request, *args, **kwargs):
         return super().get(request, *args, **kwargs)
 
-    def perform_create(self, serializer):
-        user_id = self.request.data.get('user')
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
 
-        if user_id:
-            try:
-                user = User.objects.get(id=user_id)
-            except User.DoesNotExist:
-                return Response({"detail": "User not found."}, status=status.HTTP_404_NOT_FOUND)
-        else:
-            cnpj = self.request.data.get('cnpj')
-            user = User.objects.create_user(
-                username=cnpj,
-                email=self.request.data.get('email'),
-                first_name=self.request.data.get('fantasy_name'),
-                password=cnpj[0:5]
-            )
-            assignor_group = Group.objects.get(name='assignor')
-            user.groups.add(assignor_group)
+        try:
+            user = UserService.get_or_create_user(request.data)
+            self.perform_create(serializer, user)
+            headers = self.get_success_headers(serializer.data)
+            return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+        except ValidationError as e:
+            return Response(e.detail, status=e.status_code)
+
+    def perform_create(self, serializer, user):
         serializer.save(user=user)
 
 
