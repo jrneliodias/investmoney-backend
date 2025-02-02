@@ -3,11 +3,12 @@ from django.conf import settings
 from rest_framework import generics, status, permissions
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
-from file_manager.models import S3File
-from file_manager.serializers import S3FileSerializer, S3FileUpdateSerializer
+from file_manager.models import AssignorS3File
+from file_manager.serializers import AssignorS3FileSerializer, AssignorS3FileUpdateSerializer
 from rest_framework.views import APIView
 from authentication.permissions import IsAdmin, IsDrawee
 from drawee.models import Drawee
+
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from django.core.exceptions import ValidationError, FieldError
@@ -18,12 +19,13 @@ from utils.pagination import CustomPagination
 from urllib.parse import urlparse
 
 
-class FileUploadView(generics.CreateAPIView):
+class AssignorFileUploadView(generics.CreateAPIView):
     parser_classes = (MultiPartParser, FormParser)
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee)
-    queryset = S3File.objects.all()
-    serializer_class = S3FileSerializer
+
+    queryset = AssignorS3File.objects.all()
+    serializer_class = AssignorS3FileSerializer
 
     def create(self, request):
         file = self.request.FILES.get('file')
@@ -53,7 +55,7 @@ class FileUploadView(generics.CreateAPIView):
             'drawee': drawee_id,
         }
 
-        s3_file_serializer = S3FileSerializer(data=s3_file_data)
+        s3_file_serializer = AssignorS3FileSerializer(data=s3_file_data)
         s3_file_serializer.is_valid(raise_exception=True)
 
         s3 = boto3.client(
@@ -144,18 +146,18 @@ class FileListView(generics.ListAPIView):
     Drawee: List all files related to drawee in database.
     """
     pagination_class = CustomPagination
-    queryset = S3File.objects.all()
-    serializer_class = S3FileSerializer
+    queryset = AssignorS3File.objects.all()
+    serializer_class = AssignorS3FileSerializer
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee)
 
     def get_queryset(self):
         user = self.request.user
         if user.is_superuser or user.groups.filter(name='admin').exists():
-            return S3File.objects.filter(is_deleted=False)
+            return AssignorS3File.objects.filter(is_deleted=False)
         if user.groups.filter(name='drawee').exists():
-            return S3File.objects.filter(drawee__user=user).filter(is_deleted=False)
-        return S3File.objects.none()
+            return AssignorS3File.objects.filter(assignor__user=user).filter(is_deleted=False)
+        return AssignorS3File.objects.none()
 
 
 class ExtractFileKeyView(APIView):
@@ -174,7 +176,8 @@ class FileDownloadView(ExtractFileKeyView):
 
     def get(self, request, id):
         try:
-            s3_file = get_object_or_404(S3File, id=id, is_deleted=False)
+            s3_file = get_object_or_404(
+                AssignorS3File, id=id, is_deleted=False)
 
             s3 = boto3.client(
                 's3',
@@ -193,7 +196,7 @@ class FileDownloadView(ExtractFileKeyView):
             )
 
             return Response({'file_url': presigned_url}, status=status.HTTP_200_OK)
-        except S3File.DoesNotExist:
+        except AssignorS3File.DoesNotExist:
             return Response({'error': 'File not found'}, status=status.HTTP_404_NOT_FOUND)
 
         except Exception as e:
@@ -210,7 +213,7 @@ class FileSoftDeleteView(APIView):
 
     def delete(self, request, id):
         # Retrieve the file object
-        s3_file = get_object_or_404(S3File, id=id, is_deleted=False)
+        s3_file = get_object_or_404(AssignorS3File, id=id, is_deleted=False)
 
         # Mark as deleted
         s3_file.is_deleted = True
@@ -219,7 +222,7 @@ class FileSoftDeleteView(APIView):
         return Response({'message': 'File marked as deleted successfully.'}, status=status.HTTP_200_OK)
 
 
-class DraweeFilesDownloadView(ExtractFileKeyView):
+class AssignorFilesDownloadView(ExtractFileKeyView):
     permission_classes = (
         permissions.IsAuthenticated,
         IsAdmin | IsDrawee
@@ -229,7 +232,9 @@ class DraweeFilesDownloadView(ExtractFileKeyView):
     def get(self, request, drawee_id):
         try:
             drawee = get_object_or_404(Drawee, id=drawee_id)
-            s3_files = S3File.objects.filter(drawee=drawee, is_deleted=False)
+            s3_files = AssignorS3File.objects.filter(
+                assignor=drawee, is_deleted=False)
+
             s3 = boto3.client(
                 's3',
                 aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
@@ -248,7 +253,7 @@ class DraweeFilesDownloadView(ExtractFileKeyView):
                     },
                     ExpiresIn=3600
                 )
-                file_data = S3FileSerializer(s3_file).data
+                file_data = AssignorS3FileSerializer(s3_file).data
                 file_data['download_url'] = presigned_url
                 files_data.append(file_data)
 
@@ -264,15 +269,15 @@ class DraweeFilesDownloadView(ExtractFileKeyView):
 
 
 class FileUpdateView(generics.UpdateAPIView):
-    queryset = S3File.objects.all()
-    serializer_class = S3FileUpdateSerializer
+    queryset = AssignorS3File.objects.all()
+    serializer_class = AssignorS3FileUpdateSerializer
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee)
 
     def get_object(self):
 
         file_id = self.kwargs.get('id')
-        return get_object_or_404(S3File, id=file_id, is_deleted=False)
+        return get_object_or_404(AssignorS3File, id=file_id, is_deleted=False)
 
     def patch(self, request, *args, **kwargs):
         return self.partial_update(request, *args, **kwargs)
