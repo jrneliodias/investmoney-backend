@@ -3,12 +3,12 @@ from django.conf import settings
 from rest_framework import generics, status, permissions
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
+from assignor.models import Assignor
 from file_manager.models import AssignorS3File
 from file_manager.serializers import AssignorS3FileSerializer, AssignorS3FileUpdateSerializer
 from rest_framework.views import APIView
-from authentication.permissions import IsAdmin, IsDrawee
+from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from drawee.models import Drawee
-
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from django.core.exceptions import ValidationError, FieldError
@@ -16,13 +16,14 @@ from django.db import DatabaseError
 from drf_yasg.utils import swagger_auto_schema
 from file_manager.schemas import drawee_files_download_response_schema
 from utils.pagination import CustomPagination
+
 from urllib.parse import urlparse
 
 
 class AssignorFileUploadView(generics.CreateAPIView):
     parser_classes = (MultiPartParser, FormParser)
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee)
+                          IsAdmin | IsAssignor)
 
     queryset = AssignorS3File.objects.all()
     serializer_class = AssignorS3FileSerializer
@@ -33,17 +34,19 @@ class AssignorFileUploadView(generics.CreateAPIView):
             return Response({'error': 'File is required'}, status=status.HTTP_400_BAD_REQUEST)
 
         bucket_name = settings.AWS_STORAGE_BUCKET_NAME
+        file_name = file.name
+        assignor_cnpj = request.data.get('assignor_cnpj', None)
 
         try:
-            file_key = self._create_file_object(file.name)
-            drawee_id = self._get_drawee_id()
+            file_key = self._create_file_object(file_name)
+            assignor = Assignor.objects.get(cnpj=assignor_cnpj)
         except ValidationError as e:
             return Response(
                 {'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST
             )
-        except Drawee.DoesNotExist:
+        except Assignor.DoesNotExist:
             return Response(
-                {'detail': 'Drawee not found.'}, status=status.HTTP_404_NOT_FOUND
+                {'detail': 'Assignor not found.'}, status=status.HTTP_404_NOT_FOUND
             )
 
         file_url = f'https://{bucket_name}.s3.amazonaws.com/{file_key}'
@@ -52,7 +55,8 @@ class AssignorFileUploadView(generics.CreateAPIView):
             'file_name': file.name,
             'file_url': file_url,
             'type': request.data.get('type'),
-            'drawee': drawee_id,
+            'category': request.data.get('category'),
+            'assignor': assignor.id,
         }
 
         s3_file_serializer = AssignorS3FileSerializer(data=s3_file_data)
@@ -70,74 +74,11 @@ class AssignorFileUploadView(generics.CreateAPIView):
 
         return Response(s3_file_serializer.data, status=status.HTTP_201_CREATED)
 
-    def _get_drawee_id(self):
-        drawee_id = self.request.data.get('drawee', None)
-        if drawee_id:
-            return drawee_id
-
-        if self._is_admin_user():
-            # return a validation error if the user is not an admin
-            raise serializers.ValidationError(
-                "Admin have to pass the drawee id."
-            )
-        drawee_id = (
-            Drawee.objects
-            .get(user=self.request.user)
-            .id
-
-        )
-        return drawee_id
-
     def _create_file_object(self, file_name):
-        drawee_id = self.request.data.get('drawee', None)
-        if drawee_id:
-            return self._get_drawee_cpf_number(file_name, drawee_id=drawee_id)
+        file_category = self.request.data.get('category', None)
+        assignor_cnpj = self.request.data.get('assignor_cnpj', None)
 
-        if self._is_admin_user():
-            # return a validation error if the user is not an admin
-            raise serializers.ValidationError(
-                "Admin have to pass the drawee id."
-            )
-
-        # Here the user is a drawee, so have a drawee relation with this user
-        user = self.request.user
-        return self._get_drawee_cpf_number(file_name, user=user)
-
-    def _is_admin_user(self):
-        return self.request.user.is_superuser or self.request.user.groups.filter(name='admin').exists()
-
-    def _get_drawee_cpf_number(self, file_name, drawee_id=None, user=None):
-        if not user and not drawee_id:
-            raise ValueError(
-                "Either 'id' or 'user' must be provided to fetch the Drawee."
-            )
-        if user and drawee_id:
-            raise ValueError(
-                "Only one of 'id' or 'user' can be provided to fetch the Drawee."
-            )
-
-        if drawee_id:
-            drawee = get_object_or_404(
-                Drawee.objects
-                .select_related('person')
-                .prefetch_related('person__personal_documents'),
-                id=drawee_id
-            )
-        elif user:
-            drawee = get_object_or_404(
-                Drawee.objects.select_related('person').prefetch_related(
-                    'person__personal_documents'),
-                user=user
-            )
-
-        cpf_document = next(
-            (doc for doc in drawee.person.personal_documents.all()
-             if doc.type_doc.upper() == 'CPF'),
-            None
-        )
-        if cpf_document:
-            identification_number = cpf_document.identification_number
-            return f"user_uploads/{identification_number}/{file_name}"
+        return f"assignor_uploads/{assignor_cnpj}/{file_category}/{file_name}"
 
 
 class FileListView(generics.ListAPIView):

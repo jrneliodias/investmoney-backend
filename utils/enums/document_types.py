@@ -2,11 +2,11 @@ from enum import Enum
 
 
 class AssignorDocumentType(str, Enum):
-    FRONT_PARTNER_RG = 'FRONT_PARTNER_RG_DOCUMENT'
-    BACK_PARTNER_RG = 'BACK_PARTNER_RG_DOCUMENT'
-    FRONT_PARTNER_CNH = 'FRONT_PARTNER_CNH_DOCUMENT'
-    BACK_PARTNER_CNH = 'BACK_PARTNER_CNH_DOCUMENT'
-    PARTNER_PASSPORT = 'PARTNER_PASSPORT_DOCUMENT'
+    PARTNER_FRONT_RG_DOCUMENT = 'PARTNER_FRONT_RG_DOCUMENT'
+    PARTNER_BACK_RG_DOCUMENT = 'PARTNER_BACK_RG_DOCUMENT'
+    PARTNER_FRONT_CNH_DOCUMENT = 'PARTNER_FRONT_CNH_DOCUMENT'
+    PARTNER_BACK_CNH_DOCUMENT = 'PARTNER_BACK_CNH_DOCUMENT'
+    PARTNER_PASSPORT_DOCUMENT = 'PARTNER_PASSPORT_DOCUMENT'
     OPERATING_LICENSE = 'OPERATING_LICENSE'
     NATIONAL_SIMPLE_EXTRACT = 'NATIONAL_SIMPLE_EXTRACT'
     ANNUAL_REVENUE = 'ANNUAL_REVENUE'
@@ -22,10 +22,10 @@ class AssignorDocumentType(str, Enum):
 
     def get_display_name(self):
         display_names = {
-            'FRONT_PARTNER_RG_DOCUMENT': 'Frente do RG do Sócio',
-            'BACK_PARTNER_RG_DOCUMENT': 'Verso do RG do Sócio',
-            'FRONT_PARTNER_CNH_DOCUMENT': 'Frente da CNH do Sócio',
-            'BACK_PARTNER_CNH_DOCUMENT': 'Verso da CNH do Sócio',
+            'PARTNER_FRONT_RG_DOCUMENT': 'Frente do RG do Sócio',
+            'PARTNER_BACK_RG_DOCUMENT': 'Verso do RG do Sócio',
+            'PARTNER_FRONT_CNH_DOCUMENT': 'Frente da CNH do Sócio',
+            'PARTNER_BACK_CNH_DOCUMENT': 'Verso da CNH do Sócio',
             'PARTNER_PASSPORT_DOCUMENT': 'Passaporte do Sócio',
             'OPERATING_LICENSE': 'Licença de Funcionamento',
             'NATIONAL_SIMPLE_EXTRACT': 'Extrato do Simples Nacional',

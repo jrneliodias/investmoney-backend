@@ -1,17 +1,17 @@
 from rest_framework import serializers
 from file_manager.models import AssignorS3File
-from drawee.models import Drawee
-from utils.constants.document_types import DOCUMENT_UPLOAD_TYPES
+from assignor.models import Assignor
+from utils.enums.document_types import AssignorDocumentType
 
 
 class AssignorS3FileSerializer(serializers.ModelSerializer):
     file_name = serializers.CharField(required=False, allow_blank=False)
     file_url = serializers.URLField(required=False, allow_blank=False)
 
-    drawee = serializers.PrimaryKeyRelatedField(
-        queryset=Drawee.objects.all(), required=False, allow_null=True)
+    assignor = serializers.PrimaryKeyRelatedField(
+        queryset=Assignor.objects.all(), required=False, allow_null=True)
     type = serializers.ChoiceField(
-        required=True, choices=DOCUMENT_UPLOAD_TYPES)
+        required=True, choices=AssignorDocumentType.choices())
 
     class Meta:
         model = AssignorS3File

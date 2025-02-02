@@ -12,4 +12,6 @@ urlpatterns = [
     path('files/drawee/<int:drawee_id>/download/',
          DraweeFilesDownloadView.as_view(), name='drawee-files-download'),
     path('files/<int:id>/update/', FileUpdateView.as_view(), name='file-update'),
+    path('files/assignor/upload/', AssignorFileUploadView.as_view(),
+         name='assignor-file-upload'),
 ]
