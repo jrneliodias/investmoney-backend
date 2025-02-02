@@ -3,8 +3,8 @@ from django.conf import settings
 from rest_framework import generics, status, permissions
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
-from .models import S3File
-from .serializers import S3FileSerializer, S3FileUpdateSerializer
+from file_manager.models import S3File
+from file_manager.serializers import S3FileSerializer, S3FileUpdateSerializer
 from rest_framework.views import APIView
 from authentication.permissions import IsAdmin, IsDrawee
 from drawee.models import Drawee
@@ -13,7 +13,7 @@ from rest_framework import serializers
 from django.core.exceptions import ValidationError, FieldError
 from django.db import DatabaseError
 from drf_yasg.utils import swagger_auto_schema
-from .schemas import drawee_files_download_response_schema
+from file_manager.schemas import drawee_files_download_response_schema
 from utils.pagination import CustomPagination
 from urllib.parse import urlparse
 
