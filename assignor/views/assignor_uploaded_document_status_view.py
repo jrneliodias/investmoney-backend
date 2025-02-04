@@ -1,27 +1,32 @@
-from rest_framework import generics, permissions, serializers, filters, status
+from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from assignor.models import Assignor
 from file_manager.models import AssignorS3File
-from file_manager.serializers import AssignorS3FileSerializer
-from assignor.serializers.assignor_serializer import AssignorDetailSerializer
-from utils.enums.document_types import AssignorDocumentType
+from utils.enums.document_types import AssignorDocumentType, AssignorDocumentCategory
 
 
 class AssignorUploadedDocumentStatusView(APIView):
   def get(self, request, cnpj):
     try:
-      assignor = Assignor.objects.get(cnpj=cnpj)
+      files = AssignorS3File.objects.filter(
+        assignor__cnpj=cnpj,
+        is_deleted=False
+    ).values('type', 'status', 'category')
     except Assignor.DoesNotExist:
-      Response({"details": "Assignal not found"}, status=status.HTTP_404_NOT_FOUND)
+      return Response({"details": "Assignal not found"}, status=status.HTTP_404_NOT_FOUND)
+    except Exception as e:
+      return Response(
+        {'error': str(e)},
+        status=status.HTTP_500_INTERNAL_SERVER_ERROR
+    )
+    revenue = self.get_revenue_type(files, AssignorDocumentCategory.REVENUE)
+    operating_license = self.get_operating_license_status(files, AssignorDocumentCategory.OPERATING_LICENSE)
+    address_proof = self.get_address_proof_status(files, AssignorDocumentCategory.ADDRESS_PROOF)
+    council_card = self.get_council_card_status(files, AssignorDocumentCategory.COUNCIL_CARD)
+    photo_documents = self.get_photo_documents_status(files, AssignorDocumentCategory.PHOTO_DOCUMENTS)
 
-    s3File = AssignorS3File.objects.filter(assignor=assignor)
-    revenue = self.get_revenue_type(s3File)
-    operating_license = self.get_operating_license_status(s3File)
-    address_proof = self.get_address_proof_status(s3File)
-    council_card = self.get_council_card_status(s3File)
-
-    is_approved = self.get_is_approved_all(s3File)
+    is_approved = self.get_is_all_approved(files)
 
     category_document_status = {
         "is_all_documents_approved": is_approved,
@@ -29,60 +34,145 @@ class AssignorUploadedDocumentStatusView(APIView):
         **operating_license,
         **address_proof,
         **council_card,
+        **photo_documents
     }
 
     return Response(category_document_status ,status=status.HTTP_200_OK)
   
-  def get_revenue_type(self, s3File):
-    if s3File.filter(type=AssignorDocumentType.NATIONAL_SIMPLE_EXTRACT).exists() or s3File.filter(type=AssignorDocumentType.ANNUAL_REVENUE).exists():
-      return {
+  def get_revenue_type(self, files, category_type):
+    revenue_types = [
+      AssignorDocumentType.NATIONAL_SIMPLE_EXTRACT,
+      AssignorDocumentType.ANNUAL_REVENUE
+    ]
+
+    for file in files:
+      if file["type"] in revenue_types:
+        return {
         "is_revenue_uploaded": True,
-        "is_revenue_Approved": self.get_is_approved(s3File, "REVENUE")
+        "is_revenue_approved": self.get_is_file_approved(files, category_type)
       }
     return {
       "is_revenue_uploaded": False,
-      "is_revenue_Approved": False
+      "is_revenue_approved": False
     }
-  
-  def get_operating_license_status(self, s3File):
-    if s3File.filter(type=AssignorDocumentType.OPERATING_LICENSE).exists():
-      return {
-        "is_operating_license_uploaded": True,
-        "is_operating_license_Approved": self.get_is_approved(s3File, "OPERATING_LICENSE")
-      }
+
+  def get_operating_license_status(self, files, category_type):
+    revenue_types = [
+      AssignorDocumentType.OPERATING_LICENSE
+    ]
+    for file in files:
+      if file["type"] in revenue_types:
+        return {
+          "is_operating_license_uploaded": True,
+          "is_operating_license_approved": self.get_is_file_approved(files, category_type)
+        }
     return {
         "is_operating_license_uploaded": False,
-        "is_operating_license_Approved": False
+        "is_operating_license_approved": False
     }
   
-  def get_address_proof_status(self, s3File):
-    if s3File.filter(type=AssignorDocumentType.PARTNER_ADDRESS_PROOF).exists() or s3File.filter(type=AssignorDocumentType.BUSINESS_ADDRESS_PROOF).exists():
-      return {
-        "is_address_proof_uploaded": True,
-        "is_address_proof_approved": self.get_is_approved(s3File, "ADDRESS_PROOF")
-      }
+  def get_address_proof_status(self, files, category_type):
+    revenue_types = [
+      AssignorDocumentType.PARTNER_ADDRESS_PROOF,
+      AssignorDocumentType.BUSINESS_ADDRESS_PROOF
+    ]
+    
+    for file in files:
+      if file["type"] in revenue_types: 
+        return {
+          "is_address_proof_uploaded": True,
+          "is_address_proof_approved": self.get_is_file_approved(files, category_type)
+        }
     return {
         "is_address_proof_uploaded": False,
-        "is_address_proof_Approved": False
+        "is_address_proof_approved": False
     }
   
-  def get_council_card_status(self, s3File):
-    if s3File.filter(type=AssignorDocumentType.CRO).exists() or s3File.filter(type=AssignorDocumentType.CRM).exists() or s3File.filter(type=AssignorDocumentType.AESTHETIC_CERTIFICATION).exists():
-      return {
-        "is_council_card_uploaded": True,
-        "is_council_card_approved": self.get_is_approved(s3File, "COUNCIL_CARD")
-      }
+  def get_council_card_status(self, files, category_type):
+
+    revenue_types = [
+      AssignorDocumentType.CRO,
+      AssignorDocumentType.CRM,
+      AssignorDocumentType.AESTHETIC_CERTIFICATION
+    ]
+
+    for file in files:
+      if file["type"] in revenue_types:
+        return {
+          "is_council_card_uploaded": True,
+          "is_council_card_approved": self.get_is_file_approved(files, category_type)
+        }
     return {
         "is_council_card_uploaded": False,
-        "is_council_card_Approved": False
+        "is_council_card_approved": False
     }
   
-  def get_is_approved_all(self, s3File):
-    for file in s3File:
-      if file.status != "APPROVED":
+  def get_photo_documents_status(self, files, category_type):
+    required_types = [
+      AssignorDocumentType.PARTNER_FRONT_RG_DOCUMENT,
+      AssignorDocumentType.PARTNER_BACK_RG_DOCUMENT,
+      AssignorDocumentType.PARTNER_FRONT_CNH_DOCUMENT,
+      AssignorDocumentType.PARTNER_PASSPORT_DOCUMENT
+    ]
+
+    partner_passport = list(filter(
+    lambda x: x["type"] == AssignorDocumentType.PARTNER_PASSPORT_DOCUMENT, 
+    files
+    ))
+
+    if partner_passport:
+      return {
+        "is_photo_documents_uploaded": True,
+        "is_photo_documents_approved": self.get_is_file_approved(files, category_type)
+      }
+
+    partner_cnh = list(filter(
+    lambda x: x["type"] == AssignorDocumentType.PARTNER_FRONT_CNH_DOCUMENT, 
+    files
+    ))
+
+    if partner_cnh:
+      return {
+        "is_photo_documents_uploaded": True,
+        "is_photo_documents_approved": self.get_is_file_approved(files, category_type)
+    }
+
+
+    partner_front_rg = list(filter(
+    lambda x: x["type"] == AssignorDocumentType.PARTNER_FRONT_RG_DOCUMENT, 
+    files
+    ))
+
+    if not partner_front_rg:
+      return {
+        "is_photo_documents_uploaded": False,
+        "is_photo_documents_approved": False
+      }
+    
+    partner_back_rg = list(filter(
+    lambda x: x["type"] == AssignorDocumentType.PARTNER_BACK_RG_DOCUMENT, 
+    files
+    ))
+
+    if partner_back_rg:
+      return {
+        "is_photo_documents_uploaded": True,
+        "is_photo_documents_approved": self.get_is_file_approved(files, category_type)
+      }
+    return {
+        "is_photo_documents_uploaded": False,
+        "is_photo_documents_approved": False
+    }
+  
+  def get_is_all_approved(self, files):
+    for file in files:
+      if file["status"] != "APPROVED":
         return False
     return True
   
-  def get_is_approved(self, s3File, category):
-    filtered = s3File.filter(category=category)
-    return filtered.filter(status="APPROVED").exists()
+  def get_is_file_approved(self, files, category_type):
+    filtered_items = list(filter(
+    lambda x: x["status"] == "APPROVED" and x["category"] == category_type, 
+    files
+  ))
+    return bool(filtered_items)
