@@ -3,3 +3,4 @@ from .procedure_category_views import ProcedureCategoryCreateListView, Procedure
 from .procedures_views import ProcedureCreateListView, ProcedureUpdateView
 from .procedure_category_views import ProcedureCategorySummaryView
 from .assignor_uploaded_document_status_view import AssignorUploadedDocumentStatusView
+from .assignor_bank_data_view import AssignorBankDataListView, AssignorBankDataDetailView

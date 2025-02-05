@@ -8,42 +8,52 @@ from assignor.views import (
     ProcedureCategorySummaryView,
     ProcedureCategoryCreateListView,
     PublicAssignorCreateView,
-    AssignorUploadedDocumentStatusView
+    AssignorUploadedDocumentStatusView,
+    AssignorBankDataListView,
+    AssignorBankDataDetailView
 )
 
 urlpatterns = [
-    path('assignor/',
+     path('assignor/',
          AssignorCreateListView.as_view(),
          name='assignor-create-list'
          ),
-    path('assignor/<int:id>/',
+     path('assignor/<int:id>/',
          AssignorUpdateView.as_view(),
          name='assignor-update'
          ),
-    path('assignor/procedure-category/',
+     path('assignor/procedure-category/',
          ProcedureCategoryCreateListView.as_view(),
          name='procedure-category-create-list'
          ),
-    path('assignor/procedure-category/<int:id>/',
+     path('assignor/procedure-category/<int:id>/',
          ProcedureCategoryUpdateView.as_view(),
          name='procedure-category-update'
          ),
-    path('assignor/procedure/',
+     path('assignor/procedure/',
          ProcedureCreateListView.as_view(),
          name='procedure-create-list'
          ),
-    path('assignor/procedure/<int:id>/',
+     path('assignor/procedure/<int:id>/',
          ProcedureUpdateView.as_view(),
          name='procedure-update'
          ),
-    path('assignor/procedure-category/summary/',
+     path('assignor/procedure-category/summary/',
          ProcedureCategorySummaryView.as_view(),
          name='procedure-category-summary'
          ),
-    path('public/assignor/', PublicAssignorCreateView.as_view(),
+     path('public/assignor/', PublicAssignorCreateView.as_view(),
          name='public-assignor-create'
          ),
-    path('assignor/uploaded-documents-status/<str:cnpj>/',
+     path('assignor/uploaded-documents-status/<str:cnpj>/',
          AssignorUploadedDocumentStatusView.as_view(),
-         name='assignor-uploaded-documents-status')
+         name='assignor-uploaded-documents-status'),
+     path('assignor/bank-data/',
+          AssignorBankDataListView.as_view(),
+          name='assignor-bank-data'
+          ),
+     path('assignor/bank-data/<int:id>/',
+          AssignorBankDataDetailView.as_view(),
+          name='assignor-bank-data-delete'
+          ),
 ]
