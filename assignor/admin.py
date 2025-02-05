@@ -43,7 +43,7 @@ class PreRegisterProcedureAdmin(admin.ModelAdmin):
                     'quantity', 'created_at', 'updated_at')
     
 class AssignorBankDataAdmin(admin.ModelAdmin):
-    list_display = ('id', 'assignor', 'bank_name', 'agency_number', 'account', 'created_at', 'updated_at', 'deleted_at', 'is_deleted')
+    list_display = ('id', 'assignor', 'bank_name', 'agency_number', 'account_number', 'created_at', 'updated_at', 'deleted_at', 'is_deleted')
 
 
 admin.site.register(ProcedureCategory, ProcedureCategoryAdmin)

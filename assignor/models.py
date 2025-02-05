@@ -125,7 +125,7 @@ class AssignorBankData(models.Model):
         'assignor.Assignor', on_delete=models.CASCADE, related_name='bank_data', verbose_name=_('Cedente'))
     bank_name = models.CharField(max_length=255, verbose_name=_('Banco'))
     agency_number = models.CharField(max_length=50, verbose_name=_('Agência'))
-    account = models.CharField(max_length=50, verbose_name=_('Conta'))
+    account_number = models.CharField(max_length=50, verbose_name=_('Conta'))
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_deleted = models.BooleanField(default=False, verbose_name=_('Excluído'))

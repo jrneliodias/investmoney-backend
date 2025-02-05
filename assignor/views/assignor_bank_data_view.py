@@ -1,6 +1,6 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
-from assignor.models import AssignorBankData, Assignor
+from assignor.models import AssignorBankData
 from assignor.serializers.assignor_bank_data_serializer import AssignorBankDataSerializer
 from authentication.permissions import IsAdmin, IsAssignor
 from django.utils import timezone
