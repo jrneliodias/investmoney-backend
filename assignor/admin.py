@@ -41,9 +41,13 @@ class ProcedureCategoryAdmin(admin.ModelAdmin):
 class PreRegisterProcedureAdmin(admin.ModelAdmin):
     list_display = ('pre_register', 'id', 'procedure',
                     'quantity', 'created_at', 'updated_at')
+    
+class AssignorBankDataAdmin(admin.ModelAdmin):
+    list_display = ('id', 'assignor', 'bank_name', 'agency_number', 'account', 'created_at', 'updated_at', 'deleted_at', 'is_deleted')
 
 
 admin.site.register(ProcedureCategory, ProcedureCategoryAdmin)
 admin.site.register(Assignor, AssignorAdmin)
 admin.site.register(Procedure, ProcedureAdmin)
 admin.site.register(PreRegisterProcedure, PreRegisterProcedureAdmin)
+admin.site.register(AssignorBankData, AssignorBankDataAdmin)
