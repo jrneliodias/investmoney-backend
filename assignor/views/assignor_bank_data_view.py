@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from assignor.models import AssignorBankData, Assignor
 from assignor.serializers.assignor_bank_data_serializer import AssignorBankDataSerializer
 from authentication.permissions import IsAdmin, IsAssignor
+from django.utils import timezone
 
 
 class AssignorBankDataListView(generics.ListCreateAPIView):
@@ -48,5 +49,6 @@ class AssignorBankDataDetailView(generics.RetrieveUpdateDestroyAPIView):
   def delete(self, request, id):
     assignor_bank_data = AssignorBankData.objects.get(id=id)
     assignor_bank_data.is_deleted = True
+    assignor_bank_data.deleted_at = timezone.now()
     assignor_bank_data.save()
     return Response({'message': 'Bank data marked as deleted successfully.'}, status=status.HTTP_200_OK)
