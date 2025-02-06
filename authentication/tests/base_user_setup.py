@@ -25,6 +25,10 @@ class BaseUserSetup(APITestCase):
         self.assignor_user_3 = User.objects.create_user(
             username='assignor3', password='password'
         )
+        self.assignor_user_4 = User.objects.create_user(
+            username='assignor4', password='password'
+        )
+
         self.drawee_user = User.objects.create_user(
             username='drawee', password='password')
 
@@ -36,6 +40,7 @@ class BaseUserSetup(APITestCase):
         self.assignor_user.groups.add(self.assignor_group)
         self.assignor_user_2.groups.add(self.assignor_group)
         self.assignor_user_3.groups.add(self.assignor_group)
+        self.assignor_user_4.groups.add(self.assignor_group)
         self.drawee_user.groups.add(self.drawee_group)
         self.drawee_user_2.groups.add(self.drawee_group)
 
@@ -68,6 +73,21 @@ class BaseUserSetup(APITestCase):
             phone="11987654321",
             email="u2R3M@example.com"
         )
+        self.assignor_3 = Assignor.objects.create(
+            user=self.assignor_user_3,
+            fantasy_name="Invest Money 3",
+            social_reason="Invest Money 3",
+            cnpj="12345678901234",
+            address=self.address,
+        )
+        self.assignor_4 = Assignor.objects.create(
+            user=self.assignor_user_4,
+            fantasy_name="Invest Money 4",
+            social_reason="Invest Money 4",
+            cnpj="12121212121212",
+            address=self.address,
+        )
+
         # self.drawee = Drawee.objects.create(
         #     user=self.drawee_user, assignor=self.assignor)
 
