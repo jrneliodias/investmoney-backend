@@ -1,17 +1,17 @@
 from django.forms import ValidationError
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
-from assignor.models import Assignor
+from assignor.models import Assignor, AssignorBankData
 from assignor.services.user_service import UserService
 from utils.pagination import CustomPagination
 from drf_yasg.utils import swagger_auto_schema
-from assignor.serializers.assignor_serializer import AssignorSerializer, AssignorDetailSerializer
+from assignor.serializers.assignor_serializer import AssignorDetailSerializer
 from utils.inspector import LimitOffsetPaginatorInspectorClass
 from authentication.permissions import IsAdmin, IsAssignor
 from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.assignor_filter import AssignorFilter
 from rest_framework.permissions import AllowAny
-
+from django.db.models import Prefetch
 
 class AssignorCreateListView(generics.ListCreateAPIView):
     permission_classes = (
@@ -34,6 +34,7 @@ class AssignorCreateListView(generics.ListCreateAPIView):
             queryset = Assignor.objects.all()
         if user.groups.filter(name='assignor').exists():
             queryset = Assignor.objects.filter(user=user)
+        
         ordering = self.request.query_params.get('order', self.ordering)
         return queryset.order_by(ordering, self.ordering)
 
@@ -71,7 +72,7 @@ class AssignorUpdateView(generics.RetrieveUpdateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        if user.groups.filter(name='admin').exists():
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
             return Assignor.objects.all()
         if user.groups.filter(name='assignor').exists():
             return Assignor.objects.filter(user=user)

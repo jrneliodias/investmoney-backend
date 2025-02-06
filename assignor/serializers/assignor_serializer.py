@@ -6,10 +6,12 @@ from drawee.validations import validate_cnpj, validate_email, validate_phone_num
 from drawee.models import Address
 from drawee.serializers.address_serializer import AddressSerializer
 from django.contrib.auth.models import User
+from assignor.serializers.assignor_bank_data_serializer import AssignorBankDataSerializer
 
 
 class AssignorDetailSerializer(serializers.ModelSerializer):
     address = AddressSerializer()
+    bank_data = serializers.SerializerMethodField(method_name='get_bank_data')
     user = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
         required=False,
@@ -56,6 +58,12 @@ class AssignorDetailSerializer(serializers.ModelSerializer):
 
     def validate_phone(self, value):
         return validate_phone_number(value)
+    
+    def get_bank_data(self, obj):
+        bank_data = obj.bank_data.filter(is_deleted=False)
+        if bank_data:
+            return AssignorBankDataSerializer(bank_data, many=True).data
+        return None
 
     @transaction.atomic
     def create(self, validated_data):
