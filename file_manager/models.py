@@ -42,8 +42,8 @@ class S3File(models.Model):
         return self.file_name
 
     class Meta:
-        verbose_name = _('Arquivo')
-        verbose_name_plural = _('Arquivos')
+        verbose_name = _('Arquivo do Sacado')
+        verbose_name_plural = _('Arquivos do Sacado')
 
 
 class AssignorS3File(models.Model):
@@ -94,5 +94,6 @@ class AssignorS3File(models.Model):
         return self.file_name
 
     class Meta:
-        verbose_name = _('Arquivo')
-        verbose_name_plural = _('Arquivos')
+        verbose_name = _('Arquivos do Assignor')
+        verbose_name_plural = _('Arquivos do Assignor')
+        ordering = ['-updated_at']  # Order by upload date descending

@@ -44,6 +44,7 @@ class AssignorDocumentCategory(str, Enum):
     OPERATING_LICENSE = 'OPERATING_LICENSE'
     REVENUE = 'REVENUE'
     ADDRESS_PROOF = 'ADDRESS_PROOF'
+    COUNCIL_CARD = 'COUNCIL_CARD'
 
     @classmethod
     def choices(cls):
@@ -54,6 +55,7 @@ class AssignorDocumentCategory(str, Enum):
             'PHOTO_DOCUMENTS': 'Documentos com Foto',
             'OPERATING_LICENSE': 'Licença de Funcionamento',
             'REVENUE': 'Faturamento',
-            'ADDRESS_PROOF': 'Comprovante de Endereço'
+            'ADDRESS_PROOF': 'Comprovante de Endereço',
+            'COUNCIL_CARD': 'Carteira do Conselho'
         }
         return display_names.get(self.value)
