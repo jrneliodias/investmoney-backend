@@ -15,6 +15,8 @@ class AssignorDocumentType(str, Enum):
     CRO = 'CRO'
     CRM = 'CRM'
     AESTHETIC_CERTIFICATION = 'AESTHETIC_CERTIFICATION'
+    BANK_STATEMENT = 'BANK_STATEMENT'
+    DEPOSIT_RECEIPT = 'DEPOSIT_RECEIPT'
 
     @classmethod
     def choices(cls):
@@ -34,7 +36,9 @@ class AssignorDocumentType(str, Enum):
             'BUSINESS_ADDRESS_PROOF': 'Comprovante de Endereço da Empresa',
             'CRO': 'CRO',
             'CRM': 'CRM',
-            'AESTHETIC_CERTIFICATION': 'Certificação de Assistência Estética'
+            'AESTHETIC_CERTIFICATION': 'Certificação de Assistência Estética',
+            'BANK_STATEMENT': 'Extrato Bancário',
+            'DEPOSIT_RECEIPT': 'Recibo de Depósito'
         }
         return display_names.get(self.value)
 
@@ -45,6 +49,7 @@ class AssignorDocumentCategory(str, Enum):
     REVENUE = 'REVENUE'
     ADDRESS_PROOF = 'ADDRESS_PROOF'
     COUNCIL_CARD = 'COUNCIL_CARD'
+    BANK_DETAILS = 'BANK_DETAILS'
 
     @classmethod
     def choices(cls):
@@ -56,6 +61,7 @@ class AssignorDocumentCategory(str, Enum):
             'OPERATING_LICENSE': 'Licença de Funcionamento',
             'REVENUE': 'Faturamento',
             'ADDRESS_PROOF': 'Comprovante de Endereço',
-            'COUNCIL_CARD': 'Carteira do Conselho'
+            'COUNCIL_CARD': 'Carteira do Conselho',
+            'BANK_DETAILS': 'Dados Bancários'
         }
         return display_names.get(self.value)

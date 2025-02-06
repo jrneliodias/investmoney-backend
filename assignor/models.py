@@ -119,3 +119,17 @@ class PreRegisterProcedure(models.Model):
         verbose_name = _('Pré-cadastro de Procedimento')
         verbose_name_plural = _('Pré-cadastros de Procedimentos')
         unique_together = ('pre_register', 'procedure')
+
+class AssignorBankData(models.Model):
+    assignor = models.ForeignKey(
+        'assignor.Assignor', on_delete=models.CASCADE, related_name='bank_data', verbose_name=_('Cedente'))
+    bank_name = models.CharField(max_length=255, verbose_name=_('Banco'))
+    agency_number = models.CharField(max_length=50, verbose_name=_('Agência'))
+    account_number = models.CharField(max_length=50, verbose_name=_('Conta'))
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_deleted = models.BooleanField(default=False, verbose_name=_('Excluído'))
+    deleted_at = models.DateTimeField(null=True, blank=True)
+    class Meta:
+        verbose_name = _('Dados Bancários')
+        verbose_name_plural = _('Dados Bancários')
