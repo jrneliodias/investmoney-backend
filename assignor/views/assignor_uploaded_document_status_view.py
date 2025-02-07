@@ -1,12 +1,16 @@
-from rest_framework import status
+from rest_framework import status, permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from assignor.models import Assignor
 from file_manager.models import AssignorS3File
 from utils.enums.document_types import AssignorDocumentType, AssignorDocumentCategory
+from authentication.permissions import IsAdmin, IsAssignor
 
 
 class AssignorUploadedDocumentStatusView(APIView):
+    permission_classes = (
+    permissions.IsAuthenticated, (IsAdmin | IsAssignor)
+  )
     def get(self, request, cnpj):
         try:
             files = (
