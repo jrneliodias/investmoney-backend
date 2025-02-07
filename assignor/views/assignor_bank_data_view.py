@@ -1,6 +1,7 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
-from assignor.models import AssignorBankData
+from assignor.models import AssignorBankData, Assignor
+from file_manager.models import AssignorS3File
 from assignor.serializers.assignor_bank_data_serializer import AssignorBankDataSerializer
 from authentication.permissions import IsAdmin, IsAssignor
 from django.utils import timezone
@@ -14,13 +15,22 @@ class AssignorBankDataListView(generics.ListCreateAPIView):
 
   def post(self, request):
     serializer = AssignorBankDataSerializer(data=request.data)
-    if serializer.is_valid():
-      try:
-        serializer.save()
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
-      except Exception as e:
-        return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    if not serializer.is_valid():
+      return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    try:
+      assignor_id = request.data.get('assignor')
+      self.change_to_pending(assignor_id)
+      serializer.save()
+      return Response(serializer.data, status=status.HTTP_201_CREATED)
+    except Exception as e:
+      return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+  
+  def change_to_pending(self, assignor_id):
+    assignor = Assignor.objects.get(id=assignor_id)
+    files = AssignorS3File.objects.filter(assignor=assignor, status='SENT')
+    for file in files:
+      file.status = 'PENDING'
+      file.save()
   
   def get_queryset(self):
     user = self.request.user
