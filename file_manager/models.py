@@ -3,6 +3,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from utils.constants.document_types import DOCUMENT_UPLOAD_TYPES
 from utils.enums.document_types import AssignorDocumentType, AssignorDocumentCategory
+from utils.enums.drawee_document_types import DraweeDocumentUploadType
 
 
 class S3File(models.Model):
@@ -17,7 +18,7 @@ class S3File(models.Model):
     type = models.CharField(
         max_length=50,
         verbose_name=_('Tipo'),
-        choices=DOCUMENT_UPLOAD_TYPES
+        choices=DraweeDocumentUploadType.choices()
     )
 
     status = models.CharField(
