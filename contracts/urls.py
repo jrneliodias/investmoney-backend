@@ -1,7 +1,7 @@
 from django.urls import path
-from .views import *
+from contracts.views.simulations_view import SimulationRetrieveView
 
 
 urlpatterns = [
-    # path('files/upload/', FileUploadView.as_view(), name='file-upload'),
+    path('contract/simulations-available/cpf/<str:cpf>/', SimulationRetrieveView.as_view() , name='simulation-retrieve'),
 ]
