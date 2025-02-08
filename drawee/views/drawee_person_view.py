@@ -95,6 +95,4 @@ class PersonByIdentificationNumberView(generics.RetrieveAPIView):
                 'user__address').prefetch_related('user__personal_documents'),
             identification_number=identification_number
         )
-
-        # Return the associated Person instance
         return personal_document.user

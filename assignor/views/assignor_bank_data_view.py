@@ -5,6 +5,7 @@ from file_manager.models import AssignorS3File
 from assignor.serializers.assignor_bank_data_serializer import AssignorBankDataSerializer
 from authentication.permissions import IsAdmin, IsAssignor
 from django.utils import timezone
+from rest_framework.views import APIView
 
 
 class AssignorBankDataListView(generics.ListCreateAPIView):
@@ -62,3 +63,17 @@ class AssignorBankDataDetailView(generics.RetrieveUpdateDestroyAPIView):
     assignor_bank_data.deleted_at = timezone.now()
     assignor_bank_data.save()
     return Response({'message': 'Bank data marked as deleted successfully.'}, status=status.HTTP_200_OK)
+  
+class AssignorBankDataRetrieveView(APIView):
+  permission_classes = (
+    permissions.IsAuthenticated, (IsAdmin | IsAssignor)
+  )
+  serializer_class = AssignorBankDataSerializer
+  def get(self, request, cnpj):
+    if not cnpj:
+      return Response({"detail": "Assignor CNPJ is required."}, status=status.HTTP_400_BAD_REQUEST)
+    assignor_bank_data = AssignorBankData.objects.filter(assignor__cnpj=cnpj, is_deleted=False)
+    if not assignor_bank_data:
+      return Response({"detail": "Assignor bank data not found."}, status=status.HTTP_404_NOT_FOUND)
+    serializer = AssignorBankDataSerializer(assignor_bank_data, many=True)
+    return Response(serializer.data, status=status.HTTP_200_OK)
