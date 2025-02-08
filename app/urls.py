@@ -26,6 +26,7 @@ urlpatterns = [
     path('api/v1/', include('assignor.urls')),
     path('api/v1/', include('file_manager.urls')),
     path('api/v1/', include('messages.urls')),
+    path('api/v1/', include('contracts.urls')),
 
     # DOCS API
     path('', schema_view.with_ui('swagger', cache_timeout=0),
