@@ -1,8 +1,7 @@
 from django.db import models
 # Create your models here.
 from django.utils.translation import gettext_lazy as _
-from utils.constants.document_types import DOCUMENT_UPLOAD_TYPES
-from utils.enums.document_types import AssignorDocumentType, AssignorDocumentCategory
+from utils.enums.document_types import AssignorDocumentType, AssignorDocumentCategory, AssignorDocumentStatus
 from utils.enums.drawee_document_types import DraweeDocumentUploadType
 
 
@@ -72,14 +71,8 @@ class AssignorS3File(models.Model):
     status = models.CharField(
         max_length=50,
         verbose_name=_('Status'),
-        default='SENT',
-        choices=[
-            ('SENT', 'SENT'),
-            ('PENDING', 'PENDING'),
-            ('REVIEW', 'REVIEW'),
-            ('APPROVED', 'APPROVED'),
-            ('REPROVED', 'REPROVED')
-        ]
+        default=AssignorDocumentStatus.SENT,
+        choices=AssignorDocumentStatus.choices()
     )
 
     created_at = models.DateTimeField(

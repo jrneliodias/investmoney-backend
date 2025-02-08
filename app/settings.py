@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'django_seed',
     'file_manager',
     'billing',
+    'contracts',
 ]
 
 MIDDLEWARE = [
