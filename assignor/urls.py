@@ -10,7 +10,8 @@ from assignor.views import (
     PublicAssignorCreateView,
     AssignorUploadedDocumentStatusView,
     AssignorBankDataListView,
-    AssignorBankDataDetailView
+    AssignorBankDataDetailView,
+    AssignorBankDataRetrieveView
 )
 
 urlpatterns = [
@@ -56,4 +57,8 @@ urlpatterns = [
           AssignorBankDataDetailView.as_view(),
           name='assignor-bank-data-delete'
           ),
+     path('assignor/bank-data/cnpj/<str:cnpj>/',
+         AssignorBankDataRetrieveView.as_view(),
+         name='assignor-bank-data-retrieve'
+         ),
 ]

@@ -68,6 +68,4 @@ urlpatterns = [
         DraweeEnterpriseView.as_view(),
         name="drawee-enterprise"
     ),
-
-
 ]
