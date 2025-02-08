@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'assignor',
     'django_seed',
     'file_manager',
+    'contracts',
 ]
 
 MIDDLEWARE = [
