@@ -2,6 +2,7 @@ from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from contracts.serializers.drawee_simulation_serializer import DraweeSimulationSerializer
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
+from contracts.models import DraweeSimulation
 
 class DraweeSimulationView(generics.ListCreateAPIView):
   permission_classes = (
@@ -18,3 +19,11 @@ class DraweeSimulationView(generics.ListCreateAPIView):
       return Response(serializer.data, status=status.HTTP_201_CREATED)
     except Exception as e:
       return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+    
+class DraweeSimulationDetailView(generics.RetrieveUpdateDestroyAPIView):
+  permission_classes = (
+    permissions.IsAuthenticated, (IsAdmin | IsAssignor | IsDrawee)
+  )
+  queryset = DraweeSimulation.objects.all()
+  serializer_class = DraweeSimulationSerializer
+  lookup_field = 'id'
