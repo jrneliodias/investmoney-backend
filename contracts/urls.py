@@ -1,7 +1,9 @@
 from django.urls import path
 from contracts.views.simulations_view import SimulationRetrieveView
+from contracts.views.drawee_simulation_view import DraweeSimulationView
 
 
 urlpatterns = [
     path('contract/simulations-available/cpf/<str:cpf>/', SimulationRetrieveView.as_view() , name='simulation-retrieve'),
+    path('contract/drawee-simulations/', DraweeSimulationView.as_view(), name='drawee-simulation'),
 ]
