@@ -89,11 +89,11 @@ class CobexpressChargeSerializer(serializers.ModelSerializer):
         # Add related data
         data['assignor'] = {
             'id': instance.assignor.id,
-            'name': instance.assignor.name
+            'name': instance.assignor.fantasy_name
         }
         data['drawee'] = {
             'id': instance.drawee.id,
-            'name': instance.drawee.name
+            'name': instance.drawee.person.full_name
         }
 
         # Format decimal values
@@ -234,21 +234,32 @@ class CobexpressChargeSerializer(serializers.ModelSerializer):
         return value
 
 
+class CobexpressInconsistencySerializer(serializers.Serializer):
+    codigo_inconsistencia = serializers.IntegerField()
+    descricao_inconsistencia = serializers.CharField()
+
+
 class CobexpressResponseSerializer(serializers.Serializer):
     """
-    Serializer for CobExpress API responses
+    Serializer for CobExpress API responses, handling both success and error cases
     """
     status_retorno = serializers.CharField()
     descricao = serializers.CharField()
-    dados_titulo = serializers.DictField()
+    dados_titulo = serializers.DictField(required=False)
+    inconsistencias = CobexpressInconsistencySerializer(
+        many=True, required=False)
 
-    def validate_status_retorno(self, value):
+    def validate(self, data):
         """
-        Validate status_retorno indicates success
+        Validate response data and raise error if status_retorno is not "0"
         """
-        if value != "0":
-            raise serializers.ValidationError(
-                _('Erro no processamento: {}'.format(
-                    self.initial_data.get('descricao', 'Erro desconhecido')))
-            )
-        return value
+        if data['status_retorno'] != "0":
+            error_response = {
+                'status_retorno': data['status_retorno'],
+                'descricao': data['descricao']
+            }
+
+            if 'inconsistencias' in data:
+                error_response['inconsistencias'] = data['inconsistencias']
+            raise serializers.ValidationError(error_response)
+        return data

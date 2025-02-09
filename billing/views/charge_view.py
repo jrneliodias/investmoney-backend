@@ -10,6 +10,8 @@ from billing.services import CobexpressService
 from drf_yasg.utils import swagger_auto_schema
 from billing.schemas.charge_schema import create_charge_schema
 from django.core.exceptions import ValidationError
+import json
+from rest_framework import serializers
 
 
 class CreateChargeView(APIView):
@@ -45,9 +47,16 @@ class CreateChargeView(APIView):
                 {'detail': 'Drawee not found'},
                 status=status.HTTP_404_NOT_FOUND
             )
-        except ValidationError as e:
+        except serializers.ValidationError as e:
+            # Handle dictionary errors
+            if hasattr(e, 'detail'):
+                return Response(
+                    {'detail': e.detail},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            # Handle string errors
             return Response(
-                {'detail': str(e)},
+                {'detail': e},
                 status=status.HTTP_400_BAD_REQUEST
             )
         except Exception as e:

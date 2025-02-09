@@ -3,7 +3,7 @@ import jwt
 import time
 from app.settings import COBEXPRESS_ACCOUNT_ACCESS_KEY, COBEXPRESS_GENERAL_ACCESS_KEY, COBEXPRESS_HOMOLOG_URL_SEND_BANK_SLIP
 import requests
-
+from rest_framework import serializers
 from billing.models.cobexpress_charge import CobexpressCharge
 from ..serializers.cobexpress_serializer import CobexpressResponseSerializer
 
@@ -54,6 +54,9 @@ class CobexpressService:
                 **charge_data
             )
 
+            assignor_id = charge_data.pop('assignor_id')
+            drawee_id = charge_data.pop('drawee_id')
+
             # Prepare payload for CobExpress
             payload = {
                 "token": token,
@@ -67,19 +70,26 @@ class CobexpressService:
             )
             response_data = response.json()
 
+            response_json = response_data[0]
+
+            charge.status_retorno = response_json['status_retorno']
+            charge.descricao = response_json['descricao']
+            charge.save()
+
             # Validate response format
             response_serializer = CobexpressResponseSerializer(
-                data=response_data)
+                data=response_json)
             response_serializer.is_valid(raise_exception=True)
 
             # Update charge with response data
-            dados_titulo = response_data['dados_titulo']
+            dados_titulo = response_json['dados_titulo']
 
-            charge.status_retorno = response_data['status_retorno']
-            charge.descricao = response_data['descricao']
+            charge.status_retorno = response_json['status_retorno']
+            charge.descricao = response_json['descricao']
             charge.linha_digitavel = dados_titulo.get('linha_digitavel')
             charge.codigo_barras = dados_titulo.get('codigo_barras')
             charge.valor_juros = dados_titulo.get('valor_juros')
+
             charge.valor_desconto_1 = dados_titulo.get('valor_desconto_1')
             charge.data_limite_desconto_1 = dados_titulo.get(
                 'data_limite_desconto_1')
@@ -89,5 +99,5 @@ class CobexpressService:
 
             return charge
 
-        except Exception as e:
-            raise ValidationError(f"Error creating charge: {str(e)}")
+        except serializers.ValidationError as e:
+            raise e
