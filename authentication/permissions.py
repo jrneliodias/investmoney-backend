@@ -4,6 +4,7 @@ from assignor.models import Assignor, PreRegisterProcedure, Procedure, Procedure
 from drawee.models import Drawee, PreRegister, Person
 from rest_framework.exceptions import PermissionDenied
 from file_manager.models import S3File
+from contracts.models import DraweeSimulation
 
 
 class IsAdmin(permissions.BasePermission):
@@ -172,7 +173,20 @@ class IsDrawee(permissions.BasePermission):
         if viewName in ['DraweeCreateListView', 'DraweeUpdateView'] and request.method not in ['DELETE']:
             return True
 
-        if viewName in ['FileUploadView', 'FileListView', 'FileDownloadView', 'FileSoftDeleteView', 'DraweeFilesDownloadView', 'ResendSmsVerificationCodeMessageView']:
+        if viewName in [
+            'FileUploadView',
+            'FileListView',
+            'FileDownloadView',
+            'FileSoftDeleteView',
+            'DraweeFilesDownloadView',
+            'ResendSmsVerificationCodeMessageView',
+            'DraweeSimulationView',
+            'DraweeSimulationDetailView',
+            'DraweeSimulationInstallmentView'
+        ]:
+            return True
+
+        if viewName in ['DraweeSimulationInstallmentView', 'DraweeSimulationDetailView', 'DraweeSimulationView'] and request.method not in ['DELETE']:
             return True
 
         return request.method in permissions.SAFE_METHODS
@@ -193,8 +207,20 @@ class IsDrawee(permissions.BasePermission):
         if isinstance(obj, S3File) and obj.user == request.user:
             return request.method not in ['GET']
 
+        if isinstance(obj, DraweeSimulation):
+            try:
+                # Get the user's drawee
+                user_drawee = Drawee.objects.get(user=request.user)
+                # Check if the simulation's drawee matches the user's drawee
+                if obj.drawee.id == user_drawee.id:
+                    return request.method in ['GET', 'PUT', 'PATCH']
+                return False
+            except Drawee.DoesNotExist:
+                return False
+
 
 class IsAdminOrAssignorOrDrawee(permissions.BasePermission):
+
     """
     Custom permission to allow:
     - Admins: Full access
