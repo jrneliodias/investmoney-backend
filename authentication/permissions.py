@@ -207,8 +207,16 @@ class IsDrawee(permissions.BasePermission):
         if isinstance(obj, S3File) and obj.user == request.user:
             return request.method not in ['GET']
 
-        if isinstance(obj, DraweeSimulation) and obj.user == request.user:
-            return request.method in ['GET', 'PUT', 'PATCH']
+        if isinstance(obj, DraweeSimulation):
+            try:
+                # Get the user's drawee
+                user_drawee = Drawee.objects.get(user=request.user)
+                # Check if the simulation's drawee matches the user's drawee
+                if obj.drawee.id == user_drawee.id:
+                    return request.method in ['GET', 'PUT', 'PATCH']
+                return False
+            except Drawee.DoesNotExist:
+                return False
 
 
 class IsAdminOrAssignorOrDrawee(permissions.BasePermission):
