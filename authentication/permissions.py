@@ -4,6 +4,7 @@ from assignor.models import Assignor, PreRegisterProcedure, Procedure, Procedure
 from drawee.models import Drawee, PreRegister, Person
 from rest_framework.exceptions import PermissionDenied
 from file_manager.models import S3File
+from contracts.models import DraweeSimulation
 
 
 class IsAdmin(permissions.BasePermission):
@@ -206,8 +207,12 @@ class IsDrawee(permissions.BasePermission):
         if isinstance(obj, S3File) and obj.user == request.user:
             return request.method not in ['GET']
 
+        if isinstance(obj, DraweeSimulation) and obj.user == request.user:
+            return request.method in ['GET', 'PUT', 'PATCH']
+
 
 class IsAdminOrAssignorOrDrawee(permissions.BasePermission):
+
     """
     Custom permission to allow:
     - Admins: Full access
