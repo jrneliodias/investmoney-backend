@@ -9,7 +9,7 @@ urlpatterns = [
         name='cobexpress-generate-token'
     ),
     path(
-        'billing/cobexpress/create-charge/',
+        'billing/cobexpress/create-charge-manually/',
         CreateChargeView.as_view(),
         name='cobexpress-create-charge'
     ),
