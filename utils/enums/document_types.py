@@ -65,3 +65,25 @@ class AssignorDocumentCategory(str, Enum):
             'BANK_DETAILS': 'Dados Bancários'
         }
         return display_names.get(self.value)
+    
+    
+class AssignorDocumentStatus(str, Enum):
+    SENT = 'SENT'
+    PENDING = 'PENDING'
+    REVIEW = 'REVIEW'
+    APPROVED = 'APPROVED'
+    REPROVED = 'REPROVED'
+
+    @classmethod
+    def choices(cls):
+        return [(item.value, item.get_display_name()) for item in cls]
+
+    def get_display_name(self):
+        display_names = {
+            'SENT': 'Enviado',
+            'PENDING': 'Pendente',
+            'REVIEW': 'Análise',
+            'APPROVED': 'Aprovado',
+            'REPROVED': 'Reprovado'
+        }
+        return display_names.get(self.value)

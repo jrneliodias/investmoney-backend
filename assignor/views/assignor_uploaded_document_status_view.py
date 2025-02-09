@@ -3,7 +3,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from assignor.models import Assignor
 from file_manager.models import AssignorS3File
-from utils.enums.document_types import AssignorDocumentType, AssignorDocumentCategory
+from utils.enums.document_types import AssignorDocumentType, AssignorDocumentCategory, AssignorDocumentStatus
 from authentication.permissions import IsAdmin, IsAssignor
 
 
@@ -12,6 +12,8 @@ class AssignorUploadedDocumentStatusView(APIView):
     permissions.IsAuthenticated, (IsAdmin | IsAssignor)
   )
     def get(self, request, cnpj):
+        if not cnpj:
+            return Response({"detail": "Assignor CNPJ is required."}, status=status.HTTP_400_BAD_REQUEST)
         try:
             files = (
                 AssignorS3File.objects.filter(
@@ -21,13 +23,13 @@ class AssignorUploadedDocumentStatusView(APIView):
                 .values('type', 'status', 'category')
                 .order_by('-updated_at')
             )
-        except Assignor.DoesNotExist:
-            return Response({"details": "Assignal not found"}, status=status.HTTP_404_NOT_FOUND)
         except Exception as e:
             return Response(
                 {'error': str(e)},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+        if not files:
+            return Response({"details": "Assignor files not found"}, status=status.HTTP_404_NOT_FOUND)
         revenue = self.get_revenue_type(
             files, AssignorDocumentCategory.REVENUE)
         operating_license = self.get_operating_license_status(
@@ -72,7 +74,7 @@ class AssignorUploadedDocumentStatusView(APIView):
         for file in files:
             if file["type"] in revenue_types:
                 return {
-                    "is_revenue_uploaded": True,
+                    "is_revenue_uploaded": file['status'] != AssignorDocumentStatus.REPROVED and file['status'] != AssignorDocumentStatus.REVIEW,
                     "is_revenue_approved": self.get_file_by_category_approved(files, category_type)
                 }
         return {
@@ -87,7 +89,7 @@ class AssignorUploadedDocumentStatusView(APIView):
         for file in files:
             if file["type"] in revenue_types:
                 return {
-                    "is_operating_license_uploaded": True,
+                    "is_operating_license_uploaded": file['status'] != AssignorDocumentStatus.REPROVED and file['status'] != AssignorDocumentStatus.REVIEW,
                     "is_operating_license_approved": self.get_file_by_category_approved(files, category_type)
                 }
         return {
@@ -113,8 +115,10 @@ class AssignorUploadedDocumentStatusView(APIView):
         ))
 
         if business_address:
+            is_uploaded = (business_address[0]['status'] != AssignorDocumentStatus.REPROVED and business_address[0]['status'] != AssignorDocumentStatus.REVIEW) and (partner_address[0]['status'] != AssignorDocumentStatus.REPROVED and partner_address[0]['status'] != AssignorDocumentStatus.REVIEW)
+
             return {
-                "is_address_proof_uploaded": True,
+                "is_address_proof_uploaded": is_uploaded,
                 "is_address_proof_approved": self.get_is_file_approved(business_address) and self.get_is_file_approved(partner_address)
             }
         return {
@@ -133,7 +137,7 @@ class AssignorUploadedDocumentStatusView(APIView):
         for file in files:
             if file["type"] in revenue_types:
                 return {
-                    "is_council_card_uploaded": True,
+                    "is_council_card_uploaded": file['status'] != AssignorDocumentStatus.REPROVED and file['status'] != AssignorDocumentStatus.REVIEW,
                     "is_council_card_approved": self.get_file_by_category_approved(files, category_type)
                 }
         return {
@@ -149,7 +153,7 @@ class AssignorUploadedDocumentStatusView(APIView):
 
         if partner_passport:
             return {
-                "is_photo_documents_uploaded": True,
+                "is_photo_documents_uploaded": partner_passport[0]["status"] != AssignorDocumentStatus.REPROVED and partner_passport[0]["status"] != AssignorDocumentStatus.REVIEW,
                 "is_photo_documents_approved": self.get_file_by_category_approved(files, category_type)
             }
 
@@ -160,7 +164,7 @@ class AssignorUploadedDocumentStatusView(APIView):
 
         if partner_cnh:
             return {
-                "is_photo_documents_uploaded": True,
+                "is_photo_documents_uploaded": partner_cnh[0]["status"] != AssignorDocumentStatus.REPROVED and partner_cnh[0]["status"] != AssignorDocumentStatus.REVIEW,
                 "is_photo_documents_approved": self.get_file_by_category_approved(files, category_type)
             }
 
@@ -181,8 +185,11 @@ class AssignorUploadedDocumentStatusView(APIView):
         ))
 
         if partner_back_rg:
+
+            is_uploaded = (partner_front_rg[0]['status'] != AssignorDocumentStatus.REPROVED and partner_front_rg[0]['status'] != AssignorDocumentStatus.REVIEW) and (partner_back_rg[0]['status'] != AssignorDocumentStatus.REPROVED and partner_back_rg[0]['status'] != AssignorDocumentStatus.REVIEW)
+
             return {
-                "is_photo_documents_uploaded": True,
+                "is_photo_documents_uploaded": is_uploaded,
                 "is_photo_documents_approved": self.get_is_file_approved(partner_back_rg) and self.get_is_file_approved(partner_front_rg)
             }
         return {
@@ -199,7 +206,7 @@ class AssignorUploadedDocumentStatusView(APIView):
         for file in files:
             if file["type"] in revenue_types:
                 return {
-                    "is_bank_details_uploaded": True,
+                    "is_bank_details_uploaded": file['status'] != AssignorDocumentStatus.REPROVED and file['status'] != AssignorDocumentStatus.REVIEW,
                     "is_bank_details_approved": self.get_file_by_category_approved(files, category_type)
                 }
         return {
@@ -211,20 +218,20 @@ class AssignorUploadedDocumentStatusView(APIView):
         if not files:
             return False
         for file in files:
-            if file["status"] != "APPROVED":
+            if file["status"] != AssignorDocumentStatus.APPROVED:
                 return False
         return True
 
     def get_is_file_approved(self, files):
         filtered_items = list(filter(
-            lambda x: x["status"] == "APPROVED",
+            lambda x: x["status"] == AssignorDocumentStatus.APPROVED,
             files
         ))
         return bool(filtered_items)
     
     def get_file_by_category_approved(self, files, category_type):
         filtered_items = list(filter(
-            lambda x: x["status"] == "APPROVED" and x["category"] == category_type,
+            lambda x: x["status"] == AssignorDocumentStatus.APPROVED and x["category"] == category_type,
             files
         ))
         return bool(filtered_items)

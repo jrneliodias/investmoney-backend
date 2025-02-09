@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from file_manager.models import S3File
 from file_manager.serializers import S3FileSerializer, S3FileUpdateSerializer
 from rest_framework.views import APIView
-from authentication.permissions import IsAdmin, IsDrawee
+from authentication.permissions import IsAdmin, IsDrawee, IsAssignor
 from drawee.models import Drawee
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
@@ -147,7 +147,7 @@ class FileListView(generics.ListAPIView):
     queryset = S3File.objects.all()
     serializer_class = S3FileSerializer
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee)
+                          IsAdmin | IsDrawee | IsAssignor)
 
     def get_queryset(self):
         user = self.request.user
@@ -170,7 +170,7 @@ class ExtractFileKeyView(APIView):
 
 class FileDownloadView(ExtractFileKeyView):
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee)
+                          IsAdmin | IsDrawee | IsAssignor)
 
     def get(self, request, id):
         try:
