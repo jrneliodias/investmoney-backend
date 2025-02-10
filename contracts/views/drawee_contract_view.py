@@ -14,6 +14,7 @@ from contracts.filters.drawee_contracts_filter import DraweeContractFilter
 class DraweeContractListCreateView(generics.ListCreateAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
     serializer_class = DraweeContractSerializer
+    pagination_class = CustomPagination
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee)
     filter_backends = [DjangoFilterBackend]
