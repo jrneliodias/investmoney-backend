@@ -2,6 +2,7 @@ from rest_framework import serializers
 from drawee.models import Drawee
 from assignor.models import Assignor
 from contracts.models import DraweeSelfieContract, DraweeContract, DraweeSimulation
+from utils.enums.drawee_contract_status import DraweeContractStatus
 
 class DraweeContractSerializer(serializers.ModelSerializer):
     drawee = serializers.PrimaryKeyRelatedField(
@@ -17,8 +18,9 @@ class DraweeContractSerializer(serializers.ModelSerializer):
     installment_number = serializers.IntegerField()
     installment_value = serializers.DecimalField(max_digits=10, decimal_places=2)
     due_day = serializers.IntegerField()
+    status = serializers.ChoiceField(choices=DraweeContractStatus.choices(), default=DraweeContractStatus.PENDING)
 
     class Meta:
         model = DraweeContract
-        fields = ['drawee', 'assignor', 'drawee_simulation', 'drawee_selfie_contract', 'total_amount', 'downpayment', 'installment_number', 'installment_value', 'due_day']
+        fields = [ 'id', 'drawee', 'assignor', 'drawee_simulation', 'drawee_selfie_contract', 'total_amount', 'downpayment', 'installment_number', 'installment_value', 'due_day', 'status']
         read_only_fields = ['created_at', 'updated_at', 'is_deleted']

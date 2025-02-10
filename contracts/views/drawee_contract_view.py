@@ -1,23 +1,41 @@
 from rest_framework import generics, permissions
 from contracts.models import DraweeContract
+from drawee.models import Drawee
 from contracts.serializers.drawee_contract_serializer import DraweeContractSerializer 
 from authentication.permissions import IsAdmin, IsDrawee, IsAssignor
 from rest_framework.exceptions import NotFound
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from utils.pagination import CustomPagination
 
 class DraweeContractListCreateView(generics.ListCreateAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
     serializer_class = DraweeContractSerializer
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee) 
+                          IsAdmin | IsDrawee)
+    
+    def perform_create(self, serializer):
+        drawee_id = self.request.data.get('drawee')
+        assignor_id = self.request.data.get('assignor')
+
+        if not assignor_id:
+            try:
+                drawee = Drawee.objects.get(id=drawee_id)
+                assignor_id = drawee.assignor_id
+            except Drawee.DoesNotExist:
+                return Response(
+                    {"error": "Drawee não encontrado."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+        serializer.save(assignor_id=assignor_id)
     
 class DraweeContractRetrieveView(generics.ListAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
     serializer_class = DraweeContractSerializer
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee) 
+    pagination_class = CustomPagination
     lookup_field = 'drawee_id'
 
     def get_queryset(self):
