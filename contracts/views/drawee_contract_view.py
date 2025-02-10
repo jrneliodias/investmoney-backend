@@ -8,12 +8,16 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from utils.pagination import CustomPagination
+from django_filters.rest_framework import DjangoFilterBackend
+from contracts.filters.drawee_contracts_filter import DraweeContractFilter
 
 class DraweeContractListCreateView(generics.ListCreateAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
     serializer_class = DraweeContractSerializer
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee)
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = DraweeContractFilter
     
     def perform_create(self, serializer):
         drawee_id = self.request.data.get('drawee')
