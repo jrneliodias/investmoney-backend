@@ -41,13 +41,17 @@ class CobexpressCharge(models.Model):
         ('2', _('CNPJ')),
     ]
 
-    STATUS_CHOICES = [
-        ('0', _('Pendente')),
-        ('1', _('Pago')),
-        ('2', _('Cancelado')),
-        ('3', _('Boleto Bloqueado')),
-        ('4', _('Boleto Baixado')),
-    ]
+    STATUS_CHOICES = (
+        ('-99', 'Serviço indisponível no momento. Tente novamente mais tarde.'),
+        ('-11', 'Verifique todas as informações enviadas, segundo a documentação'),
+        ('-10', 'Assinatura Inválida'),
+        ('-4', 'Não é possível incluir títulos para conta/carteira selecionada.'),
+        ('-3', 'Convênio não encontrado'),
+        ('-2', 'Convênio inativo'),
+        ('-1', 'Convênio indisponível'),
+        ('0', 'Entrada confirmada'),
+        ('1', 'Entrada rejeitada'),
+    )
 
     status = models.CharField(
         max_length=15,
@@ -288,15 +292,17 @@ class CobexpressCharge(models.Model):
     )
 
     status_retorno = models.CharField(
-        max_length=2,
+        max_length=10,
         null=True,
-        verbose_name=_('Status Retorno')
+        verbose_name=_('Status Retorno'),
+        choices=STATUS_CHOICES
     )
     descricao = models.CharField(
         max_length=100,
         null=True,
         verbose_name=_('Descrição')
     )
+
     linha_digitavel = models.CharField(
         max_length=100,
         null=True,
