@@ -66,6 +66,21 @@ class DraweeSelfieContractUploadView(generics.CreateAPIView):
         file_name = re.sub(r'[^\w\-_\.]', '_', file_name.strip())
         return f"drawee_selfie_uploads/{drawee_id}/{file_name}"
     
+class DraweeSelfieContractListView(generics.ListAPIView):
+    queryset = DraweeSelfieContract.objects.all()
+    serializer_class = DraweeSelfieContractSerializer
+
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsDrawee)
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_superuser or user.groups.filter(name='admin').exists():
+            return DraweeSelfieContract.objects.filter(is_deleted=False)
+        if user.groups.filter(name='assignor').exists():
+            return DraweeSelfieContract.objects.filter(assignor__user=user).filter(is_deleted=False)
+        return DraweeSelfieContract.objects.none()
+    
 class ExtractFileKeyView(APIView):
     def extract_file_key(self, file_url):
         parsed_url = urlparse(file_url)
