@@ -29,7 +29,7 @@ class CreateInstallmentChargeView(APIView):
         try:
             # Get assignor and drawee
 
-            assignor, drawee = user_service.get_assignor_and_drawee(
+            assignor, drawee, contract = user_service.get_assignor_and_drawee(
                 request.user,
                 request.data
             )
@@ -38,7 +38,8 @@ class CreateInstallmentChargeView(APIView):
             charges = charge_creation_service.create_installment_charges(
                 request.data,
                 assignor,
-                drawee
+                drawee,
+                contract
             )
 
             # Serialize and return response

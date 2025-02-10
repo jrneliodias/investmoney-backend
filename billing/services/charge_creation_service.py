@@ -2,6 +2,9 @@ from decimal import Decimal
 from typing import List, Dict, Any
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from assignor.models import Assignor
+from drawee.models import Drawee
+from contracts.models import DraweeContract
 from billing.models import CobexpressCharge
 from billing.services.cobexpress_service import CobexpressService
 from billing.services.installment_service import InstallmentService
@@ -18,8 +21,9 @@ class ChargeCreationService:
     def create_installment_charges(
         self,
         request_data: Dict[str, Any],
-        assignor: Any,
-        drawee: Any
+        assignor: Assignor,
+        drawee: Drawee,
+        contract: DraweeContract
     ) -> List[CobexpressCharge]:
         """Create multiple charges based on installment configuration"""
 
@@ -48,7 +52,8 @@ class ChargeCreationService:
             installment_value,
             due_dates,
             assignor,
-            drawee
+            drawee,
+            contract
         )
 
     def _validate_due_date(self, request_data: Dict[str, Any]) -> date:
@@ -90,10 +95,12 @@ class ChargeCreationService:
         request_data: Dict[str, Any],
         installment_value: Decimal,
         due_dates: List[date],
-        assignor: Any,
-        drawee: Any
+        assignor: Assignor,
+        drawee: Drawee,
+        contract: DraweeContract
     ) -> List[CobexpressCharge]:
         """Create individual charges for each installment"""
+
         charges = []
 
         for i, due_date in enumerate(due_dates):
@@ -107,7 +114,8 @@ class ChargeCreationService:
             charge = self.cobexpress_service.create_charge(
                 charge_data,
                 assignor=assignor,
-                drawee=drawee
+                drawee=drawee,
+                contract=contract
             )
             charges.append(charge)
 

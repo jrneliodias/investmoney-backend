@@ -1,4 +1,3 @@
-from django.forms import ValidationError
 import jwt
 import time
 from app.settings import COBEXPRESS_ACCOUNT_ACCESS_KEY, COBEXPRESS_GENERAL_ACCESS_KEY, COBEXPRESS_HOMOLOG_URL_SEND_BANK_SLIP
@@ -6,6 +5,10 @@ import requests
 from rest_framework import serializers
 from billing.models.cobexpress_charge import CobexpressCharge
 from ..serializers.cobexpress_serializer import CobexpressResponseSerializer
+from typing import Dict, Any
+from assignor.models import Assignor
+from drawee.models import Drawee
+from contracts.models import DraweeContract
 
 
 class CobexpressService:
@@ -41,21 +44,27 @@ class CobexpressService:
 
         return token
 
-    def create_charge(self, charge_data, assignor, drawee):
+    def create_charge(
+        self,
+        charge_data: Dict[str, Any],
+        assignor: Assignor,
+        drawee: Drawee,
+        contract: DraweeContract
+
+    ):
         """Create a charge in CobExpress and save to database"""
         try:
             # Generate token
+
             token = self.generate_token()
 
             # Create initial charge instance
             charge = CobexpressCharge.objects.create(
                 assignor=assignor,
                 drawee=drawee,
+                contract=contract,
                 **charge_data
             )
-
-            assignor_id = charge_data.pop('assignor_id')
-            drawee_id = charge_data.pop('drawee_id')
 
             # Prepare payload for CobExpress
             payload = {
