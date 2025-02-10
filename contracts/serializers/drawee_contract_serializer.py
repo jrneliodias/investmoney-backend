@@ -3,12 +3,12 @@ from drawee.models import Drawee
 from assignor.models import Assignor
 from contracts.models import DraweeSelfieContract, DraweeContract, DraweeSimulation
 from utils.enums.drawee_contract_status import DraweeContractStatus
+from assignor.serializers.assignor_serializer import AssignorSerializer
+from drawee.serializers.drawee_serializer import DraweeSerializer
 
 class DraweeContractSerializer(serializers.ModelSerializer):
-    drawee = serializers.PrimaryKeyRelatedField(
-        queryset=Drawee.objects.all(), required=False, allow_null=True)
-    assignor = serializers.PrimaryKeyRelatedField(
-        queryset=Assignor.objects.all(), required=False, allow_null=True)
+    drawee = DraweeSerializer(required=False, allow_null=True)
+    assignor = AssignorSerializer(required=False, allow_null=True)
     drawee_simulation = serializers.PrimaryKeyRelatedField(
         queryset=DraweeSimulation.objects.all(), required=False, allow_null=True)
     drawee_selfie_contract = serializers.PrimaryKeyRelatedField(
