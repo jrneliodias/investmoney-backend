@@ -17,4 +17,9 @@ urlpatterns = [
         CreateInstallmentChargeView.as_view(),
         name='create-installment-charge'
     ),
+    path(
+        'billing/cobexpress/installment-charges/',
+        DraweeInstallmentChargeListView.as_view(),
+        name='list-installment-charges'
+    ),
 ]

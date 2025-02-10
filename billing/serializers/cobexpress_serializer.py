@@ -98,52 +98,12 @@ class CobexpressChargeSerializer(serializers.ModelSerializer):
             'linha_digitavel',
             'codigo_barras',
             'id_boleto',
-
+            'sequencial',
+            'id',
             # Audit Fields
             'created_at',
             'updated_at'
         ]
-
-    def to_representation(self, instance):
-        """
-        Transform the model instance into API representation
-        """
-        data = super().to_representation(instance)
-
-        # Add related data
-        data['assignor'] = {
-            'id': instance.assignor.id,
-            'name': instance.assignor.fantasy_name
-        }
-        data['drawee'] = {
-            'id': instance.drawee.id,
-            'name': instance.drawee.person.full_name
-        }
-
-        # Format decimal values
-        decimal_fields = [
-            'valor_documento',
-            'percentual_juros',
-            'valor_juros',
-            'percentual_multa',
-            'valor_desconto_1',
-            'valor_abatimento'
-        ]
-        for field in decimal_fields:
-            if data.get(field):
-                data[field] = f"{float(data[field]):.2f}"
-
-        # Format dates
-        date_fields = [
-            'data_emissao',
-            'data_vencimento',
-            'data_limite_desconto_1'
-        ]
-        for field in date_fields:
-            if data.get(field):
-                data[field] = data[field]  # Already in YYYY-MM-DD format
-
-        return data
 
     def validate(self, data):
         """
@@ -199,7 +159,7 @@ class CobexpressChargeSerializer(serializers.ModelSerializer):
         )
         if address_length > 40:
             raise serializers.ValidationError(
-                _('O comprimento total do endereço não pode exceder 40 caracteres')
+                _('O comprimento total do endereço logradouro + numero + complemento não pode exceder 40 caracteres')
             )
 
         # Validate CPF/CNPJ length based on tipo_inscricao_pagador

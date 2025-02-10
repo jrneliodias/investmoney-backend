@@ -2,8 +2,9 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
-from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
+from authentication.permissions import IsAdmin
 from drf_yasg.utils import swagger_auto_schema
+
 
 from billing.services.charge_creation_service import ChargeCreationService
 from billing.services.user_service import UserService
@@ -12,7 +13,7 @@ from django.core.exceptions import ValidationError
 
 
 class CreateInstallmentChargeView(APIView):
-    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor | IsDrawee)
+    permission_classes = (IsAuthenticated, IsAdmin)
 
     @swagger_auto_schema(
         request_body=CobexpressChargeSerializer,
