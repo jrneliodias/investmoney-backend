@@ -1,13 +1,15 @@
 from django.urls import path
 from contracts.views.simulations_view import SimulationRetrieveView
-from contracts.views.drawee_simulation_view import DraweeSimulationView, DraweeSimulationDetailView
+from contracts.views.drawee_simulation_view import DraweeSimulationView, DraweeSimulationDetailView, DraweeSimulationDestroyView
 from contracts.views.drawee_installments_view import DraweeSimulationInstallmentView
 from contracts.views.drawee_selfie_contract_view import DraweeSelfieContractUploadView, DraweeSelfieContractDownloadView, DraweeSelfieContractDeleteView, DraweeSelfieContractListView, DraweeSelfieContractUpdateView
 from contracts.views.drawee_contract_view import DraweeContractListCreateView, DraweeContractRetrieveView, DraweeContractDestroyView,DraweeContractUpdateView
+
 urlpatterns = [
     path('contract/simulations-available/cpf/<str:cpf>/', SimulationRetrieveView.as_view() , name='simulation-retrieve'),
     path('contract/drawee-simulations/', DraweeSimulationView.as_view(), name='drawee-simulation'),
     path('contract/drawee-simulations/<int:drawee_id>/', DraweeSimulationDetailView.as_view(), name='drawee-simulation-detail'),
+    path('contract/drawee-simulations/delete/<int:id>/', DraweeSimulationDestroyView.as_view(), name='drawee-simulation-delete'),
     path('contract/simulations/send-installments/', DraweeSimulationInstallmentView.as_view(), name='drawee-installments'),
     path('contract/drawee-contract-selfie/upload/', DraweeSelfieContractUploadView.as_view(), name='drawee-selfie-contract'),
     path('contract/drawee-contract-selfie/download/<int:id>/', DraweeSelfieContractDownloadView.as_view(), name='drawee-selfie-contract-download'),
