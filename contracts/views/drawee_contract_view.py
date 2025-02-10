@@ -6,6 +6,7 @@ from rest_framework.exceptions import NotFound
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from utils.pagination import CustomPagination
 
 class DraweeContractListCreateView(generics.ListCreateAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
@@ -18,6 +19,7 @@ class DraweeContractRetrieveView(generics.ListAPIView):
     serializer_class = DraweeContractSerializer
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee) 
+    pagination_class = CustomPagination
     lookup_field = 'drawee_id'
 
     def get_queryset(self):
