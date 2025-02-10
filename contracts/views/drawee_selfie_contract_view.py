@@ -9,8 +9,11 @@ from django.core.exceptions import ValidationError
 from contracts.serializers.drawee_selfie_contract_serializer import DraweeSelfieContractSerializer
 from drawee.models import Drawee
 import re
+from urllib.parse import urlparse
+from rest_framework.views import APIView
+from django.shortcuts import get_object_or_404
 
-class DraweeSelfieContractView(generics.CreateAPIView):
+class DraweeSelfieContractUploadView(generics.CreateAPIView):
     parser_classes = (MultiPartParser, FormParser)
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee)
@@ -62,3 +65,39 @@ class DraweeSelfieContractView(generics.CreateAPIView):
         drawee_id = self.request.data.get('drawee_id', None)
         file_name = re.sub(r'[^\w\-_\.]', '_', file_name.strip())
         return f"drawee_selfie_uploads/{drawee_id}/{file_name}"
+    
+class ExtractFileKeyView(APIView):
+    def extract_file_key(self, file_url):
+        parsed_url = urlparse(file_url)
+        return parsed_url.path.lstrip('/')
+    
+class DraweeSelfieContractDownloadView(ExtractFileKeyView):
+    permission_classes = (permissions.IsAuthenticated,
+        IsAdmin | IsDrawee)
+    
+    def get(self, request, id):
+        try:
+            s3_file = get_object_or_404(
+                DraweeSelfieContract, id=id, is_deleted=False)
+
+            s3 = boto3.client(
+                's3',
+                aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
+                aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+                region_name=settings.AWS_S3_REGION_NAME
+            )
+
+            presigned_url = s3.generate_presigned_url(
+                'get_object',
+                Params={
+                    'Bucket': settings.AWS_STORAGE_BUCKET_NAME,
+                    'Key': self.extract_file_key(s3_file.file_url)
+                },
+                ExpiresIn=3600
+            )
+            return Response({'file_url': presigned_url}, status=status.HTTP_200_OK)
+        except DraweeSelfieContract.DoesNotExist:
+            return Response({'error': 'File not found'}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
