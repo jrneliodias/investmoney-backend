@@ -8,6 +8,9 @@ class DraweeSimulation(models.Model):
     installment_number = models.IntegerField()
     installment_value = models.DecimalField(max_digits=10, decimal_places=2)
     due_day = models.IntegerField()
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("created at"))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_("updated at"))
+    is_deleted = models.BooleanField(default=False, verbose_name=_('Is deleted?'))
 
     class Meta:
         verbose_name = _('Simulação de sacado')
