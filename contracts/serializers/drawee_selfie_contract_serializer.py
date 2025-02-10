@@ -3,7 +3,7 @@ from drawee.models import Drawee
 from contracts.models.drawee_selfie_contract import DraweeSelfieContract
 
 class DraweeSelfieContractSerializer(serializers.ModelSerializer):
-    file_name = serializers.CharField(required=False, allow_blank=False)
+    file_name = serializers.CharField(required=False, write_only=True)
     file_url = serializers.URLField(required=False, allow_blank=False)
     drawee = serializers.PrimaryKeyRelatedField(
         queryset=Drawee.objects.all(), required=False, allow_null=True)
