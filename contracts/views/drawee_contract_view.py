@@ -1,7 +1,7 @@
 from rest_framework import generics, permissions
 from contracts.models import DraweeContract
 from drawee.models import Drawee
-from contracts.serializers.drawee_contract_serializer import DraweeContractSerializer 
+from contracts.serializers.drawee_contract_serializer import DraweeContractSerializer
 from authentication.permissions import IsAdmin, IsDrawee, IsAssignor
 from rest_framework.exceptions import NotFound
 from rest_framework.views import APIView
@@ -10,6 +10,8 @@ from rest_framework import status
 from utils.pagination import CustomPagination
 from django_filters.rest_framework import DjangoFilterBackend
 from contracts.filters.drawee_contracts_filter import DraweeContractFilter
+from contracts.serializers.drawee_contract_serializer import DraweeContractDetailSerializer
+
 
 class DraweeContractListCreateView(generics.ListCreateAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
@@ -19,7 +21,7 @@ class DraweeContractListCreateView(generics.ListCreateAPIView):
                           IsAdmin | IsDrawee)
     filter_backends = [DjangoFilterBackend]
     filterset_class = DraweeContractFilter
-    
+
     def perform_create(self, serializer):
         drawee_id = self.request.data.get('drawee')
         assignor_id = self.request.data.get('assignor')
@@ -34,12 +36,13 @@ class DraweeContractListCreateView(generics.ListCreateAPIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
         serializer.save(assignor_id=assignor_id)
-    
+
+
 class DraweeContractRetrieveView(generics.ListAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
-    serializer_class = DraweeContractSerializer
+    serializer_class = DraweeContractDetailSerializer
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee) 
+                          IsAdmin | IsDrawee)
     pagination_class = CustomPagination
     lookup_field = 'drawee_id'
 
@@ -49,10 +52,11 @@ class DraweeContractRetrieveView(generics.ListAPIView):
         if not queryset.exists():
             raise NotFound(detail="No simulations found for this drawee_id")
         return queryset
-    
+
+
 class DraweeContractDestroyView(APIView):
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee) 
+                          IsAdmin | IsDrawee)
 
     def get_object(self, id):
         try:
@@ -68,10 +72,12 @@ class DraweeContractDestroyView(APIView):
             {"detail": "Drawee contract marked as deleted."},
             status=status.HTTP_204_NO_CONTENT,
         )
-    
+
+
 class DraweeContractUpdateView(APIView):
     permission_classes = (permissions.IsAuthenticated,
-        IsAdmin | IsDrawee) 
+                          IsAdmin | IsDrawee)
+
     def get_object(self, id):
         try:
             return DraweeContract.objects.get(id=id, is_deleted=False)
@@ -80,7 +86,8 @@ class DraweeContractUpdateView(APIView):
 
     def patch(self, request, id):
         drawee_contract = self.get_object(id)
-        serializer = DraweeContractSerializer(drawee_contract, data=request.data, partial=True)
+        serializer = DraweeContractSerializer(
+            drawee_contract, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)
