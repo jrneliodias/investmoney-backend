@@ -1,0 +1,64 @@
+from rest_framework import generics, permissions
+from contracts.models import DraweeContract
+from contracts.serializers.drawee_contract_serializer import DraweeContractSerializer 
+from authentication.permissions import IsAdmin, IsDrawee, IsAssignor
+from rest_framework.exceptions import NotFound
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+
+class DraweeContractListCreateView(generics.ListCreateAPIView):
+    queryset = DraweeContract.objects.filter(is_deleted=False)
+    serializer_class = DraweeContractSerializer
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsDrawee) 
+    
+class DraweeContractRetrieveView(generics.ListAPIView):
+    queryset = DraweeContract.objects.filter(is_deleted=False)
+    serializer_class = DraweeContractSerializer
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsDrawee) 
+    lookup_field = 'drawee_id'
+
+    def get_queryset(self):
+        drawee_id = self.kwargs.get('drawee_id')
+        queryset = DraweeContract.objects.filter(drawee_id=drawee_id)
+        if not queryset.exists():
+            raise NotFound(detail="No simulations found for this drawee_id")
+        return queryset
+    
+class DraweeContractDestroyView(APIView):
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsDrawee) 
+
+    def get_object(self, id):
+        try:
+            return DraweeContract.objects.get(id=id, is_deleted=False)
+        except DraweeContract.DoesNotExist:
+            raise NotFound(detail="Drawee contract not found.")
+
+    def delete(self, request, id):
+        drawee_contract = self.get_object(id)
+        drawee_contract.is_deleted = True
+        drawee_contract.save()
+        return Response(
+            {"detail": "Drawee contract marked as deleted."},
+            status=status.HTTP_204_NO_CONTENT,
+        )
+    
+class DraweeContractUpdateView(APIView):
+    permission_classes = (permissions.IsAuthenticated,
+        IsAdmin | IsDrawee) 
+    def get_object(self, id):
+        try:
+            return DraweeContract.objects.get(id=id, is_deleted=False)
+        except DraweeContract.DoesNotExist:
+            raise NotFound(detail="Drawee contract not found.")
+
+    def patch(self, request, id):
+        drawee_contract = self.get_object(id)
+        serializer = DraweeContractSerializer(drawee_contract, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

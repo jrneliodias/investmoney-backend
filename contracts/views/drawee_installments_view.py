@@ -22,7 +22,7 @@ class DraweeSimulationInstallmentView(generics.ListCreateAPIView):
             installments = self.get_installments(total_amount)
             response_data = {
                 "installments": installments,
-                "total_amount":  str(Decimal(serializer_data['total_amount']).quantize(Decimal('0.01'))),
+                "total_amount":  str(Decimal(total_amount).quantize(Decimal('0.01'))),
             }
             return Response(response_data, status=status.HTTP_201_CREATED)
         except Exception as e:
