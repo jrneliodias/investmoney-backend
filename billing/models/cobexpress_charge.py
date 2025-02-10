@@ -77,17 +77,24 @@ class CobexpressCharge(models.Model):
         validators=[MinValueValidator(1)]
     )
 
+    contract = models.ForeignKey(
+        'contracts.DraweeContract',
+        on_delete=models.PROTECT,
+        related_name='installment_charges',
+        verbose_name=_('Contrato')
+    )
+
     assignor = models.ForeignKey(
         'assignor.Assignor',
         on_delete=models.PROTECT,
-        related_name='cobexpress_charges',
+        related_name='installment_charges',
         verbose_name=_('Cedente')
 
     )
     drawee = models.ForeignKey(
         'drawee.Drawee',
         on_delete=models.PROTECT,
-        related_name='cobexpress_charges',
+        related_name='installment_charges',
         verbose_name=_('Sacado')
     )
 
