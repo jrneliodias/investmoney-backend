@@ -2,7 +2,7 @@ from django.urls import path
 from contracts.views.simulations_view import SimulationRetrieveView
 from contracts.views.drawee_simulation_view import DraweeSimulationView, DraweeSimulationDetailView
 from contracts.views.drawee_installments_view import DraweeSimulationInstallmentView
-from contracts.views.drawee_selfie_contract_view import DraweeSelfieContractUploadView, DraweeSelfieContractDownloadView
+from contracts.views.drawee_selfie_contract_view import DraweeSelfieContractUploadView, DraweeSelfieContractDownloadView, DraweeSelfieContractDeleteView
 
 
 urlpatterns = [
@@ -12,4 +12,6 @@ urlpatterns = [
     path('contract/simulations/send-installments/', DraweeSimulationInstallmentView.as_view(), name='drawee-installments'),
     path('contract/drawee-selfie-contract/', DraweeSelfieContractUploadView.as_view(), name='drawee-selfie-contract'),
     path('contract/file/download/<int:id>/', DraweeSelfieContractDownloadView.as_view(), name='drawee-selfie-contract-download'),
+    path('contract/file/delete/<int:id>/', DraweeSelfieContractDeleteView.as_view(), name='drawee-selfie-contract-delete'),
+
 ]

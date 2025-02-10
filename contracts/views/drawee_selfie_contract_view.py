@@ -4,7 +4,7 @@ from rest_framework import generics, status, permissions
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from contracts.models import DraweeSelfieContract
-from authentication.permissions import IsAdmin, IsDrawee
+from authentication.permissions import IsAdmin, IsDrawee, IsAssignor
 from django.core.exceptions import ValidationError
 from contracts.serializers.drawee_selfie_contract_serializer import DraweeSelfieContractSerializer
 from drawee.models import Drawee
@@ -100,4 +100,13 @@ class DraweeSelfieContractDownloadView(ExtractFileKeyView):
             return Response({'error': 'File not found'}, status=status.HTTP_404_NOT_FOUND)
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class DraweeSelfieContractDeleteView(APIView):
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsAssignor)
+    def delete(self, request, id):
+        s3_file = get_object_or_404(DraweeSelfieContract, id=id, is_deleted=False)
+        s3_file.is_deleted = True
+        s3_file.save()
+        return Response({'message': 'File marked as deleted successfully.'}, status=status.HTTP_200_OK)
 
