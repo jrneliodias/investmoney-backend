@@ -44,6 +44,6 @@ class InstallmentService:
 
         charge_data['valor_documento'] = str(installment_value)
         charge_data['data_vencimento'] = due_date.strftime('%Y-%m-%d')
-        charge_data['numero_documento'] = f"{charge_data.get('numero_documento', '')}-{installment_number+1}"
+        charge_data['sequencial'] = installment_number + 1
 
         return charge_data

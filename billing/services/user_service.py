@@ -11,7 +11,7 @@ class UserService:
     @staticmethod
     def get_assignor_and_drawee(user: User, request_data: dict) -> Tuple[Any, Any]:
         """Get assignor and drawee based on user group"""
-        if user.groups.filter(name='admin').exists():
+        if user.groups.filter(name='admin').exists() or user.is_superuser:
             return UserService._handle_admin_user(request_data)
         elif user.groups.filter(name='assignor').exists():
             return UserService._handle_assignor_user(user, request_data)

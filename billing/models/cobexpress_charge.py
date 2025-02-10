@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.core.validators import (
@@ -55,7 +56,7 @@ class CobexpressCharge(models.Model):
         default=InstallmentChargeStatus.PENDING.value
     )
 
-    sequential = models.PositiveIntegerField(
+    sequencial = models.PositiveIntegerField(
         default=1,
         verbose_name=_('Sequencial'),
         validators=[MinValueValidator(1)]
@@ -109,7 +110,7 @@ class CobexpressCharge(models.Model):
         max_digits=10,
         decimal_places=2,
         verbose_name=_('Valor do Documento'),
-        validators=[MinValueValidator(0.01)]
+        validators=[MinValueValidator(Decimal("0.01"))]
     )
 
     especie_documento = models.CharField(
@@ -160,7 +161,8 @@ class CobexpressCharge(models.Model):
         null=True,
         blank=True,
         verbose_name=_('Percentual Juros'),
-        validators=[MinValueValidator(0), MaxValueValidator(99.99)]
+        validators=[MinValueValidator(
+            Decimal("0")), MaxValueValidator(Decimal("99.99"))]
     )
 
     valor_juros = models.DecimalField(
@@ -169,7 +171,7 @@ class CobexpressCharge(models.Model):
         null=True,
         blank=True,
         verbose_name=_('Valor Juros'),
-        validators=[MinValueValidator(0)]
+        validators=[MinValueValidator(Decimal("0"))]
     )
 
     percentual_multa = models.DecimalField(
@@ -178,7 +180,8 @@ class CobexpressCharge(models.Model):
         null=True,
         blank=True,
         verbose_name=_('Percentual Multa'),
-        validators=[MinValueValidator(0), MaxValueValidator(99.99)]
+        validators=[MinValueValidator(
+            Decimal("0")), MaxValueValidator(Decimal("99.99"))]
     )
 
     valor_desconto_1 = models.DecimalField(
@@ -187,7 +190,7 @@ class CobexpressCharge(models.Model):
         null=True,
         blank=True,
         verbose_name=_('Valor Desconto 1'),
-        validators=[MinValueValidator(0)]
+        validators=[MinValueValidator(Decimal("0"))]
     )
 
     data_limite_desconto_1 = models.DateField(
@@ -202,7 +205,7 @@ class CobexpressCharge(models.Model):
         null=True,
         blank=True,
         verbose_name=_('Valor Abatimento'),
-        validators=[MinValueValidator(0)]
+        validators=[MinValueValidator(Decimal("0"))]
     )
 
     # Payer Information (Required)

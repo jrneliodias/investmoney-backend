@@ -4,7 +4,7 @@ from billing.models.cobexpress_charge import CobexpressCharge
 
 
 class CobexpressChargeAdmin(admin.ModelAdmin):
-    list_display = ('id', 'assignor', 'drawee', 'numero_documento', 'data_emissao',
+    list_display = ('id', 'sequencial', 'drawee', 'assignor', 'numero_documento', 'data_emissao',
                     'data_vencimento', 'valor_documento', 'status_retorno', 'created_at')
     list_filter = ('assignor', 'status_retorno')
     search_fields = ('assignor__name', 'drawee__name')

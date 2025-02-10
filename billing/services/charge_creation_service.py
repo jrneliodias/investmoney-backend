@@ -25,7 +25,8 @@ class ChargeCreationService:
 
         # Validate and get installment configuration
         num_installments = self._validate_installments(request_data)
-        total_value = Decimal(request_data.get('valor_documento', '0'))
+        total_value = self._validate_total_value(request_data)
+        first_due_date = self._validate_due_date(request_data)
 
         # Calculate installment details
         installment_value = self.installment_service.calculate_installment_value(
@@ -34,9 +35,12 @@ class ChargeCreationService:
         )
 
         due_dates = self.installment_service.generate_due_dates(
-            timezone.now().date(),
+            first_due_date,
             num_installments
         )
+
+        request_data_without_installment_number = request_data.pop(
+            'numero_parcelas')
 
         # Create charges
         return self._create_charges(
@@ -47,12 +51,38 @@ class ChargeCreationService:
             drawee
         )
 
+    def _validate_due_date(self, request_data: Dict[str, Any]) -> date:
+        """Validate due date from request data"""
+        try:
+            due_date = request_data.get('data_vencimento', '')
+            if not due_date:
+                raise ValidationError(
+                    "Data de vencimento é obrigatório")
+            due_date = date.fromisoformat(due_date)
+        except TypeError:
+            raise ValidationError(
+                "Data de vencimento deve ser uma data válida")
+
+        if due_date <= timezone.now().date():
+            raise ValidationError(
+                "Data de vencimento deve ser maior que a data atual")
+
+        return due_date
+
+    def _validate_total_value(self, request_data: Dict[str, Any]) -> Decimal:
+        """Validate total value from request data"""
+        total_value = Decimal(request_data.get('valor_documento', '0'))
+        if total_value <= 0:
+            raise ValidationError(
+                "Total value is required and must be greater than 0")
+        return total_value
+
     def _validate_installments(self, request_data: Dict[str, Any]) -> int:
         """Validate installment number from request data"""
-        num_installments = int(request_data.get('num_installments', 0))
+        num_installments = int(request_data.get('numero_parcelas', 0))
         if num_installments <= 0:
             raise ValidationError(
-                "Number of installments is required and must be greater than 0")
+                "numero_parcelas é obrigatório e deve ser maior que 0")
         return num_installments
 
     def _create_charges(

@@ -4,11 +4,10 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from drf_yasg.utils import swagger_auto_schema
-from decimal import Decimal
-from dateutil.relativedelta import relativedelta
-from django.utils import timezone
-from ..services.cobexpress_service import CobexpressService
-from ..serializers import CobexpressChargeSerializer
+
+from billing.services.charge_creation_service import ChargeCreationService
+from billing.services.user_service import UserService
+from billing.serializers import CobexpressChargeSerializer
 from django.core.exceptions import ValidationError
 
 
@@ -24,15 +23,19 @@ class CreateInstallmentChargeView(APIView):
         }
     )
     def post(self, request):
+        user_service = UserService()
+        charge_creation_service = ChargeCreationService()
+
         try:
             # Get assignor and drawee
-            assignor, drawee = self.user_service.get_assignor_and_drawee(
+
+            assignor, drawee = user_service.get_assignor_and_drawee(
                 request.user,
                 request.data
             )
 
             # Create installment charges
-            charges = self.charge_service.create_installment_charges(
+            charges = charge_creation_service.create_installment_charges(
                 request.data,
                 assignor,
                 drawee
@@ -49,7 +52,7 @@ class CreateInstallmentChargeView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
             return Response(
-                {'detail': {'error': str(e)}},
+                {'detail': {'error': e.message}},
                 status=status.HTTP_400_BAD_REQUEST
             )
         except Exception as e:
