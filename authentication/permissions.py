@@ -177,7 +177,6 @@ class IsDrawee(permissions.BasePermission):
             'FileUploadView',
             'FileListView',
             'FileDownloadView',
-            'FileSoftDeleteView',
             'DraweeFilesDownloadView',
             'ResendSmsVerificationCodeMessageView',
             'DraweeSimulationView',
@@ -187,6 +186,12 @@ class IsDrawee(permissions.BasePermission):
             return True
 
         if viewName in ['DraweeSimulationInstallmentView', 'DraweeSimulationDetailView', 'DraweeSimulationView'] and request.method not in ['DELETE']:
+            return True
+
+        if viewName in ['DraweeContractListCreateView', 'DraweeContractRetrieveView', 'DraweeContractUpdateView'] and request.method not in ['DELETE']:
+            return True
+
+        if viewName in ['DraweeSelfieContractUploadView', 'DraweeSelfieContractListView', 'DraweeSelfieContractUpdateView'] and request.method not in ['DELETE']:
             return True
 
         return request.method in permissions.SAFE_METHODS
