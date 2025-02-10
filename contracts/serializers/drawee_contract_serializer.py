@@ -20,5 +20,5 @@ class DraweeContractSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = DraweeContract
-        fields = ['drawee', 'assignor', 'drawee_selfie_contract', 'total_amount', 'downpayment', 'installment_number', 'installment_value', 'due_day']
+        fields = ['drawee', 'assignor', 'drawee_simulation', 'drawee_selfie_contract', 'total_amount', 'downpayment', 'installment_number', 'installment_value', 'due_day']
         read_only_fields = ['created_at', 'updated_at', 'is_deleted']
