@@ -9,6 +9,8 @@ from django.core.validators import (
     EmailValidator
 )
 
+from utils.enums.installment_charge_status import InstallmentChargeStatus
+
 
 class CobexpressCharge(models.Model):
     REMITTANCE_CHOICES = [
@@ -38,11 +40,33 @@ class CobexpressCharge(models.Model):
         ('2', _('CNPJ')),
     ]
 
+    STATUS_CHOICES = [
+        ('0', _('Pendente')),
+        ('1', _('Pago')),
+        ('2', _('Cancelado')),
+        ('3', _('Boleto Bloqueado')),
+        ('4', _('Boleto Baixado')),
+    ]
+
+    status = models.CharField(
+        max_length=15,
+        choices=InstallmentChargeStatus.choices(),
+        verbose_name=_('Status'),
+        default=InstallmentChargeStatus.PENDING.value
+    )
+
+    sequential = models.PositiveIntegerField(
+        default=1,
+        verbose_name=_('Sequencial'),
+        validators=[MinValueValidator(1)]
+    )
+
     assignor = models.ForeignKey(
         'assignor.Assignor',
         on_delete=models.PROTECT,
         related_name='cobexpress_charges',
         verbose_name=_('Cedente')
+
     )
     drawee = models.ForeignKey(
         'drawee.Drawee',
