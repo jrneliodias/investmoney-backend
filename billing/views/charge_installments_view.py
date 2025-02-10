@@ -1,0 +1,59 @@
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
+from drf_yasg.utils import swagger_auto_schema
+from decimal import Decimal
+from dateutil.relativedelta import relativedelta
+from django.utils import timezone
+from ..services.cobexpress_service import CobexpressService
+from ..serializers import CobexpressChargeSerializer
+from django.core.exceptions import ValidationError
+
+
+class CreateInstallmentChargeView(APIView):
+    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor | IsDrawee)
+
+    @swagger_auto_schema(
+        request_body=CobexpressChargeSerializer,
+        responses={
+            200: CobexpressChargeSerializer(many=True),
+            400: "Bad Request",
+            404: "Not Found"
+        }
+    )
+    def post(self, request):
+        try:
+            # Get assignor and drawee
+            assignor, drawee = self.user_service.get_assignor_and_drawee(
+                request.user,
+                request.data
+            )
+
+            # Create installment charges
+            charges = self.charge_service.create_installment_charges(
+                request.data,
+                assignor,
+                drawee
+            )
+
+            # Serialize and return response
+            serializer = CobexpressChargeSerializer(charges, many=True)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+
+        except ValidationError as e:
+            if hasattr(e, 'detail'):
+                return Response(
+                    {'detail': e.detail},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            return Response(
+                {'detail': {'error': str(e)}},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        except Exception as e:
+            return Response(
+                {'detail': str(e)},
+                status=status.HTTP_400_BAD_REQUEST
+            )

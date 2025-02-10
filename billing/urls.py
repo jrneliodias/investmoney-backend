@@ -1,6 +1,5 @@
 from django.urls import path
-from .views.cobexpress_view import GenerateCobexpressTokenView
-from .views.charge_view import CreateChargeView
+from billing.views import *
 
 urlpatterns = [
     path(
@@ -12,5 +11,10 @@ urlpatterns = [
         'billing/cobexpress/create-charge-manually/',
         CreateChargeView.as_view(),
         name='cobexpress-create-charge'
+    ),
+    path(
+        'billing/cobexpress/create-installment-charge/',
+        CreateInstallmentChargeView.as_view(),
+        name='create-installment-charge'
     ),
 ]

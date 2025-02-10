@@ -2,7 +2,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
-from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
+from authentication.permissions import IsAdmin
 from drawee.models import Drawee
 from assignor.models import Assignor
 from billing.serializers import CobexpressChargeSerializer
@@ -15,7 +15,7 @@ from rest_framework import serializers
 
 
 class CreateChargeView(APIView):
-    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor | IsDrawee)
+    permission_classes = (IsAuthenticated, IsAdmin)
 
     @swagger_auto_schema(**create_charge_schema)
     def post(self, request):

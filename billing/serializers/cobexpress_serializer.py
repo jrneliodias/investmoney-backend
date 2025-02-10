@@ -4,6 +4,7 @@ from django.utils.translation import gettext_lazy as _
 from billing.models.cobexpress_charge import CobexpressCharge
 from assignor.models import Assignor
 from drawee.models import Drawee
+from decimal import Decimal
 
 
 class CobexpressChargeSerializer(serializers.ModelSerializer):
@@ -14,6 +15,29 @@ class CobexpressChargeSerializer(serializers.ModelSerializer):
     drawee = serializers.PrimaryKeyRelatedField(
         queryset=Drawee.objects.all(),
         write_only=True
+    )
+
+    valor_documento = serializers.DecimalField(
+        max_digits=15,
+        decimal_places=2,
+        min_value=Decimal('0.01'),
+        max_value=Decimal('999999999.99')
+    )
+
+    valor_juros = serializers.DecimalField(
+        max_digits=15,
+        decimal_places=2,
+        min_value=Decimal('0.00'),
+        max_value=Decimal('999999999.99'),
+        required=False
+    )
+
+    valor_desconto_1 = serializers.DecimalField(
+        max_digits=15,
+        decimal_places=2,
+        min_value=Decimal('0.00'),
+        max_value=Decimal('999999999.99'),
+        required=False
     )
 
     class Meta:
