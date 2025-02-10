@@ -4,13 +4,14 @@ from contracts.serializers.drawee_simulation_serializer import DraweeSimulationS
 from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from contracts.models import DraweeSimulation
 from rest_framework.exceptions import NotFound
+from rest_framework.views import APIView
 
 class DraweeSimulationView(generics.ListCreateAPIView):
   permission_classes = (
     permissions.IsAuthenticated, (IsAdmin | IsAssignor | IsDrawee)
   )
   serializer_class = DraweeSimulationSerializer
-  queryset = DraweeSimulation.objects.all()
+  queryset = DraweeSimulation.objects.filter(is_deleted=False).order_by('-updated_at')
 
   def post(self, request):
     serializer = DraweeSimulationSerializer(data=request.data)
@@ -36,3 +37,22 @@ class DraweeSimulationDetailView(generics.ListAPIView):
     if not queryset.exists():
       raise NotFound(detail="No simulations found for this drawee_id")
     return queryset
+
+class DraweeSimulationDestroyView(APIView):
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsDrawee) 
+
+    def get_object(self, id):
+        try:
+            return DraweeSimulation.objects.get(id=id, is_deleted=False)
+        except DraweeSimulation.DoesNotExist:
+            raise NotFound(detail="Drawee simulation not found.")
+
+    def delete(self, request, id):
+        drawee_simulation = self.get_object(id)
+        drawee_simulation.is_deleted = True
+        drawee_simulation.save()
+        return Response(
+            {"detail": "Drawee simulation marked as deleted."},
+            status=status.HTTP_204_NO_CONTENT,
+        )
