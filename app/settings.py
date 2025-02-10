@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'assignor',
     'django_seed',
     'file_manager',
+    'billing',
     'contracts',
 ]
 
@@ -153,6 +154,15 @@ SENDGRID_API_KEY = os.getenv('SENDGRID_API_KEY')
 SENDGRID_FROM_EMAIL = os.getenv('SENDGRID_FROM_EMAIL')
 
 INVESTMONEY_LOGO_BLACK_PNG_URL = os.getenv('INVESTMONEY_LOGO_BLACK_PNG_URL')
+
+COBEXPRESS_ACCOUNT_ACCESS_KEY = os.getenv('COBEXPRESS_ACCOUNT_ACCESS_KEY')
+COBEXPRESS_GENERAL_ACCESS_KEY = os.getenv('COBEXPRESS_GENERAL_ACCESS_KEY')
+
+COBEXPRESS_HOMOLOG_URL_SEND_BANK_SLIP = os.getenv(
+    'COBEXPRESS_HOMOLOG_URL_SEND_BANK_SLIP')
+COBEXPRESS_HOMOLOG_URL_GET_BANK_SLIP = os.getenv(
+    'COBEXPRESS_HOMOLOG_URL_GET_BANK_SLIP')
+
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators

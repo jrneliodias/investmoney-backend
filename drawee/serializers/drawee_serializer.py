@@ -77,3 +77,13 @@ class DraweeSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def create(self, validated_data):
         return Drawee.objects.create(**validated_data)
+
+
+class DraweePersonDetailSerializer(serializers.ModelSerializer):
+    person = PersonSerializer()
+
+    class Meta:
+        model = Drawee
+        fields = ['id', 'person', 'assignor',
+                  'status', 'history_summary', 'user']
+        read_only_fields = ['created_at', 'updated_at']

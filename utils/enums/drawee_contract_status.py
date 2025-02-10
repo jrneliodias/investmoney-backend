@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class DraweeContractStatus(str, Enum):
     PENDING = 'PENDING'
     APPROVED = 'APPROVED'
@@ -18,9 +19,10 @@ class DraweeContractStatus(str, Enum):
             'REVIEW': 'Análise'
         }
         return display_names.get(self.value)
-    
-class DraweeSelfieContractType(str, Enum):
-    DRAWEE_SELFIE_CONTRACT = 'DRAWEE_SELFIE_CONTRACT'
+
+
+class DraweeContractSelfieType(str, Enum):
+    DRAWEE_CONTRACT_SELFIE = 'DRAWEE_CONTRACT_SELFIE'
 
     @classmethod
     def choices(cls):
@@ -28,7 +30,6 @@ class DraweeSelfieContractType(str, Enum):
 
     def get_display_name(self):
         display_names = {
-            'DRAWEE_SELFIE_CONTRACT': 'Contrato de Selfie'
+            'DRAWEE_CONTRACT_SELFIE': 'Contrato de Selfie'
         }
         return display_names.get(self.value)
-    
