@@ -53,6 +53,17 @@ class CobexpressCharge(models.Model):
         ('1', 'Entrada rejeitada'),
     )
 
+    DOCUMENT_SPECIES_CHOICES = (
+        ('02', 'DUPLICATA DE VENDA MERCANTIL'),
+        ('04', 'DUPLICATA DE PRESTACAO DE SERVICOS'),
+        ('07', 'LETRA DE CAMBIO'),
+        ('12', 'NOTA PROMISSORIA'),
+        ('16', 'NOTA DE SERVICO'),
+        ('17', 'RECIBO'),
+        ('19', 'NOTA DE DEBITO'),
+        ('99', 'OUTROS'),
+    )
+
     status = models.CharField(
         max_length=15,
         choices=InstallmentChargeStatus.choices(),
@@ -119,6 +130,7 @@ class CobexpressCharge(models.Model):
 
     especie_documento = models.CharField(
         max_length=2,
+        choices=DOCUMENT_SPECIES_CHOICES,
         verbose_name=_('Espécie do Documento'),
         validators=[RegexValidator(r'^\d{2}$')]
     )
