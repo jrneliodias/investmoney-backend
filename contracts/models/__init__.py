@@ -1,1 +1,2 @@
 from .drawee_simulation import DraweeSimulation
+from .drawee_selfie_contract import DraweeSelfieContract
