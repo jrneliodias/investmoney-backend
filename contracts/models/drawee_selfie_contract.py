@@ -22,6 +22,7 @@ class DraweeSelfieContract(models.Model):
     status = models.CharField(
         max_length=50,
         verbose_name=_('Status'),
+        default="PENDING",
         choices=(
             ('PENDING', 'Pendente'),
             ('APPROVED', 'Aprovado'),

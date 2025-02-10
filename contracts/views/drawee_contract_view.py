@@ -1,4 +1,5 @@
 from rest_framework import generics, permissions
+from assignor.models import Assignor
 from contracts.models import DraweeContract
 from drawee.models import Drawee
 from contracts.serializers.drawee_contract_serializer import DraweeContractSerializer
@@ -26,8 +27,31 @@ class DraweeContractListCreateView(generics.ListCreateAPIView):
             return DraweeContractSerializer
         return DraweeContractDetailSerializer
 
+    def get_queryset(self):
+        queryset = DraweeContract.objects.filter(is_deleted=False)
+        try:
+            if self.request.user.groups.filter(name='assignor').exists():
+                assignor = Assignor.objects.get(user=self.request.user)
+                queryset = queryset.filter(assignor_id=assignor.id)
+            if self.request.user.groups.filter(name='drawee').exists():
+                drawee = Drawee.objects.get(user=self.request.user)
+                queryset = queryset.filter(drawee_id=drawee.id)
+        except Assignor.DoesNotExist:
+            return Response(
+                {"error": "Assignor não encontrado."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        except Drawee.DoesNotExist:
+            return Response(
+                {"error": "Drawee não encontrado."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        return queryset
+
     def perform_create(self, serializer):
         drawee_id = self.request.data.get('drawee')
+
         assignor_id = self.request.data.get('assignor')
 
         if not assignor_id:
@@ -66,6 +90,15 @@ class DraweeContractRetrieveView(generics.ListAPIView):
             raise NotFound(detail="No simulations found for this drawee_id")
         return queryset
 
+    def get(self, request, *args, **kwargs):
+        try:
+            return super().get(request, *args, **kwargs)
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
 
 class DraweeContractDestroyView(APIView):
     permission_classes = (permissions.IsAuthenticated,
@@ -78,13 +111,20 @@ class DraweeContractDestroyView(APIView):
             raise NotFound(detail="Drawee contract not found.")
 
     def delete(self, request, id):
-        drawee_contract = self.get_object(id)
-        drawee_contract.is_deleted = True
-        drawee_contract.save()
-        return Response(
-            {"detail": "Drawee contract marked as deleted."},
-            status=status.HTTP_204_NO_CONTENT,
-        )
+        try:
+            drawee_contract = self.get_object(id)
+            drawee_contract.is_deleted = True
+            drawee_contract.save()
+
+            return Response(
+                {"detail": "Drawee contract marked as deleted."},
+                status=status.HTTP_204_NO_CONTENT,
+            )
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
 class DraweeContractUpdateView(APIView):
