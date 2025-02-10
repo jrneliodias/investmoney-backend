@@ -116,6 +116,18 @@ class DraweeSelfieContractDownloadView(ExtractFileKeyView):
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
+class DraweeSelfieContractUpdateView(generics.UpdateAPIView):
+    queryset = DraweeSelfieContract.objects.all()
+    serializer_class = DraweeSelfieContractSerializer
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsAssignor)
+    def get_object(self):
+        file_id = self.kwargs.get('id')
+        return get_object_or_404(DraweeSelfieContract, id=file_id, is_deleted=False)
+
+    def patch(self, request, *args, **kwargs):
+        return self.partial_update(request, *args, **kwargs)
+    
 class DraweeSelfieContractDeleteView(APIView):
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsAssignor)
