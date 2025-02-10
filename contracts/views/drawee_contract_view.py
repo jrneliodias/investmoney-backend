@@ -15,12 +15,16 @@ from contracts.serializers.drawee_contract_serializer import DraweeContractDetai
 
 class DraweeContractListCreateView(generics.ListCreateAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
-    serializer_class = DraweeContractSerializer
     pagination_class = CustomPagination
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee)
     filter_backends = [DjangoFilterBackend]
     filterset_class = DraweeContractFilter
+
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return DraweeContractSerializer
+        return DraweeContractDetailSerializer
 
     def perform_create(self, serializer):
         drawee_id = self.request.data.get('drawee')
@@ -36,6 +40,15 @@ class DraweeContractListCreateView(generics.ListCreateAPIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
         serializer.save(assignor_id=assignor_id)
+
+    def get(self, request, *args, **kwargs):
+        try:
+            return super().get(request, *args, **kwargs)
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
 class DraweeContractRetrieveView(generics.ListAPIView):
