@@ -2,11 +2,20 @@ from django.urls import path
 from contracts.views.simulations_view import SimulationRetrieveView
 from contracts.views.drawee_simulation_view import DraweeSimulationView, DraweeSimulationDetailView
 from contracts.views.drawee_installments_view import DraweeSimulationInstallmentView
-
-
+from contracts.views.drawee_selfie_contract_view import DraweeSelfieContractUploadView, DraweeSelfieContractDownloadView, DraweeSelfieContractDeleteView, DraweeSelfieContractListView, DraweeSelfieContractUpdateView
+from contracts.views.drawee_contract_view import DraweeContractListCreateView, DraweeContractRetrieveView, DraweeContractDestroyView, DraweeContractUpdateView
 urlpatterns = [
     path('contract/simulations-available/cpf/<str:cpf>/', SimulationRetrieveView.as_view() , name='simulation-retrieve'),
     path('contract/drawee-simulations/', DraweeSimulationView.as_view(), name='drawee-simulation'),
-    path('contract/drawee-simulations/<int:id>/', DraweeSimulationDetailView.as_view(), name='drawee-simulation-detail'),
+    path('contract/drawee-simulations/<int:drawee_id>/', DraweeSimulationDetailView.as_view(), name='drawee-simulation-detail'),
     path('contract/simulations/send-installments/', DraweeSimulationInstallmentView.as_view(), name='drawee-installments'),
+    path('contract/file/upload/', DraweeSelfieContractUploadView.as_view(), name='drawee-selfie-contract'),
+    path('contract/file/download/<int:id>/', DraweeSelfieContractDownloadView.as_view(), name='drawee-selfie-contract-download'),
+    path('contract/file/delete/<int:id>/', DraweeSelfieContractDeleteView.as_view(), name='drawee-selfie-contract-delete'),
+    path('contract/files/list/', DraweeSelfieContractListView.as_view(), name='drawee-selfie-contract-list'),
+    path('contract/files/upload/<int:id>/', DraweeSelfieContractUpdateView.as_view(), name='drawee-selfie-contract-update'),
+    path('contract/drawee-contract/', DraweeContractListCreateView.as_view(), name='drawee-contract'),
+    path('contract/drawee-contract/<int:drawee_id>/', DraweeContractRetrieveView.as_view(), name='drawee-contract'),
+    path('contract/drawee-contract/delete/<int:id>/', DraweeContractDestroyView.as_view(), name='drawee-contract-delete'),
+    path('contract/drawee-contract/update/<int:id>/', DraweeContractUpdateView.as_view(), name='drawee-contract-update'),
 ]
