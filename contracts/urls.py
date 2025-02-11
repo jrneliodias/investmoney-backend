@@ -3,7 +3,7 @@ from contracts.views.simulations_view import SimulationRetrieveView
 from contracts.views.drawee_simulation_view import DraweeSimulationView, DraweeSimulationDetailView, DraweeSimulationDestroyView
 from contracts.views.drawee_installments_view import DraweeSimulationInstallmentView
 from contracts.views.drawee_selfie_contract_view import DraweeSelfieContractUploadView, DraweeSelfieContractDownloadView, DraweeSelfieContractDeleteView, DraweeSelfieContractListView, DraweeSelfieContractUpdateView
-from contracts.views.drawee_contract_view import DraweeContractListCreateView, DraweeContractRetrieveView, DraweeContractDestroyView, DraweeContractUpdateView
+from contracts.views.drawee_contract_view import DraweeContractListCreateView, DraweeContractDestroyView, DraweeContractUpdateView, DraweeContractRetrieveByDraweeIdView, DraweeContractRetrieveContractIdView
 
 urlpatterns = [
     path('contract/simulations-available/cpf/<str:cpf>/',
@@ -28,8 +28,10 @@ urlpatterns = [
          DraweeSelfieContractUpdateView.as_view(), name='drawee-selfie-contract-update'),
     path('contract/drawee-contract/',
          DraweeContractListCreateView.as_view(), name='drawee-contract'),
-    path('contract/drawee-contract/<int:drawee_id>/',
-         DraweeContractRetrieveView.as_view(), name='drawee-contract'),
+    path('contract/drawee-contract/drawee/<int:drawee_id>/',
+         DraweeContractRetrieveByDraweeIdView.as_view(), name='drawee-contract'),
+    path('contract/drawee-contract/contract/<int:contract_id>/',
+         DraweeContractRetrieveContractIdView.as_view(), name='drawee-contract-detail'),
     path('contract/drawee-contract/delete/<int:id>/',
          DraweeContractDestroyView.as_view(), name='drawee-contract-delete'),
     path('contract/drawee-contract/update/<int:id>/',

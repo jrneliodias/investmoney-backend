@@ -75,7 +75,47 @@ class DraweeContractListCreateView(generics.ListCreateAPIView):
             )
 
 
-class DraweeContractRetrieveView(generics.ListAPIView):
+class DraweeContractRetrieveContractIdView(generics.ListAPIView):
+    queryset = DraweeContract.objects.filter(is_deleted=False)
+    serializer_class = DraweeContractDetailSerializer
+    permission_classes = (permissions.IsAuthenticated,
+                          IsAdmin | IsDrawee)
+    pagination_class = CustomPagination
+    lookup_field = 'contract_id'
+
+    def get_queryset(self):
+        queryset = DraweeContract.objects.filter(is_deleted=False)
+        try:
+            if self.request.user.groups.filter(name='assignor').exists():
+                assignor = Assignor.objects.get(user=self.request.user)
+                queryset = queryset.filter(assignor_id=assignor.id)
+            if self.request.user.groups.filter(name='drawee').exists():
+                drawee = Drawee.objects.get(user=self.request.user)
+                queryset = queryset.filter(drawee_id=drawee.id)
+        except Assignor.DoesNotExist:
+            return Response(
+                {"error": "Assignor não encontrado."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        except Drawee.DoesNotExist:
+            return Response(
+                {"error": "Drawee não encontrado."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        return queryset
+
+    def get(self, request, *args, **kwargs):
+        try:
+            return super().get(request, *args, **kwargs)
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+class DraweeContractRetrieveByDraweeIdView(generics.ListAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
     serializer_class = DraweeContractDetailSerializer
     permission_classes = (permissions.IsAuthenticated,
@@ -138,10 +178,16 @@ class DraweeContractUpdateView(APIView):
             raise NotFound(detail="Drawee contract not found.")
 
     def patch(self, request, id):
-        drawee_contract = self.get_object(id)
-        serializer = DraweeContractSerializer(
-            drawee_contract, data=request.data, partial=True)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            drawee_contract = self.get_object(id)
+            serializer = DraweeContractSerializer(
+                drawee_contract, data=request.data, partial=True)
+            if serializer.is_valid():
+                serializer.save()
+                return Response(serializer.data, status=status.HTTP_200_OK)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
