@@ -2,3 +2,5 @@ from .charge_view import CreateChargeView
 from .charge_installments_view import CreateInstallmentChargeView
 from .cobexpress_view import GenerateCobexpressTokenView
 from .charge_installments_list_view import DraweeInstallmentChargeListView
+from .charge_installment_detail_view import CobexpressChargeDraweeDetailByIdView, CobexpressChargeDetailByContractView, CobexpressChargeDetailByDraweeView
+from .charge_status_summary_view import CobexpressStatusSummaryView
