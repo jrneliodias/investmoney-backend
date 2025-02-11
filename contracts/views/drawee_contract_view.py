@@ -75,13 +75,13 @@ class DraweeContractListCreateView(generics.ListCreateAPIView):
             )
 
 
-class DraweeContractRetrieveContractIdView(generics.ListAPIView):
+class DraweeContractRetrieveByContractIdView(generics.RetrieveAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
     serializer_class = DraweeContractDetailSerializer
     permission_classes = (permissions.IsAuthenticated,
                           IsAdmin | IsDrawee)
     pagination_class = CustomPagination
-    lookup_field = 'contract_id'
+    lookup_field = 'id'
 
     def get_queryset(self):
         queryset = DraweeContract.objects.filter(is_deleted=False)

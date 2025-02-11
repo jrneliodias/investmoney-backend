@@ -1,6 +1,7 @@
 # Location: project/app/permissions.py
 from rest_framework import permissions
 from assignor.models import Assignor, PreRegisterProcedure, Procedure, ProcedureCategory
+from contracts.models.drawee_contract import DraweeContract
 from drawee.models import Drawee, PreRegister, Person
 from rest_framework.exceptions import PermissionDenied
 from file_manager.models import S3File
@@ -188,7 +189,10 @@ class IsDrawee(permissions.BasePermission):
         if viewName in ['DraweeSimulationInstallmentView', 'DraweeSimulationDetailView', 'DraweeSimulationView'] and request.method not in ['DELETE']:
             return True
 
-        if viewName in ['DraweeContractListCreateView', 'DraweeContractRetrieveView', 'DraweeContractUpdateView'] and request.method not in ['DELETE']:
+        if viewName in ['DraweeContractListCreateView',
+                        'DraweeContractRetrieveByDraweeIdView',
+                        'DraweeContractRetrieveByContractIdView',
+                        'DraweeContractUpdateView'] and request.method not in ['DELETE']:
             return True
 
         if viewName in ['DraweeSelfieContractUploadView', 'DraweeSelfieContractListView', 'DraweeSelfieContractUpdateView'] and request.method not in ['DELETE']:
@@ -219,6 +223,14 @@ class IsDrawee(permissions.BasePermission):
                 # Check if the simulation's drawee matches the user's drawee
                 if obj.drawee.id == user_drawee.id:
                     return request.method in ['GET', 'PUT', 'PATCH']
+                return False
+            except Drawee.DoesNotExist:
+                return False
+
+        if isinstance(obj, DraweeContract):
+            try:
+                if obj.drawee.user == request.user:
+                    return request.method in ['GET']
                 return False
             except Drawee.DoesNotExist:
                 return False
