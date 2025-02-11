@@ -97,3 +97,11 @@ class PublicAssignorCreateView(generics.CreateAPIView):
 
     def perform_create(self, serializer, user):
         serializer.save(user=user)
+
+    def post(self, request, *args, **kwargs):
+        try:
+            return self.create(request, *args, **kwargs)
+        except ValidationError as e:
+            return Response(e.detail, status=e.status_code)
+        except Exception as e:
+            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
