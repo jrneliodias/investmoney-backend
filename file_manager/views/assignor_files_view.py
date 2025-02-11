@@ -13,9 +13,6 @@ from drawee.models import Drawee
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from django.core.exceptions import ValidationError, FieldError
-from django.db import DatabaseError
-from drf_yasg.utils import swagger_auto_schema
-from file_manager.schemas import drawee_files_download_response_schema
 from utils.pagination import CustomPagination
 import re
 from urllib.parse import urlparse

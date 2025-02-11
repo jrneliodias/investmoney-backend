@@ -9,8 +9,9 @@ from authentication.permissions import IsAdmin, IsAssignor
 
 class AssignorUploadedDocumentStatusView(APIView):
     permission_classes = (
-    permissions.IsAuthenticated, (IsAdmin | IsAssignor)
-  )
+        permissions.IsAuthenticated, (IsAdmin | IsAssignor)
+    )
+
     def get(self, request, cnpj):
         if not cnpj:
             return Response({"detail": "Assignor CNPJ is required."}, status=status.HTTP_400_BAD_REQUEST)
@@ -29,7 +30,23 @@ class AssignorUploadedDocumentStatusView(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
         if not files:
-            return Response({"details": "Assignor files not found"}, status=status.HTTP_404_NOT_FOUND)
+            response = {
+                "is_all_documents_approved": False,
+                "is_revenue_uploaded": False,
+                "is_revenue_approved": False,
+                "is_operating_license_uploaded": False,
+                "is_operating_license_approved": False,
+                "is_address_proof_uploaded": False,
+                "is_address_proof_approved": False,
+                "is_council_card_uploaded": False,
+                "is_council_card_approved": False,
+                "is_photo_documents_uploaded": False,
+                "is_photo_documents_approved": False,
+                "is_bank_details_uploaded": False,
+                "is_bank_details_approved": False
+            }
+            return Response(response, status=status.HTTP_200_OK)
+
         revenue = self.get_revenue_type(
             files, AssignorDocumentCategory.REVENUE)
         operating_license = self.get_operating_license_status(
@@ -107,7 +124,7 @@ class AssignorUploadedDocumentStatusView(APIView):
             return {
                 "is_address_proof_uploaded": False,
                 "is_address_proof_approved": False
-        }
+            }
 
         business_address = list(filter(
             lambda x: x["type"] == AssignorDocumentType.BUSINESS_ADDRESS_PROOF,
@@ -115,7 +132,8 @@ class AssignorUploadedDocumentStatusView(APIView):
         ))
 
         if business_address:
-            is_uploaded = (business_address[0]['status'] != AssignorDocumentStatus.REPROVED and business_address[0]['status'] != AssignorDocumentStatus.REVIEW) and (partner_address[0]['status'] != AssignorDocumentStatus.REPROVED and partner_address[0]['status'] != AssignorDocumentStatus.REVIEW)
+            is_uploaded = (business_address[0]['status'] != AssignorDocumentStatus.REPROVED and business_address[0]['status'] != AssignorDocumentStatus.REVIEW) and (
+                partner_address[0]['status'] != AssignorDocumentStatus.REPROVED and partner_address[0]['status'] != AssignorDocumentStatus.REVIEW)
 
             return {
                 "is_address_proof_uploaded": is_uploaded,
@@ -186,7 +204,8 @@ class AssignorUploadedDocumentStatusView(APIView):
 
         if partner_back_rg:
 
-            is_uploaded = (partner_front_rg[0]['status'] != AssignorDocumentStatus.REPROVED and partner_front_rg[0]['status'] != AssignorDocumentStatus.REVIEW) and (partner_back_rg[0]['status'] != AssignorDocumentStatus.REPROVED and partner_back_rg[0]['status'] != AssignorDocumentStatus.REVIEW)
+            is_uploaded = (partner_front_rg[0]['status'] != AssignorDocumentStatus.REPROVED and partner_front_rg[0]['status'] != AssignorDocumentStatus.REVIEW) and (
+                partner_back_rg[0]['status'] != AssignorDocumentStatus.REPROVED and partner_back_rg[0]['status'] != AssignorDocumentStatus.REVIEW)
 
             return {
                 "is_photo_documents_uploaded": is_uploaded,
@@ -196,7 +215,7 @@ class AssignorUploadedDocumentStatusView(APIView):
             "is_photo_documents_uploaded": False,
             "is_photo_documents_approved": False
         }
-    
+
     def get_bank_details_status(self, files, category_type):
         revenue_types = [
             AssignorDocumentType.DEPOSIT_RECEIPT,
@@ -228,7 +247,7 @@ class AssignorUploadedDocumentStatusView(APIView):
             files
         ))
         return bool(filtered_items)
-    
+
     def get_file_by_category_approved(self, files, category_type):
         filtered_items = list(filter(
             lambda x: x["status"] == AssignorDocumentStatus.APPROVED and x["category"] == category_type,
