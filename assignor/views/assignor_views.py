@@ -12,6 +12,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.assignor_filter import AssignorFilter
 from rest_framework.permissions import AllowAny
 from django.db.models import Prefetch
+import re
 
 class AssignorCreateListView(generics.ListCreateAPIView):
     permission_classes = (
@@ -104,4 +105,9 @@ class PublicAssignorCreateView(generics.CreateAPIView):
         except ValidationError as e:
             return Response(e.detail, status=e.status_code)
         except Exception as e:
-            return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            error_message = str(e)
+            match = re.search(r"Key \(username\)=\((.*?)\)", error_message)
+        if match:
+            username = match.group(1)
+            custom_message = f"O usuário '{username}' já existe."
+        return Response({'detail': custom_message}, status=status.HTTP_400_BAD_REQUEST)
