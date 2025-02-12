@@ -10,6 +10,8 @@ from billing.serializers.cobexpress_list_serializer import CobexpressChargeListS
 from assignor.models import Assignor
 from drawee.models import Drawee
 from rest_framework.views import APIView
+from rest_framework.exceptions import NotFound
+from django.shortcuts import get_object_or_404
 
 class CobexpressChargeDraweeDetailByIdView(generics.RetrieveAPIView):
     permission_classes = (permissions.IsAuthenticated,
@@ -21,6 +23,7 @@ class CobexpressChargeDraweeDetailByIdView(generics.RetrieveAPIView):
 
     def get_queryset(self):
         queryset = CobexpressCharge.objects.filter(is_deleted=False)
+
         try:
             if self.request.user.groups.filter(name='assignor').exists():
                 assignor = Assignor.objects.get(user=self.request.user)
@@ -29,26 +32,16 @@ class CobexpressChargeDraweeDetailByIdView(generics.RetrieveAPIView):
                 drawee = Drawee.objects.get(user=self.request.user)
                 queryset = queryset.filter(drawee_id=drawee.id)
         except Assignor.DoesNotExist:
-            return Response(
-                {"error": "Assignor não encontrado."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            raise NotFound("Assignor não encontrado.")
         except Drawee.DoesNotExist:
-            return Response(
-                {"error": "Drawee não encontrado."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            raise NotFound("Drawee não encontrado.")
 
         return queryset
 
     def get(self, request, *args, **kwargs):
-        try:
-            return super().get(request, *args, **kwargs)
-        except Exception as e:
-            return Response(
-                {"error": str(e)},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
+        # Garante que o objeto existe antes de retornar a resposta
+        obj = get_object_or_404(self.get_queryset(), id=kwargs.get("id"))
+        return Response(self.get_serializer(obj).data, status=status.HTTP_200_OK)
 
 class CobexpressChargeDetailByDraweeView(APIView):
     permission_classes = [permissions.IsAuthenticated, IsAdmin | IsDrawee]
@@ -58,7 +51,7 @@ class CobexpressChargeDetailByDraweeView(APIView):
             queryset = CobexpressCharge.objects.filter(is_deleted=False, drawee_id=drawee_id)
 
             if queryset.count() == 0:
-                return Response({"error": "Drawee not found."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"detail": "Drawee not found."}, status=status.HTTP_400_BAD_REQUEST)
 
             if request.user.groups.filter(name='assignor').exists():
                 assignor = Assignor.objects.filter(user=request.user).first()
@@ -86,7 +79,7 @@ class CobexpressChargeDetailByContractView(APIView):
             queryset = CobexpressCharge.objects.filter(is_deleted=False, contract_id=contract_id)
 
             if queryset.count() == 0:
-                return Response({"error": "Contract not found."}, status=status.HTTP_400_BAD_REQUEST)
+                return Response({"detail": "Contract not found."}, status=status.HTTP_400_BAD_REQUEST)
 
             if request.user.groups.filter(name='assignor').exists():
                 assignor = Assignor.objects.filter(user=request.user).first()
