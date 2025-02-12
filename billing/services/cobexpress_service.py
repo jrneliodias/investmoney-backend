@@ -23,6 +23,11 @@ class CobexpressService:
         account_access_key=COBEXPRESS_ACCOUNT_ACCESS_KEY,
         general_access_key=COBEXPRESS_GENERAL_ACCESS_KEY
     ):
+        if not account_access_key:
+            raise ValueError("Account access key is required")
+        if not general_access_key:
+            raise ValueError("General access key is required")
+
         """Generate JWT token for Cobexpress integration"""
         header = {
             'alg': self.algorithm
@@ -63,7 +68,7 @@ class CobexpressService:
                 assignor=assignor,
                 drawee=drawee,
                 contract=contract,
-                **charge_data
+                **charge_data,
             )
 
             # Prepare payload for CobExpress
