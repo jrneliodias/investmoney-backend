@@ -15,6 +15,7 @@ class CobexpressChargeListSerializer(serializers.ModelSerializer):
     class Meta:
         model = CobexpressCharge
         fields = [
+            'id',
             # Relationships
             'assignor',
             'drawee',
