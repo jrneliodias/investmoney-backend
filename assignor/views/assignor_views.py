@@ -1,4 +1,5 @@
-from django.forms import ValidationError
+from django.db import IntegrityError
+from rest_framework import serializers
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from assignor.models import Assignor, AssignorBankData
@@ -13,6 +14,7 @@ from assignor.filters.assignor_filter import AssignorFilter
 from rest_framework.permissions import AllowAny
 from django.db.models import Prefetch
 import re
+from rest_framework.exceptions import ValidationError
 
 class AssignorCreateListView(generics.ListCreateAPIView):
     permission_classes = (
@@ -103,11 +105,11 @@ class PublicAssignorCreateView(generics.CreateAPIView):
         try:
             return self.create(request, *args, **kwargs)
         except ValidationError as e:
-            return Response(e.detail, status=e.status_code)
+            return Response({'detail': e.detail}, status=e.status_code)
+        except IntegrityError as e:
+            return Response(
+                {"detail": f"Cedente com usuário '{request.data.get('username').strip()}' já existe."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         except Exception as e:
-            error_message = str(e)
-            match = re.search(r"Key \(username\)=\((.*?)\)", error_message)
-        if match:
-            username = match.group(1)
-            custom_message = f"O usuário '{username}' já existe."
-        return Response({'detail': custom_message}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
