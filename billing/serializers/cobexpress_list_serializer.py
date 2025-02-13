@@ -16,6 +16,8 @@ class CobexpressChargeListSerializer(serializers.ModelSerializer):
         model = CobexpressCharge
         fields = [
             'id',
+            'sequencial',
+            'status',
             # Relationships
             'assignor',
             'drawee',
@@ -73,6 +75,7 @@ class CobexpressChargeListSerializer(serializers.ModelSerializer):
             'codigo_barras',
             'id_boleto',
             'sequencial',
+            'status',
             'id',
             # Audit Fields
             'created_at',
