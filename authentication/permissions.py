@@ -131,6 +131,9 @@ class IsAssignor(permissions.BasePermission):
         if isinstance(obj, Person) and obj.drawee.assignor.user == request.user:
             return request.method != 'DELETE'
 
+        if isinstance(obj, DraweeContract) and obj.assignor.user == request.user:
+            return request.method != 'DELETE'
+
 
 class IsDrawee(permissions.BasePermission):
 

@@ -18,7 +18,7 @@ class DraweeContractListCreateView(generics.ListCreateAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
     pagination_class = CustomPagination
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee)
+                          IsAdmin | IsAssignor | IsDrawee)
     filter_backends = [DjangoFilterBackend]
     filterset_class = DraweeContractFilter
 
@@ -79,7 +79,7 @@ class DraweeContractRetrieveByContractIdView(generics.RetrieveAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
     serializer_class = DraweeContractDetailSerializer
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee)
+                          IsAdmin | IsAssignor | IsDrawee)
     pagination_class = CustomPagination
     lookup_field = 'id'
 
@@ -119,7 +119,7 @@ class DraweeContractRetrieveByDraweeIdView(generics.ListAPIView):
     queryset = DraweeContract.objects.filter(is_deleted=False)
     serializer_class = DraweeContractDetailSerializer
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee)
+                          IsAdmin | IsAssignor | IsDrawee)
     pagination_class = CustomPagination
     lookup_field = 'drawee_id'
 
