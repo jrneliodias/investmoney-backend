@@ -7,6 +7,13 @@ from drawee.models import Drawee
 from decimal import Decimal
 
 
+class CobexpressChargeDetailsSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = CobexpressCharge
+        fields = '__all__'
+
+
 class CobexpressChargeSerializer(serializers.ModelSerializer):
     assignor = serializers.PrimaryKeyRelatedField(
         queryset=Assignor.objects.all(),

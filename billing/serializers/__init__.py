@@ -1,1 +1,1 @@
-from .cobexpress_serializer import CobexpressChargeSerializer, CobexpressResponseSerializer
+from .cobexpress_serializer import CobexpressChargeSerializer, CobexpressResponseSerializer, CobexpressChargeDetailsSerializer

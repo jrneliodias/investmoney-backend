@@ -5,7 +5,7 @@ from contracts.models import DraweeSelfieContract, DraweeContract, DraweeSimulat
 from utils.enums.drawee_contract_status import DraweeContractStatus
 from assignor.serializers.assignor_serializer import AssignorSerializer
 from drawee.serializers.drawee_serializer import DraweePersonDetailSerializer
-from billing.serializers import CobexpressChargeSerializer
+from billing.serializers import CobexpressChargeDetailsSerializer
 
 
 class DraweeContractSerializer(serializers.ModelSerializer):
@@ -34,7 +34,7 @@ class DraweeContractSerializer(serializers.ModelSerializer):
 
 
 class DraweeContractDetailSerializer(serializers.ModelSerializer):
-    installment_charges = CobexpressChargeSerializer(
+    installment_charges = CobexpressChargeDetailsSerializer(
         many=True, read_only=True)
 
     drawee = DraweePersonDetailSerializer(required=False, allow_null=True)
