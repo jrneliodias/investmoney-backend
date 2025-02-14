@@ -78,9 +78,12 @@ class ChargeCreationService:
     def _validate_total_value(self, request_data: Dict[str, Any]) -> Decimal:
         """Validate total value from request data"""
         total_value = Decimal(request_data.get('valor_documento', '0'))
+        valor_entrada = request_data.get('valor_entrada') or '0'
         if total_value <= 0:
             raise ValidationError(
                 "Total value is required and must be greater than 0")
+        if Decimal(valor_entrada) > 0:
+            return total_value - Decimal(valor_entrada)
         return total_value
 
     def _validate_installments(self, request_data: Dict[str, Any]) -> int:

@@ -4,6 +4,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from authentication.permissions import IsAdmin
 from drf_yasg.utils import swagger_auto_schema
+from decimal import Decimal
 
 
 from billing.services.charge_creation_service import ChargeCreationService
@@ -36,13 +37,14 @@ class CreateInstallmentChargeView(APIView):
                 request.user,
                 request.data
             )
-            
-            downpayment_creation_service.create_downpayment(
-                request.data,
-                assignor,
-                drawee,
-                contract
-            )
+
+            if Decimal(self._get_valor_entrada(request)) > 0:
+                downpayment_creation_service.create_downpayment(
+                    request.data,
+                    assignor,
+                    drawee,
+                    contract
+                )
 
             # Create installment charges
             charges = charge_creation_service.create_installment_charges(
@@ -71,3 +73,7 @@ class CreateInstallmentChargeView(APIView):
                 {'detail': str(e)},
                 status=status.HTTP_400_BAD_REQUEST
             )
+        
+    def _get_valor_entrada(self, request):
+        return request.data.get('valor_entrada') or '0'
+
