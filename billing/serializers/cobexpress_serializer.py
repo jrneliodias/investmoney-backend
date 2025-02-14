@@ -11,7 +11,6 @@ class CobexpressChargeDetailsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CobexpressCharge
-        fields = '__all__'
         exclude = ['is_deleted']
 
 
