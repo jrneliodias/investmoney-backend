@@ -53,7 +53,7 @@ class CobexpressChargeDetailByDraweeView(APIView):
     def get(self, request, drawee_id):
         try:
             queryset = CobexpressCharge.objects.filter(
-                is_deleted=False, drawee_id=drawee_id)
+                is_deleted=False, drawee=drawee_id)
 
             if queryset.count() == 0:
                 return Response({"detail": "Drawee not found."}, status=status.HTTP_400_BAD_REQUEST)
@@ -83,7 +83,7 @@ class CobexpressChargeDetailByContractView(APIView):
     def get(self, request, contract_id):
         try:
             queryset = CobexpressCharge.objects.filter(
-                is_deleted=False, contract_id=contract_id)
+                is_deleted=False, contract=contract_id)
 
             if queryset.count() == 0:
                 return Response({"detail": "Contract not found."}, status=status.HTTP_400_BAD_REQUEST)
