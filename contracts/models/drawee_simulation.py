@@ -14,7 +14,7 @@ class DraweeSimulation(models.Model):
     is_deleted = models.BooleanField(default=False, verbose_name=_('Is deleted?'))
 
     def __str__(self):
-        return f'{self.drawee.full_name}'
+        return f'{self.drawee}'
 
     class Meta:
         verbose_name = _('Simulação de sacado')

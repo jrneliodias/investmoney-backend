@@ -44,7 +44,7 @@ class DraweeSelfieContract(models.Model):
         verbose_name=_('Atualizado em'))
     
     def __str__(self):
-        return f'{self.drawee.full_name} - {self.type}'
+        return f'{self.drawee} - {self.type}'
 
     class Meta:
         verbose_name = _('Selfie do Sacado para o contrato')
