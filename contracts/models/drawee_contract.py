@@ -69,6 +69,9 @@ class DraweeContract(models.Model):
         verbose_name=_("updated at")
     )
 
+    def __str__(self):
+        return f'{self.drawee} - {self.assignor}'
+
     class Meta:
         verbose_name = _('Contrato')
         verbose_name_plural = _('Contratos')
