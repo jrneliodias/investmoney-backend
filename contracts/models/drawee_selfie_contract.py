@@ -42,6 +42,9 @@ class DraweeSelfieContract(models.Model):
     updated_at = models.DateTimeField(
         auto_now=True,
         verbose_name=_('Atualizado em'))
+    
+    def __str__(self):
+        return f'{self.drawee.full_name} - {self.type}'
 
     class Meta:
         verbose_name = _('Selfie do Sacado para o contrato')
