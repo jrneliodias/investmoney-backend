@@ -13,9 +13,10 @@ from rest_framework.views import APIView
 from rest_framework.exceptions import NotFound
 from django.shortcuts import get_object_or_404
 
+
 class CobexpressChargeDraweeDetailByIdView(generics.RetrieveAPIView):
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee)
+                          IsAdmin | IsAssignor | IsDrawee)
     pagination_class = CustomPagination
     queryset = CobexpressCharge.objects.filter(is_deleted=False)
     serializer_class = CobexpressChargeListSerializer
@@ -45,12 +46,14 @@ class CobexpressChargeDraweeDetailByIdView(generics.RetrieveAPIView):
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+
 class CobexpressChargeDetailByDraweeView(APIView):
     permission_classes = [permissions.IsAuthenticated, IsAdmin | IsDrawee]
 
     def get(self, request, drawee_id):
         try:
-            queryset = CobexpressCharge.objects.filter(is_deleted=False, drawee_id=drawee_id)
+            queryset = CobexpressCharge.objects.filter(
+                is_deleted=False, drawee_id=drawee_id)
 
             if queryset.count() == 0:
                 return Response({"detail": "Drawee not found."}, status=status.HTTP_400_BAD_REQUEST)
@@ -67,18 +70,20 @@ class CobexpressChargeDetailByDraweeView(APIView):
                     return Response({"detail": "Drawee not found."}, status=status.HTTP_400_BAD_REQUEST)
                 queryset = queryset.filter(drawee_id=drawee.id)
 
-            serializer = CobexpressChargeListSerializer(queryset ,many=True)
+            serializer = CobexpressChargeListSerializer(queryset, many=True)
             return Response(serializer.data, status=status.HTTP_200_OK)
 
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-        
+
+
 class CobexpressChargeDetailByContractView(APIView):
     permission_classes = [permissions.IsAuthenticated, IsAdmin | IsDrawee]
 
     def get(self, request, contract_id):
         try:
-            queryset = CobexpressCharge.objects.filter(is_deleted=False, contract_id=contract_id)
+            queryset = CobexpressCharge.objects.filter(
+                is_deleted=False, contract_id=contract_id)
 
             if queryset.count() == 0:
                 return Response({"detail": "Contract not found."}, status=status.HTTP_400_BAD_REQUEST)
@@ -95,9 +100,8 @@ class CobexpressChargeDetailByContractView(APIView):
                     return Response({"detail": "Drawee not found."}, status=status.HTTP_400_BAD_REQUEST)
                 queryset = queryset.filter(drawee_id=drawee.id)
 
-            serializer = CobexpressChargeListSerializer(queryset ,many=True)
+            serializer = CobexpressChargeListSerializer(queryset, many=True)
             return Response(serializer.data, status=status.HTTP_200_OK)
 
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
