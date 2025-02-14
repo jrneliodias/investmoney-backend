@@ -47,6 +47,7 @@ class CobexpressChargeDraweeDetailByIdView(generics.RetrieveAPIView):
 
 class CobexpressChargeDetailByDraweeView(APIView):
     permission_classes = [permissions.IsAuthenticated, IsAdmin | IsDrawee]
+    pagination_class = CustomPagination
 
     def get(self, request, drawee_id):
         try:
@@ -75,6 +76,7 @@ class CobexpressChargeDetailByDraweeView(APIView):
         
 class CobexpressChargeDetailByContractView(APIView):
     permission_classes = [permissions.IsAuthenticated, IsAdmin | IsDrawee]
+    pagination_class = CustomPagination
 
     def get(self, request, contract_id):
         try:

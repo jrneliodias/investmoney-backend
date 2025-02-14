@@ -1,6 +1,5 @@
 from billing.services.cobexpress_service import CobexpressService
 from billing.services.downpayment_service import DownpaymentService
-from datetime import date
 
 class DownPaymentCreationService:
     def __init__(self):
@@ -15,8 +14,8 @@ class DownPaymentCreationService:
             request_data,
             due_date
         )
-
-        return self.create_charge(request, assignor, drawee, contract)
+        payment_charge = self.create_charge(request, assignor, drawee, contract)
+        return payment_charge
     
     def create_charge(self, request, assignor, drawee, contract):
         charge = self.cobexpress_service.create_charge(
