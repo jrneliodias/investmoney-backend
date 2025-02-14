@@ -1,4 +1,5 @@
 from rest_framework import generics
+from billing.filters.drawee_installment_charge_filter import DraweeInstallmentChargeFilter
 from billing.serializers.cobexpress_list_serializer import CobexpressChargeListSerializer
 from rest_framework.response import Response
 from rest_framework import status
@@ -12,6 +13,7 @@ from drawee.models import Drawee
 from rest_framework.views import APIView
 from rest_framework.exceptions import NotFound
 from django.shortcuts import get_object_or_404
+from django_filters.rest_framework import DjangoFilterBackend
 
 
 class CobexpressChargeDraweeDetailByIdView(generics.RetrieveAPIView):
@@ -47,63 +49,88 @@ class CobexpressChargeDraweeDetailByIdView(generics.RetrieveAPIView):
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
-class CobexpressChargeDetailByDraweeView(APIView):
+class CobexpressChargeDetailByDraweeView(generics.ListAPIView):
+    serializer_class = CobexpressChargeListSerializer
     permission_classes = [permissions.IsAuthenticated,
                           IsAdmin | IsAssignor | IsDrawee]
+    pagination_class = CustomPagination
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = DraweeInstallmentChargeFilter
+    ordering_fields = ['sequencial', 'created_at',
+                       'data_vencimento', 'valor_documento']
+    ordering = 'sequencial'
 
-    def get(self, request, drawee_id):
+    def get_queryset(self):
+        drawee_id = self.kwargs.get('drawee_id')
+        queryset = CobexpressCharge.objects.filter(
+            is_deleted=False,
+            drawee_id=drawee_id
+        ).select_related('assignor', 'drawee', 'contract')
+
+        user = self.request.user
+
         try:
-            queryset = CobexpressCharge.objects.filter(
-                is_deleted=False, drawee=drawee_id)
-
-            if queryset.count() == 0:
-                return Response({"detail": "Drawee not found."}, status=status.HTTP_400_BAD_REQUEST)
-
-            if request.user.groups.filter(name='assignor').exists():
-                assignor = Assignor.objects.filter(user=request.user).first()
+            if user.groups.filter(name='assignor').exists():
+                assignor = getattr(user, 'assignor', None)
                 if not assignor:
-                    return Response({"detail": "Assignor not found."}, status=status.HTTP_400_BAD_REQUEST)
+                    return CobexpressCharge.objects.none()
                 queryset = queryset.filter(assignor_id=assignor.id)
 
-            if request.user.groups.filter(name='drawee').exists():
-                drawee = Drawee.objects.filter(user=request.user).first()
+            elif user.groups.filter(name='drawee').exists():
+                drawee = getattr(user, 'drawee', None)
                 if not drawee:
-                    return Response({"detail": "Drawee not found."}, status=status.HTTP_400_BAD_REQUEST)
+                    return CobexpressCharge.objects.none()
                 queryset = queryset.filter(drawee_id=drawee.id)
 
-            serializer = CobexpressChargeListSerializer(queryset, many=True)
-            return Response(serializer.data, status=status.HTTP_200_OK)
+            return queryset.order_by(self.request.query_params.get('ordering', self.ordering))
 
+        except Exception as e:
+            return CobexpressCharge.objects.none()
+
+    def list(self, request, *args, **kwargs):
+        try:
+            return super().list(request, *args, **kwargs)
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
-class CobexpressChargeDetailByContractView(APIView):
+class CobexpressChargeDetailByContractView(generics.ListAPIView):
+    serializer_class = CobexpressChargeListSerializer
     permission_classes = [permissions.IsAuthenticated,
                           IsAdmin | IsAssignor | IsDrawee]
+    pagination_class = CustomPagination
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = DraweeInstallmentChargeFilter
+    ordering_fields = ['sequencial', 'created_at',
+                       'data_vencimento', 'valor_documento']
+    ordering = 'sequencial'
 
-    def get(self, request, contract_id):
+    def get_queryset(self):
+        contract_id = self.kwargs.get('contract_id')
+        queryset = CobexpressCharge.objects.filter(
+            is_deleted=False,
+            contract_id=contract_id
+        ).select_related('assignor', 'drawee', 'contract')
+
+        user = self.request.user
+
         try:
-            queryset = CobexpressCharge.objects.filter(
-                is_deleted=False, contract=contract_id)
+            if user.groups.filter(name='assignor').exists():
+                queryset = queryset.filter(assignor=user.assignor_profile)
 
-            if queryset.count() == 0:
-                return Response({"detail": "Contract not found."}, status=status.HTTP_400_BAD_REQUEST)
-
-            if request.user.groups.filter(name='assignor').exists():
-                assignor = Assignor.objects.filter(user=request.user).first()
-                if not assignor:
-                    return Response({"detail": "Assignor not found."}, status=status.HTTP_400_BAD_REQUEST)
-                queryset = queryset.filter(assignor_id=assignor.id)
-
-            if request.user.groups.filter(name='drawee').exists():
-                drawee = Drawee.objects.filter(user=request.user).first()
+            elif user.groups.filter(name='drawee').exists():
+                drawee = getattr(user, 'drawee', None)
                 if not drawee:
-                    return Response({"detail": "Drawee not found."}, status=status.HTTP_400_BAD_REQUEST)
+                    return CobexpressCharge.objects.none()
                 queryset = queryset.filter(drawee_id=drawee.id)
 
-            serializer = CobexpressChargeListSerializer(queryset, many=True)
-            return Response(serializer.data, status=status.HTTP_200_OK)
+            return queryset.order_by(self.request.query_params.get('ordering', self.ordering))
 
+        except Exception as e:
+            return CobexpressCharge.objects.none()
+
+    def list(self, request, *args, **kwargs):
+        try:
+            return super().list(request, *args, **kwargs)
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

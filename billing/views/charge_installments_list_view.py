@@ -1,7 +1,7 @@
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from authentication.permissions import IsAdmin, IsDrawee
+from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 
 from utils.pagination import CustomPagination
 from django_filters.rest_framework import DjangoFilterBackend
@@ -11,7 +11,7 @@ from billing.filters.drawee_installment_charge_filter import DraweeInstallmentCh
 
 
 class DraweeInstallmentChargeListView(generics.ListAPIView):
-    permission_classes = (IsAuthenticated, IsAdmin | IsDrawee)
+    permission_classes = (IsAuthenticated, IsAdmin | IsAssignor | IsDrawee)
 
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend]
