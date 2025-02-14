@@ -45,6 +45,7 @@ class ChargeCreationService:
 
         request_data_without_installment_number = request_data.pop(
             'numero_parcelas')
+        request_data_without_valor_entrada = request_data.pop('valor_entrada')
 
         # Create charges
         return self._create_charges(

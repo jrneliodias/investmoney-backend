@@ -7,6 +7,7 @@ from drf_yasg.utils import swagger_auto_schema
 
 
 from billing.services.charge_creation_service import ChargeCreationService
+from billing.services.downpayment_creation_service import DownPaymentCreationService
 from billing.services.user_service import UserService
 from billing.serializers import CobexpressChargeSerializer
 from django.core.exceptions import ValidationError
@@ -26,6 +27,7 @@ class CreateInstallmentChargeView(APIView):
     def post(self, request):
         user_service = UserService()
         charge_creation_service = ChargeCreationService()
+        downpayment_creation_service = DownPaymentCreationService()
 
         try:
             # Get assignor and drawee
@@ -33,6 +35,13 @@ class CreateInstallmentChargeView(APIView):
             assignor, drawee, contract = user_service.get_assignor_and_drawee(
                 request.user,
                 request.data
+            )
+            
+            downpayment_creation_service.create_downpayment(
+                request.data,
+                assignor,
+                drawee,
+                contract
             )
 
             # Create installment charges
