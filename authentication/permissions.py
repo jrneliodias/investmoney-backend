@@ -6,6 +6,7 @@ from drawee.models import Drawee, PreRegister, Person
 from rest_framework.exceptions import PermissionDenied
 from file_manager.models import S3File
 from contracts.models import DraweeSimulation
+from contracts.models import DraweeSelfieContract
 
 
 class IsAdmin(permissions.BasePermission):
@@ -132,6 +133,9 @@ class IsAssignor(permissions.BasePermission):
             return request.method != 'DELETE'
 
         if isinstance(obj, DraweeContract) and obj.assignor.user == request.user:
+            return request.method != 'DELETE'
+
+        if isinstance(obj, DraweeSelfieContract) and obj.assignor.user == request.user:
             return request.method != 'DELETE'
 
 

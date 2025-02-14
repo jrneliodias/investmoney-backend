@@ -91,7 +91,7 @@ class ExtractFileKeyView(APIView):
 
 class DraweeSelfieContractDownloadView(ExtractFileKeyView):
     permission_classes = (permissions.IsAuthenticated,
-                          IsAdmin | IsDrawee)
+                          IsAdmin | IsAssignor | IsDrawee)
 
     def get(self, request, id):
         try:
