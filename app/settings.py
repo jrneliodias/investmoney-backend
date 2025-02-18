@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'billing',
     'contracts',
     'geolocalization',
+    'inquiries'
 ]
 
 MIDDLEWARE = [
