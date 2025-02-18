@@ -26,8 +26,8 @@ class Inquiries(models.Model):
     query_date = models.DateTimeField()
 
     class Meta:
-        verbose_name = 'Consulta'
-        verbose_name_plural = 'Consultas'
+        verbose_name = 'Consulta de processo'
+        verbose_name_plural = 'Consultas de processos'
 
     def __str__(self):
         return f"Consulta {self.transaction_id} - Status: {self.status}"
