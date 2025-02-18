@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'billing',
     'contracts',
     'geolocalization',
+    'inquiries'
 ]
 
 MIDDLEWARE = [
@@ -164,6 +165,10 @@ COBEXPRESS_HOMOLOG_URL_SEND_BANK_SLIP = os.getenv(
 COBEXPRESS_HOMOLOG_URL_GET_BANK_SLIP = os.getenv(
     'COBEXPRESS_HOMOLOG_URL_GET_BANK_SLIP')
 
+DATACORP_TOKEN_ID_KEY = os.getenv('DATACORP_TOKEN_ID_KEY')
+DATACORP_TOKEN_SECRET_KEY = os.getenv('DATACORP_TOKEN_SECRET_KEY')
+DATACORP_ACCESS_TOKEN = os.getenv('DATACORP_ACCESS_TOKEN')
+DATACORP_URL_GET_ADDRESS = os.getenv('DATACORP_URL_GET_ADDRESS')
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
