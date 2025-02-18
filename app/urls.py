@@ -28,6 +28,7 @@ urlpatterns = [
     path('api/v1/', include('messages.urls')),
     path('api/v1/', include('contracts.urls')),
     path('api/v1/', include('billing.urls')),
+    path('api/v1/', include('geolocalization.urls')),
 
     # DOCS API
     path('', schema_view.with_ui('swagger', cache_timeout=0),

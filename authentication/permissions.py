@@ -204,6 +204,9 @@ class IsDrawee(permissions.BasePermission):
 
         if viewName in ['DraweeSelfieContractUploadView', 'DraweeSelfieContractListView', 'DraweeSelfieContractUpdateView'] and request.method not in ['DELETE']:
             return True
+        
+        if viewName in ['CalculateDistanceView'] and request.method not in ['DELETE']:
+            return True
 
         return request.method in permissions.SAFE_METHODS
 

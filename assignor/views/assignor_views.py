@@ -53,14 +53,29 @@ class AssignorCreateListView(generics.ListCreateAPIView):
 
         try:
             user = UserService.get_or_create_user(request.data)
-            self.perform_create(serializer, user)
+            
+            address_data = request.data.get("address", {})
+            geo_service = GeolocationService()
+            location_result = geo_service.get_lat_long(address_data)
+
+            if "error" in location_result:
+                return Response({"error": location_result["error"]}, status=status.HTTP_400_BAD_REQUEST)
+            
+            assignor = self.perform_create(serializer, user)
+
+            Geolocalization.objects.create(
+                assignor=assignor,
+                latitude=str(location_result["latitude"]),
+                longitude=str(location_result["longitude"])
+            )
+
             headers = self.get_success_headers(serializer.data)
             return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
         except ValidationError as e:
             return Response(e.detail, status=e.status_code)
 
     def perform_create(self, serializer, user):
-        serializer.save(user=user)
+        return serializer.save(user=user)
 
 
 class AssignorUpdateView(generics.RetrieveUpdateAPIView):
@@ -98,8 +113,6 @@ class PublicAssignorCreateView(generics.CreateAPIView):
             address_data = request.data.get("address", {})
             geo_service = GeolocationService()
             location_result = geo_service.get_lat_long(address_data)
-
-            print(location_result)
 
             if "error" in location_result:
                 return Response({"error": location_result["error"]}, status=status.HTTP_400_BAD_REQUEST)
