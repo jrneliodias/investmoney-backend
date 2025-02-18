@@ -1,7 +1,7 @@
 from django.contrib import admin
-from inquiries.models.inquiries import ConsultaDetalheNegativo
+from inquiries.models.inquiries import Inquiries
 
-class ConsultaDetalheNegativoAdmin(admin.ModelAdmin):
+class InquiriesAdmin(admin.ModelAdmin):
     list_display = ('transaction_id', 'match_keys', 'has_negative_indicator', 'has_inquiry_indicator', 'query_id', 'query_date')
 
     def get_total_inquiries_by_segment(self, obj):
@@ -19,5 +19,5 @@ class ConsultaDetalheNegativoAdmin(admin.ModelAdmin):
 
     readonly_fields = ('get_total_inquiries_by_segment', 'get_status', 'get_evidences')
 
-admin.site.register(ConsultaDetalheNegativo, ConsultaDetalheNegativoAdmin)
+admin.site.register(Inquiries, InquiriesAdmin)
 

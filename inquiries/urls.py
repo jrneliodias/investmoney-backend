@@ -1,7 +1,7 @@
 from django.urls import path
 
-from inquiries.views.inquiries_consultation_view import ConsultaDetalheNegativoAPIView
+from inquiries.views.inquiries_consultation_view import InquiriesConsultationAPIView
 
 urlpatterns = [
-    path('consulta/<str:cpf>/', ConsultaDetalheNegativoAPIView.as_view(), name='consulta_detalhe_negativo'),
+    path('make-inquirie/<str:cpf>/', InquiriesConsultationAPIView.as_view(), name='inquire-consultation'),
 ]

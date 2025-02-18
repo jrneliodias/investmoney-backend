@@ -1,6 +1,6 @@
 from django.db import models
 
-class ConsultaDetalheNegativo(models.Model):
+class Inquiries(models.Model):
     match_keys = models.CharField(max_length=255)
     transaction_id = models.CharField(max_length=255, unique=True)
     has_min_register = models.BooleanField()
@@ -26,8 +26,8 @@ class ConsultaDetalheNegativo(models.Model):
     query_date = models.DateTimeField()
 
     class Meta:
-        verbose_name = 'Consulta Detalhe Negativo'
-        verbose_name_plural = 'Consultas Detalhe Negativo'
+        verbose_name = 'Consulta'
+        verbose_name_plural = 'Consultas'
 
     def __str__(self):
         return f"Consulta {self.transaction_id} - Status: {self.status}"
