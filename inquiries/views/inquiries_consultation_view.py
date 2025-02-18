@@ -16,7 +16,7 @@ class InquiriesConsultationAPIView(APIView):
 
     def get(self, request, cpf):
         service = InquiriesService()
-        results = service.consultar_detalhe_negativo(cpf)
+        results = service.inquery_negative_history(cpf)
         if "erro" in results:
             return Response({"erro": results["erro"]}, status=status.HTTP_400_BAD_REQUEST)
         
