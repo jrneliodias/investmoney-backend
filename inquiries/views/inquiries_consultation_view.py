@@ -7,8 +7,12 @@ from inquiries.models.inquiries import Inquiries
 from utils.enums.inquiries_desc import HashMapFields
 from django.utils.dateparse import parse_datetime
 from django.utils import timezone
+from rest_framework import permissions
+from authentication.permissions import IsAdmin
 
 class InquiriesConsultationAPIView(APIView):
+
+    permission_classes = (permissions.IsAuthenticated, IsAdmin)
 
     def get(self, request, cpf):
         service = InquiriesService()
