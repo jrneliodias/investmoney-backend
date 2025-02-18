@@ -1,16 +1,17 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+
 class DraweeAssignorDistance(models.Model):
-    drawee = models.OneToOneField(
+    drawee = models.ForeignKey(
         'drawee.Drawee',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='drawee_assignor_distance',
         verbose_name=_('Sacado')
     )
-    assignor = models.OneToOneField(
+    assignor = models.ForeignKey(
         'assignor.Assignor',
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name='drawee_assignor_distance',
         verbose_name=_('Cedente')
     )
