@@ -4,7 +4,8 @@ from assignor.models import Assignor
 from django.utils.translation import gettext_lazy as _
 from file_manager.models import S3File
 from .forms import DisableValidationModelForm
-# Register your models here.
+from django.urls import reverse
+from django.utils.html import format_html
 
 
 class S3FileInline(admin.TabularInline):
@@ -57,11 +58,31 @@ class PersonAdmin(admin.ModelAdmin):
                    'drawee__assignor__cnpj')
 
 
+class PersonInline(admin.TabularInline):  # or admin.StackedInline
+    model = Person
+    extra = 0  # No extra empty forms
+
+
 class AdressAdmin(admin.ModelAdmin):
     form = DisableValidationModelForm
 
-    list_display = ('street', 'id', 'number',
+    list_display = ('street', 'get_people',  'id', 'number',
                     'city', 'state', 'country', 'postal_code', 'created_at', 'updated_at')
+
+    inlines = [PersonInline]  # Show related Person objects inline
+
+    def get_people(self, obj):
+        # Return a comma-separated list of related Person names
+        people_links = []
+        for person in obj.residents.all():
+            # Generate the URL for the Person change form
+            url = reverse('admin:drawee_person_change', args=[person.id])
+            # Create the HTML link
+            link = f'<a href="{url}">{person.full_name}</a>'
+            people_links.append(link)
+            # Render the links as HTML
+        return format_html(", ".join(people_links))
+    get_people.short_description = 'Pessoas'  # Column header name
 
 
 class PersonalDocumentAdmin(admin.ModelAdmin):
