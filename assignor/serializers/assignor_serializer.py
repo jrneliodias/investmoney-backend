@@ -17,6 +17,12 @@ class AssignorDetailSerializer(serializers.ModelSerializer):
         required=False,
         allow_null=True,
     )
+    email = serializers.EmailField(
+        required=True,
+        error_messages={
+            'required': 'E-mail é obrigatório.'
+        }
+    )
     responsible_name = serializers.CharField(
         max_length=128,
         required=True,
@@ -70,7 +76,7 @@ class AssignorDetailSerializer(serializers.ModelSerializer):
         address_data = validated_data.pop('address')
         address_data = Address.objects.create(**address_data)
 
-        user_fields = ['username', 'password', 'email']
+        user_fields = ['username', 'password']
         for field in user_fields:
             validated_data.pop(field, None)
 
