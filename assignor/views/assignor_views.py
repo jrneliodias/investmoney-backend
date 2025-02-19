@@ -12,7 +12,6 @@ from authentication.permissions import IsAdmin, IsAssignor
 from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.assignor_filter import AssignorFilter
 from rest_framework.permissions import AllowAny
-from django.db.models import Prefetch
 import re
 from rest_framework.exceptions import ValidationError
 from geolocalization.services.geolocalization_service import GeolocationService
