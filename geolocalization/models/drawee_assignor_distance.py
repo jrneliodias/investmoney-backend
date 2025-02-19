@@ -3,8 +3,8 @@ from django.utils.translation import gettext_lazy as _
 
 
 class DraweeAssignorDistance(models.Model):
-    drawee = models.ForeignKey(
-        'drawee.Drawee',
+    pre_register = models.ForeignKey(
+        'drawee.PreRegister',
         on_delete=models.PROTECT,
         related_name='drawee_assignor_distance',
         verbose_name=_('Sacado')
@@ -51,7 +51,7 @@ class DraweeAssignorDistance(models.Model):
     )
 
     def __str__(self):
-        return f"{self.drawee} - {self.assignor}"
+        return f"{self.pre_register} - {self.assignor}"
 
     class Meta:
         verbose_name = _("Distancia Cedente Sacado")
