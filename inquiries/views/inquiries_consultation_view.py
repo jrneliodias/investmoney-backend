@@ -7,8 +7,10 @@ from inquiries.models.inquiries import Inquiries
 from utils.enums.inquiries_desc import HashMapFields
 from django.utils.dateparse import parse_datetime
 from django.utils import timezone
-from rest_framework import permissions
+from rest_framework import permissions, generics
 from authentication.permissions import IsAdmin
+from utils.pagination import CustomPagination
+from rest_framework.exceptions import NotFound
 
 class InquiriesConsultationAPIView(APIView):
 
@@ -69,4 +71,26 @@ class InquiriesConsultationAPIView(APIView):
                     "description": description_enum.value
                 })
         return response_data
+    
+class InquiriesListByCPFAPIView(generics.ListAPIView):
+    permission_classes = (permissions.IsAuthenticated, IsAdmin)
+    serializer_class = InquiriesSerializer
+    pagination_class = CustomPagination
+    lookup_field = 'cpf'
 
+    def get_queryset(self):
+        cpf = self.kwargs.get('cpf')
+        queryset = Inquiries.objects.filter(match_keys__contains=f"{{{cpf}}}")
+
+        if not queryset.exists():
+            raise NotFound(detail="No simulations found for this drawee_id")
+        return queryset
+
+    def get(self, request, *args, **kwargs):
+        try:
+            return super().get(request, *args, **kwargs)
+        except Exception as e:
+            return Response(
+                {"error": str(e)},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
