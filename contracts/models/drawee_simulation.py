@@ -3,11 +3,11 @@ from django.utils.translation import gettext_lazy as _
 
 class DraweeSimulation(models.Model):
     drawee = models.ForeignKey('drawee.Drawee', on_delete=models.CASCADE, related_name='drawee_simulations', verbose_name=_('Sacado'))
-    original_amount = models.DecimalField(max_digits=10, decimal_places=2)
-    total_installment_amount = models.DecimalField(max_digits=10, decimal_places=2)
-    downpayment = models.DecimalField(max_digits=10, decimal_places=2)
+    original_amount = models.DecimalField(max_digits=10, decimal_places=3)
+    total_installment_amount = models.DecimalField(max_digits=10, decimal_places=3)
+    downpayment = models.DecimalField(max_digits=10, decimal_places=3)
     installment_number = models.IntegerField()
-    installment_value = models.DecimalField(max_digits=10, decimal_places=2)
+    installment_value = models.DecimalField(max_digits=10, decimal_places=3)
     due_day = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("created at"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("updated at"))
