@@ -1,4 +1,5 @@
 import random
+import re
 
 
 def generate_cpf():
@@ -23,3 +24,12 @@ def generate_cpf():
     cpf.append(second_check_digit)
 
     return ''.join(map(str, cpf))
+
+
+def format_duplicate_identification_number_error_message(error_message):
+    match = re.search(r'\(identification_number\)=\((\d+)\)', error_message)
+    if match:
+        identification_number = match.group(1)
+        return f"O documento com número {identification_number} já existe."
+    else:
+        return "Nenhum número foi encontrado na mensagem."

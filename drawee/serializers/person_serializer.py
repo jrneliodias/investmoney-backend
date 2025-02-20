@@ -8,6 +8,7 @@ from drawee.serializers import PersonalDocumentSerializer, SpouseSerializer, Bus
 from rest_framework.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from django.db import IntegrityError
+from utils.helpers import format_duplicate_identification_number_error_message
 
 
 class PersonSerializer(serializers.ModelSerializer):
@@ -67,12 +68,8 @@ class PersonSerializer(serializers.ModelSerializer):
             error_message = str(e)
             if 'duplicate key value violates unique constraint' in error_message:
 
-                detail = (
-                    error_message
-                    .split('\nDETAIL: ')[-1]
-                    if '\n' in error_message
-                    else error_message
-                )
+                detail = format_duplicate_identification_number_error_message(
+                    error_message)
                 # Raise a custom response with a meaningful error message
                 raise serializers.ValidationError(
                     {'error': detail})
@@ -85,7 +82,9 @@ class PersonSerializer(serializers.ModelSerializer):
         return person
 
     def _create_address(self, validated_data):
-        address, created = Address.objects.get_or_create(**validated_data)
+        address = Address.objects.filter(**validated_data).first()
+        if not address:
+            address = Address.objects.create(**validated_data)
         return address
 
     def _create_spouse(self, spouse_data, person):
