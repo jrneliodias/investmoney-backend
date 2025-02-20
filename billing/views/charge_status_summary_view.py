@@ -16,6 +16,7 @@ class CobexpressStatusSummaryView(APIView):
 
     def get(self, request, *args, **kwargs):
         user = request.user
+        contract_id = request.query_params.get("contract_id")
 
         try:
             if user.is_superuser or user.groups.filter(name='admin').exists():
@@ -30,6 +31,9 @@ class CobexpressStatusSummaryView(APIView):
                 drawee = Drawee.objects.get(user=user)
                 cobexpress_queryset = CobexpressCharge.objects.filter(
                     drawee=drawee)
+                
+            if contract_id:
+                cobexpress_queryset = cobexpress_queryset.filter(contract_id=contract_id)
 
             all_status = ['PENDING', 'PAID', 'CANCELED', 'BLOCKED', 'DOWNLOADED']
 
