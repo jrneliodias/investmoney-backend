@@ -33,12 +33,18 @@ DEBUG = str(os.getenv('DEBUG', 'False') == 'True')
 
 ALLOWED_HOSTS = ["*"]
 
+CORS_ALLOWED_ORIGINS = [
+    "https://main.d57knwxknmm4l.amplifyapp.com/",
+    "http://localhost:3000",
+]
+
 CSRF_TRUSTED_ORIGINS = ['https://*.fly.dev']
 
 # Application definition
 
 INSTALLED_APPS = [
     'jazzmin',
+    'corsheaders',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -65,6 +71,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
