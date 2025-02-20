@@ -5,6 +5,7 @@ from authentication.permissions import IsAdmin, IsAssignor, IsDrawee
 from contracts.serializers.drawee_installments_serializer import DraweeInstallmentsSerializer
 from decimal import Decimal
 from babel.numbers import format_currency
+from contracts.services.contract_service import InquiryService
 
 
 class DraweeSimulationInstallmentView(generics.ListCreateAPIView):
@@ -40,7 +41,7 @@ class DraweeSimulationInstallmentView(generics.ListCreateAPIView):
             raise Exception('Downpayment cannot be greater than total amount')
         return total_amount - downpayment
 
-    def get_installments(self, total_amount, installment_number=10):
+    def get_installments(self, total_amount, installment_number=12):
         if total_amount <= 0:
             raise ValueError("total_amount cannot be less than zero")
         if installment_number <= 0:
@@ -54,7 +55,9 @@ class DraweeSimulationInstallmentView(generics.ListCreateAPIView):
         installments = []
 
         for i in range(1, installment_number + 1):
-            total_installment = total_amount / i
+            #total_installment = total_amount / i
+            inquiry_service = InquiryService()
+            total_installment = inquiry_service.calcular_parcelas(total_amount, 0.01, i, 0)
             if total_installment <= 0:
                 raise ValueError("Installment value cannot be less than zero")
             installment_value = Decimal(
