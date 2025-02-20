@@ -83,7 +83,7 @@ class InquiriesListByCPFAPIView(generics.ListAPIView):
         queryset = Inquiries.objects.filter(match_keys__contains=f"{{{cpf}}}")
 
         if not queryset.exists():
-            raise NotFound(detail="No simulations found for this drawee_id")
+            raise NotFound(detail="No inquiries found for this cpf")
         return queryset
 
     def get(self, request, *args, **kwargs):
