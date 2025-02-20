@@ -31,12 +31,12 @@ class DraweeContract(models.Model):
     )
     total_amount = models.DecimalField(
         max_digits=10,
-        decimal_places=3,
+        decimal_places=4,
         verbose_name=_('Total Amount')
     )
     downpayment = models.DecimalField(
         max_digits=10,
-        decimal_places=3,
+        decimal_places=4,
         verbose_name=_('Downpayment')
     )
     installment_number = models.IntegerField(
@@ -44,7 +44,7 @@ class DraweeContract(models.Model):
     )
     installment_value = models.DecimalField(
         max_digits=10,
-        decimal_places=3,
+        decimal_places=4,
         verbose_name=_('Installment Value')
     )
     due_day = models.IntegerField(

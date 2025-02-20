@@ -17,11 +17,11 @@ class DraweeContractSerializer(serializers.ModelSerializer):
         queryset=DraweeSimulation.objects.all(), required=False, allow_null=True)
     drawee_selfie_contract = serializers.PrimaryKeyRelatedField(
         queryset=DraweeSelfieContract.objects.all(), required=False, allow_null=True)
-    total_amount = serializers.DecimalField(max_digits=10, decimal_places=2)
-    downpayment = serializers.DecimalField(max_digits=10, decimal_places=2)
+    total_amount = serializers.DecimalField(max_digits=10, decimal_places=4)
+    downpayment = serializers.DecimalField(max_digits=10, decimal_places=4)
     installment_number = serializers.IntegerField()
     installment_value = serializers.DecimalField(
-        max_digits=10, decimal_places=2)
+        max_digits=10, decimal_places=4)
     due_day = serializers.IntegerField()
     status = serializers.ChoiceField(
         choices=DraweeContractStatus.choices(), default=DraweeContractStatus.PENDING)
