@@ -66,7 +66,7 @@ class PersonInline(admin.TabularInline):  # or admin.StackedInline
 class AdressAdmin(admin.ModelAdmin):
     form = DisableValidationModelForm
 
-    list_display = ('street', 'get_people',  'id', 'number',
+    list_display = ('street', 'get_people','neighborhood','complement','id', 'number',
                     'city', 'state', 'country', 'postal_code', 'created_at', 'updated_at')
 
     inlines = [PersonInline]  # Show related Person objects inline
