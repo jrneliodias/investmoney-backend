@@ -16,6 +16,7 @@ from rest_framework.exceptions import ValidationError
 from geolocalization.services.geolocalization_service import GeolocationService
 from geolocalization.services.geocoding_service import GeocodingService
 from geolocalization.models import Geolocalization
+from rest_framework import serializers
 
 class AssignorCreateListView(generics.ListCreateAPIView):
     permission_classes = (
@@ -151,6 +152,9 @@ class PublicAssignorCreateView(generics.CreateAPIView):
         except ValueError as e:
             self.validation_error(user, assignor, geolocalization)
             return Response(e.detail, status=e.status_code)
+        except serializers.ValidationError as e:
+            self.validation_error(user, assignor, geolocalization)
+            return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
             self.validation_error(user, assignor, geolocalization)
             return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -161,6 +165,8 @@ class PublicAssignorCreateView(generics.CreateAPIView):
     def post(self, request, *args, **kwargs):
         try:
             return self.create(request, *args, **kwargs)
+        except serializers.ValidationError as e:
+            return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
         except ValidationError as e:
             return Response({'error': e.error}, status=e.status_code)
         except IntegrityError as e:
