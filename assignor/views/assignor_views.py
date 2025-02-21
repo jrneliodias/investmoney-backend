@@ -12,9 +12,9 @@ from authentication.permissions import IsAdmin, IsAssignor
 from django_filters.rest_framework import DjangoFilterBackend
 from assignor.filters.assignor_filter import AssignorFilter
 from rest_framework.permissions import AllowAny
-import re
 from rest_framework.exceptions import ValidationError
 from geolocalization.services.geolocalization_service import GeolocationService
+from geolocalization.services.geocoding_service import GeocodingService
 from geolocalization.models import Geolocalization
 
 class AssignorCreateListView(generics.ListCreateAPIView):
@@ -50,19 +50,25 @@ class AssignorCreateListView(generics.ListCreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        user = None
+        assignor = None
+        geolocalization = None
+
         try:
             user = UserService.get_or_create_user(request.data)
             
             address_data = request.data.get("address", {})
-            geo_service = GeolocationService()
-            location_result = geo_service.get_lat_long(address_data)
+            geocoding = GeocodingService();
+            location_result = geocoding.get_coordinates(address_data)
+
+            print(location_result)
 
             if "error" in location_result:
                 return Response({"error": location_result["error"]}, status=status.HTTP_400_BAD_REQUEST)
             
             assignor = self.perform_create(serializer, user)
 
-            Geolocalization.objects.create(
+            geolocalization = Geolocalization.objects.create(
                 assignor=assignor,
                 latitude=str(location_result["latitude"]),
                 longitude=str(location_result["longitude"])
@@ -71,10 +77,19 @@ class AssignorCreateListView(generics.ListCreateAPIView):
             headers = self.get_success_headers(serializer.data)
             return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
         except ValidationError as e:
+            self.validation_error(user, assignor, geolocalization)
             return Response(e.detail, status=e.status_code)
 
     def perform_create(self, serializer, user):
         return serializer.save(user=user)
+    
+    def validation_error(self, user, assignor, geolocalization):
+        if assignor is not None:
+            assignor.delete()
+        if geolocalization is not None:
+            geolocalization.delete()
+        if user is not None:
+            user.delete()
 
 
 class AssignorUpdateView(generics.RetrieveUpdateAPIView):
@@ -106,19 +121,23 @@ class PublicAssignorCreateView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
+        assignor = None
+        user = None
+        geolocalization = None
+
         try:
             user = UserService.get_or_create_user(request.data)
 
             address_data = request.data.get("address", {})
-            geo_service = GeolocationService()
-            location_result = geo_service.get_lat_long(address_data)
+            geocoding = GeocodingService();
+            location_result = geocoding.get_coordinates(address_data)
 
             if "error" in location_result:
                 return Response({"error": location_result["error"]}, status=status.HTTP_400_BAD_REQUEST)
             
             assignor = self.perform_create(serializer, user)
 
-            Geolocalization.objects.create(
+            geolocalization = Geolocalization.objects.create(
                 assignor=assignor,
                 latitude=str(location_result["latitude"]),
                 longitude=str(location_result["longitude"])
@@ -127,7 +146,14 @@ class PublicAssignorCreateView(generics.CreateAPIView):
             headers = self.get_success_headers(serializer.data)
             return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
         except ValidationError as e:
+            self.validation_error(user, assignor, geolocalization)
             return Response(e.detail, status=e.status_code)
+        except ValueError as e:
+            self.validation_error(user, assignor, geolocalization)
+            return Response(e.detail, status=e.status_code)
+        except Exception as e:
+            self.validation_error(user, assignor, geolocalization)
+            return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     def perform_create(self, serializer, user):
         return serializer.save(user=user)
@@ -136,11 +162,19 @@ class PublicAssignorCreateView(generics.CreateAPIView):
         try:
             return self.create(request, *args, **kwargs)
         except ValidationError as e:
-            return Response({'detail': e.detail}, status=e.status_code)
+            return Response({'error': e.error}, status=e.status_code)
         except IntegrityError as e:
             return Response(
                 {"detail": f"Cedente com usuário '{request.data.get('username').strip()}' já existe."},
                 status=status.HTTP_400_BAD_REQUEST
             )
         except Exception as e:
-            return Response({'detail': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+    def validation_error(self, user, assignor, geolocalization):
+        if assignor is not None:
+            assignor.delete()
+        if geolocalization is not None:
+            geolocalization.delete()
+        if user is not None:
+            user.delete()
