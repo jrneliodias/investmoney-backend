@@ -177,6 +177,8 @@ DATACORP_TOKEN_SECRET_KEY = os.getenv('DATACORP_TOKEN_SECRET_KEY')
 DATACORP_ACCESS_TOKEN = os.getenv('DATACORP_ACCESS_TOKEN')
 DATACORP_URL_GET_ADDRESS = os.getenv('DATACORP_URL_GET_ADDRESS')
 
+GOOGLE_API_KEY = os.getenv('GOOGLE_API_KEY')
+
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 

@@ -52,7 +52,7 @@ class CalculateDistanceView(APIView):
 
             return Response(response_data, status=status.HTTP_201_CREATED)
         except ValidationError as e:
-            return Response({'detail': e.detail}, status=e.status_code)
+            return Response({'detail': e}, status=e.status_code)
         except IntegrityError as e:
             return Response(
                 {"detail": f"Drawee with user '{pre_register.user}' already exists."},

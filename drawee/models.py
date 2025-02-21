@@ -169,6 +169,8 @@ class Business(models.Model):
 class Address(models.Model):
     street = models.CharField(max_length=255, verbose_name=_('Rua'))
     number = models.CharField(max_length=10, verbose_name=_('Número'))
+    neighborhood = models.CharField(max_length=100,blank=True, null=True, verbose_name=_('Bairro'))
+    complement = models.CharField(max_length=100, blank=True, null=True, verbose_name=_('Complemento'))
     city = models.CharField(max_length=100, verbose_name=_('Cidade'))
     state = models.CharField(
         max_length=2, choices=STATES, verbose_name=_('Estado'))
