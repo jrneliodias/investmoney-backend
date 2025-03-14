@@ -1,5 +1,6 @@
 from django.contrib import admin
 from inquiries.models.inquiries import Inquiries
+from inquiries.models.analysis_risk import AnalysisRisk
 
 class InquiriesAdmin(admin.ModelAdmin):
     list_display = ('transaction_id', 'match_keys', 'has_negative_indicator', 'has_inquiry_indicator', 'query_id', 'query_date')
@@ -19,5 +20,10 @@ class InquiriesAdmin(admin.ModelAdmin):
 
     readonly_fields = ('get_total_inquiries_by_segment', 'get_status', 'get_evidences')
 
+class AnalysisRiskAdmin(admin.ModelAdmin):
+    list_display = ('cpf', 'score_de_credito', 'rating_de_credito', 'registro_minimo', 'consultas', 'indicador_negativo', 'indicador_de_consulta', 'valor_total_endividamento', 'total_de_consultas_ultimos_30_dias', 'patrimonio', 'renda_estimada', 'empregado', 'recebendo_assistencia', 'score_financeiro', 'nivel_de_risco', 'reprovado', 'created_at', 'updated_at')
+
+
 admin.site.register(Inquiries, InquiriesAdmin)
+admin.site.register(AnalysisRisk, AnalysisRiskAdmin)
 
