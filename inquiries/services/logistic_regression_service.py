@@ -6,6 +6,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import KFold
 from imblearn.over_sampling import SMOTE
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
+from inquiries.models.analysis_risk import AnalysisRisk
 
 
 @dataclass
@@ -106,3 +107,15 @@ class LogisticRegressionService:
             f1_score=f1_score(y, predictions, zero_division=0),
             confusion_matrix=confusion_matrix(y, predictions)
         )
+    
+    def model_to_dataframe():
+        # Buscar todos os objetos do modelo AnalysisRisk
+        queryset = AnalysisRisk.objects.all()
+
+        # Converter o QuerySet em uma lista de dicionários
+        data = list(queryset.values())
+
+        # Criar o DataFrame a partir da lista de dicionários
+        df = pd.DataFrame(data)
+
+        return df
