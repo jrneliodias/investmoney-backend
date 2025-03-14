@@ -12,6 +12,7 @@ from utils.pagination import CustomPagination
 from django_filters.rest_framework import DjangoFilterBackend
 from contracts.filters.drawee_contracts_filter import DraweeContractFilter
 from contracts.serializers.drawee_contract_serializer import DraweeContractDetailSerializer
+from drf_yasg.utils import swagger_auto_schema
 
 
 class DraweeContractListCreateView(generics.ListCreateAPIView):
@@ -63,8 +64,16 @@ class DraweeContractListCreateView(generics.ListCreateAPIView):
                     {"error": "Drawee não encontrado."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
-        serializer.save(assignor_id=assignor_id)
+        serializer.save(assignor_id=assignor_id)\
 
+
+    @swagger_auto_schema(
+        operation_description="Retrieve contract by drawee ID",
+        responses={
+            200: "Success",
+            404: "Not found"
+        }
+    )
     def get(self, request, *args, **kwargs):
         try:
             return super().get(request, *args, **kwargs)
