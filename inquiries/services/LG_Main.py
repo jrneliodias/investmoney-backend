@@ -5,6 +5,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import KFold, train_test_split
 from imblearn.over_sampling import SMOTE
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
+from inquiries.enums.risk_analysis_enum import RiskAnalysisTraininingColumns
+from inquiries.services.advanced_inquiry_service import AdvancedInquiryService
 
 # Função sigmoid com clipping para evitar overflow numérico
 
@@ -216,6 +218,15 @@ def make_predictions(data, features, scaler, weights):
     return predictions
 
 
+def classify_score(score):
+    if score >= 650:
+        return "Aprovado"
+    elif score >= 450:
+        return "Colateral"
+    else:
+        return "Reprovado"
+
+
 def external_predict(external_file_path, features, scaler, weights):
     """
     Carrega uma planilha externa (Excel) e realiza previsões utilizando o modelo final.
@@ -261,15 +272,6 @@ def external_predict(external_file_path, features, scaler, weights):
     probabilities = sigmoid(np.dot(X_scaled_intercept, weights))
     score_values = (1 - probabilities) * 1000
 
-    # Define a função para classificar o score
-    def classify_score(score):
-        if score >= 650:
-            return "Aprovado"
-        elif score >= 450:
-            return "Colateral"
-        else:
-            return "Reprovado"
-
     # Cria o DataFrame de previsões com a coluna 'resultado'
     predictions = pd.DataFrame({
         'CPF': cpf.values,
@@ -280,23 +282,37 @@ def external_predict(external_file_path, features, scaler, weights):
     return predictions
 
 
-def main():
+def remove_columns(data, columns):
+    for column in columns:
+        if column in data.columns:
+            data = data.drop(columns=[column])
+    return data
+
+
+def advanced_risk_analysis_service():
     # Carrega os dados de treinamento da planilha THE_INPUT_ML.xlsx
-    file_path = 'the_input_ml.xlsx'
-    data = pd.read_excel(file_path)
+    advanced_inquiry_service = AdvancedInquiryService()
+
+    data = advanced_inquiry_service.model_to_dataframe()
 
     # Removemos apenas a coluna 'NOME' do conjunto de treinamento, mas mantemos 'CPF'
-    if 'NOME' in data.columns:
-        data = data.drop(columns=['NOME'])
+    data = remove_columns(data, [RiskAnalysisTraininingColumns.NOME.value])
 
     # Define o target e as features.
     # As features serão todas as colunas, exceto o target 'REPROVADO' e 'CPF'
-    target = 'REPROVADO'
-    features = [col for col in data.columns if col not in [target, 'CPF']]
+    target = RiskAnalysisTraininingColumns.REPROVADO.value
+    removed_columns = [
+        target,
+        RiskAnalysisTraininingColumns.CPF.value,
+        RiskAnalysisTraininingColumns.CREATED_AT.value,
+        RiskAnalysisTraininingColumns.UPDATED_AT.value
+    ]
+
+    features = [col for col in data.columns if col not in removed_columns]
 
     # Converte as features para numérico e separa linhas com valores inválidos
-    for col in features:
-        data[col] = pd.to_numeric(data[col], errors='coerce')
+    # for col in features:
+    #     data[col] = pd.to_numeric(data[col], errors='coerce')
 
     # Se houver linhas com dados inválidos (por exemplo, valores "{}"), salve-as em um arquivo separado
     invalid_rows = data[data[features].isna().any(axis=1)]
@@ -328,7 +344,7 @@ def main():
         data, data[target], test_size=0.2, random_state=42)
 
     # Para treinamento, removemos a coluna 'CPF' (pois não é uma feature) do conjunto de treino
-    train_data = X_train.drop(columns=['CPF'])
+    train_data = X_train.drop(columns=['cpf'])
     # Aplica SMOTE para balancear o conjunto de treino
     smote = SMOTE(random_state=42)
     X_train_res, y_train_res = smote.fit_resample(train_data, y_train)
@@ -373,10 +389,3 @@ def main():
     # print(external_predictions.head())
 
     return best_params, predictions  # , external_predictions
-
-
-if __name__ == '__main__':
-    best_params, internal_preds = main()
-
-    print(best_params)
-    print(internal_preds)
