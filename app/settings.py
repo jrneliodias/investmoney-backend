@@ -242,7 +242,9 @@ SWAGGER_SETTINGS = {
             'name': 'Authorization',
             'in': 'header'
         }
-    }
+    },
+    'DOC_EXPANSION': 'none',  # This will collapse all endpoints by default
+    'DEFAULT_MODEL_DEPTH': -1
 }
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(days=7),
