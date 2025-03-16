@@ -11,4 +11,4 @@ class InquiriesSerializer(serializers.ModelSerializer):
 class AnalysisRiskModelToDFSerializer(serializers.ModelSerializer):
     class Meta:
         model = AnalysisRisk
-        exclude = ['created_at', 'updated_at']
+        exclude = ['created_at', 'updated_at', 'id']

@@ -3,8 +3,10 @@ from inquiries.models import RiskAnalysisConfig
 from django.core.cache import cache
 from django.conf import settings
 
+from inquiries.serializers.risk_analysis_config import RiskAnalysisConfigSerializer
 
-class ConfigurationService:
+
+class RiskAnalysisSetupService:
     """Service for managing risk analysis configurations"""
 
     CACHE_TIMEOUT = getattr(
@@ -30,10 +32,15 @@ class ConfigurationService:
         return value
 
     @classmethod
-    def get_all_configs(cls):
+    def get_latest_config(cls):
         """Get all configurations as a dictionary"""
-        configs = RiskAnalysisConfig.objects.all()
-        return {config.name: config.value for config in configs}
+        configs = RiskAnalysisConfig.objects.order_by('-updated_at').first()
+        if not configs:
+            raise RiskAnalysisConfig.DoesNotExist(
+                "No configuration found")
+
+        serializer = RiskAnalysisConfigSerializer(configs)
+        return serializer.data
 
     @classmethod
     def set_config(cls, name, value, description=None):
