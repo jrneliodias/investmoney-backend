@@ -4,7 +4,7 @@ from imblearn.over_sampling import SMOTE
 from inquiries.enums.risk_analysis_enum import RiskAnalysisTraininingColumns
 from inquiries.services.advanced_inquiry_service import AdvancedInquiryService
 from inquiries.services.risk_analysis_setup_service import RiskAnalysisSetupService
-from inquiries.services.logistic_regression_service import evaluate_model, make_predictions, remove_columns, train_logistic_regression
+from inquiries.services.logistic_regression_service import evaluate_model, make_predictions, remove_columns, train_logistic_regression, external_predict
 
 
 class AdvancedRiskAnalysisService:
@@ -12,7 +12,7 @@ class AdvancedRiskAnalysisService:
         self.data = AdvancedInquiryService.retrieve_risk_analysis_dataframe()
         self.config = RiskAnalysisSetupService.get_latest_config()
 
-    def analysis_process(self):
+    def analysis_process(self, external_data_input):
         """Service for advanced risk analysis"""
 
         # Removemos apenas a coluna 'NOME' do conjunto de treinamento, mas mantemos 'CPF'
@@ -64,7 +64,8 @@ class AdvancedRiskAnalysisService:
             self.data, self.data[target], test_size=self.config['test_size'], random_state=self.config['random_state'])
 
         # Para treinamento, removemos a coluna 'CPF' (pois não é uma feature) do conjunto de treino
-        train_data = X_train.drop(columns=['cpf'])
+        train_data = X_train.drop(
+            columns=[RiskAnalysisTraininingColumns.CPF.value])
         # Aplica SMOTE para balancear o conjunto de treino
         smote = SMOTE(random_state=self.config['random_state'])
         X_train_res, y_train_res = smote.fit_resample(train_data, y_train)
@@ -123,9 +124,12 @@ class AdvancedRiskAnalysisService:
         # Exemplo de utilização da função external_predict:
         # Suponha que você tenha uma planilha externa com os dados em './routes/excel/external_data.xlsx'
         # external_file_path = 'external_data.xlsx'
-        # external_predictions = external_predict(
-        #     external_file_path, features, scaler, weights)
-        # print("\nExemplo de Previsões para Dados Externos (com CPF):")
-        # print(external_predictions.head())
+        external_predictions = external_predict(
+            external_data_input, features, scaler, weights)
+        print("\nExemplo de Previsões para Dados Externos (com CPF):")
+        print(external_predictions.head())
+
+        response["external_prediction"] = external_predictions.to_dict(
+            orient="records")
 
         return response

@@ -8,7 +8,8 @@ class AdvancedRiskAnalysisView(APIView):
     def post(self, request):
         try:
             advanced_risk_analysis_service = AdvancedRiskAnalysisService()
-            response = advanced_risk_analysis_service.analysis_process()
+            response = advanced_risk_analysis_service.analysis_process(
+                request.data)
 
             return Response(
                 status=status.HTTP_200_OK,

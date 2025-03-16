@@ -5,6 +5,7 @@ from sklearn.model_selection import KFold
 from imblearn.over_sampling import SMOTE
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
 from itertools import product
+from inquiries.enums.risk_analysis_enum import RiskAnalysisTraininingColumns
 
 
 def sigmoid(z):
@@ -214,16 +215,24 @@ def make_predictions(data, features, scaler, weights):
     return predictions
 
 
+APPROVAL_THRESHOLD = 650
+COLLATERAL_THRESHOLD = 450
+
+APPROVED = "Aprovado"
+COLLATERAL = "Colateral"
+REJECTED = "Reprovado"
+
+
 def classify_score(score):
-    if score >= 650:
-        return "Aprovado"
-    elif score >= 450:
-        return "Colateral"
+    if score >= APPROVAL_THRESHOLD:
+        return APPROVED
+    elif score >= COLLATERAL_THRESHOLD:
+        return COLLATERAL
     else:
-        return "Reprovado"
+        return REJECTED
 
 
-def external_predict(external_file_path, features, scaler, weights):
+def external_predict(external_data_input, features, scaler, weights):
     """
     Carrega uma planilha externa (Excel) e realiza previsões utilizando o modelo final.
     A saída incluirá a coluna 'CPF', o score calculado e uma coluna 'resultado'
@@ -233,7 +242,7 @@ def external_predict(external_file_path, features, scaler, weights):
       - Score < 450: "Reprovado"
 
     Parâmetros:
-      - external_file_path: caminho do arquivo Excel externo.
+      - external_data_input: caminho do arquivo Excel externo.
       - features: lista de features que o modelo espera.
       - scaler: objeto StandardScaler treinado no modelo.
       - weights: vetor de pesos treinados.
@@ -241,11 +250,11 @@ def external_predict(external_file_path, features, scaler, weights):
     Retorna um DataFrame com a coluna 'CPF', 'Score (1 - Probabilidade)*1000' e 'resultado'.
     """
     # Carrega os dados da planilha externa
-    external_data = pd.read_excel(external_file_path)
+    external_data = pd.DataFrame([external_data_input])
 
     # Verifica se a coluna 'CPF' existe; caso contrário, cria um placeholder
-    if 'CPF' in external_data.columns:
-        cpf = external_data['CPF']
+    if RiskAnalysisTraininingColumns.CPF.value in external_data.columns:
+        cpf = external_data[RiskAnalysisTraininingColumns.CPF.value]
     else:
         cpf = pd.Series(["Sem CPF"] * len(external_data))
 
@@ -253,12 +262,6 @@ def external_predict(external_file_path, features, scaler, weights):
     for col in features:
         external_data[col] = pd.to_numeric(external_data[col], errors='coerce')
     external_data = external_data.dropna(subset=features)
-
-    # Se 'CPF' ainda existir após remoção, usa ela; caso contrário, cria o placeholder
-    if 'CPF' in external_data.columns:
-        cpf = external_data['CPF']
-    else:
-        cpf = pd.Series(["Sem CPF"] * len(external_data))
 
     # Realiza as previsões sem incluir a coluna 'NOME'
     X = external_data[features].values
@@ -270,10 +273,10 @@ def external_predict(external_file_path, features, scaler, weights):
 
     # Cria o DataFrame de previsões com a coluna 'resultado'
     predictions = pd.DataFrame({
-        'CPF': cpf.values,
-        'Score (1 - Probabilidade)*1000': score_values
+        RiskAnalysisTraininingColumns.CPF.value: cpf.values,
+        'score': score_values
     })
-    predictions["resultado"] = predictions["Score (1 - Probabilidade)*1000"].apply(
+    predictions["resultado"] = predictions["score"].apply(
         classify_score)
     return predictions
 
