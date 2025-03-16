@@ -3,7 +3,7 @@ from inquiries.models import RiskAnalysisConfig
 from django.core.cache import cache
 from django.conf import settings
 
-from inquiries.serializers.risk_analysis_config import RiskAnalysisConfigSerializer
+from inquiries.serializers.risk_analysis_config_serializer import RiskAnalysisConfigSerializer
 
 
 class RiskAnalysisSetupService:
