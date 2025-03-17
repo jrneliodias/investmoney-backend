@@ -3,11 +3,13 @@ from django.core.management.base import BaseCommand
 from django.utils.translation import gettext_lazy as _
 from inquiries.models.analysis_risk import AnalysisRisk
 
+
 class Command(BaseCommand):
     help = _('Importa dados de um arquivo Excel para a tabela AnalysisRisk')
 
     def add_arguments(self, parser):
-        parser.add_argument('file_path', type=str, help=_('Caminho do arquivo Excel'))
+        parser.add_argument('file_path', type=str,
+                            help=_('Caminho do arquivo Excel'))
 
     def handle(self, *args, **kwargs):
         file_path = kwargs['file_path']
@@ -18,7 +20,6 @@ class Command(BaseCommand):
 
             # Iterar sobre as linhas do DataFrame
             for index, row in df.iterrows():
-                print(row)
                 AnalysisRisk.objects.create(
                     cpf=str(row['CPF']),
                     score_de_credito=int(row['Score de Crédito']),
@@ -27,8 +28,10 @@ class Command(BaseCommand):
                     consultas=int(row['Consultas']),
                     indicador_negativo=bool(row['Indicador Negativo']),
                     indicador_de_consulta=bool(row['Indicador de Consulta']),
-                    valor_total_endividamento=float(row['Valor Total Endividamento']),
-                    total_de_consultas_ultimos_30_dias=int(row['Total de Consultas ultimos 30 dias']),
+                    valor_total_endividamento=float(
+                        row['Valor Total Endividamento']),
+                    total_de_consultas_ultimos_30_dias=int(
+                        row['Total de Consultas ultimos 30 dias']),
                     patrimonio=float(row['Patrimônio']),
                     renda_estimada=float(row['Renda Estimada']),
                     empregado=bool(row['Empregado']),
@@ -39,7 +42,9 @@ class Command(BaseCommand):
                     reprovado=bool(row['REPROVADO']),
                 )
 
-            self.stdout.write(self.style.SUCCESS(_('Dados importados com sucesso!')))
+            self.stdout.write(self.style.SUCCESS(
+                _('Dados importados com sucesso!')))
 
         except Exception as e:
-            self.stdout.write(self.style.ERROR(_(f'Erro ao importar dados: {str(e)}')))
+            self.stdout.write(self.style.ERROR(
+                _(f'Erro ao importar dados: {str(e)}')))
