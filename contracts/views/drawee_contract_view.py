@@ -136,9 +136,6 @@ class DraweeContractRetrieveByDraweeIdView(generics.ListAPIView):
         drawee_id = self.kwargs.get('drawee_id')
         queryset = DraweeContract.objects.filter(
             drawee_id=drawee_id, is_deleted=False)
-
-        if not queryset.exists():
-            raise NotFound(detail="No simulations found for this drawee_id")
         return queryset
 
     def get(self, request, *args, **kwargs):

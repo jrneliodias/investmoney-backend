@@ -38,8 +38,6 @@ class DraweeSimulationDetailView(generics.ListAPIView):
     def get_queryset(self):
         drawee_id = self.kwargs.get('drawee_id')
         queryset = DraweeSimulation.objects.filter(drawee_id=drawee_id)
-        if not queryset.exists():
-            raise NotFound(detail="No simulations found for this drawee_id")
         return queryset
 
     @swagger_auto_schema(

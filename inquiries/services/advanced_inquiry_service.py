@@ -1,12 +1,16 @@
 import pandas as pd
-from inquiries.models.analysis_risk import AnalysisRisk  # Ajuste o import para o seu app
+# Ajuste o import para o seu app
+from inquiries.models.analysis_risk import AnalysisRisk
+from inquiries.serializers.analysis_risk_serializer import AnalysisRiskModelToDFSerializer
 
-class AdancedInquiryService:
-    def model_to_dataframe(self):
-        # Buscar todos os objetos do modelo AnalysisRisk
+
+class AdvancedInquiryService:
+    @classmethod
+    def retrieve_risk_analysis_dataframe(cls):
+        """Convert the AnalysisRisk model to a pandas DataFrame"""
         queryset = AnalysisRisk.objects.all()
-        # Converter o QuerySet em uma lista de dicionários
-        data = list(queryset.values())
-        # Criar o DataFrame a partir da lista de dicionários
+        serializer = AnalysisRiskModelToDFSerializer(queryset, many=True)
+
+        data = serializer.data
         df = pd.DataFrame(data)
         return df

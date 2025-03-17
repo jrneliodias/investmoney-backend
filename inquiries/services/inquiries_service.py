@@ -1,7 +1,8 @@
 import requests
 from app.settings import DATACORP_ACCESS_TOKEN, DATACORP_TOKEN_ID_KEY
 
-class InquiriesService:
+
+class BigDataCorpInquiriesService:
     def __init__(self):
         self.base_url = "https://plataforma.bigdatacorp.com.br/marketplace"
         self.token_id = DATACORP_TOKEN_ID_KEY
@@ -15,7 +16,7 @@ class InquiriesService:
             'tokenId': self.token_id,
             'Content-Type': 'application/json'
         }
-        
+
         payload = {
             "Datasets": self.dataset,
             "q": f"doc{{{document}}}"

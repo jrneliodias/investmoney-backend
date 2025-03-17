@@ -1,121 +1,288 @@
-from dataclasses import dataclass
-from typing import List, Dict, Tuple, Optional
 import numpy as np
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import KFold
 from imblearn.over_sampling import SMOTE
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
-from inquiries.models.analysis_risk import AnalysisRisk
+from itertools import product
+from inquiries.enums.risk_analysis_enum import RiskAnalysisTraininingColumns
 
 
-@dataclass
-class ModelParameters:
-    learning_rate: float = 0.001
-    num_iterations: int = 1500
-    batch_size: int = 50
-    lambda_reg: float = 0.1
-    random_state: int = 42
+def sigmoid(z):
+    return 1 / (1 + np.exp(-np.clip(z, -250, 250)))
 
 
-@dataclass
-class ModelMetrics:
-    accuracy: float
-    precision: float
-    recall: float
-    f1_score: float
-    confusion_matrix: np.ndarray
+def adjust_weights(method="add", feature_index=0, value=0.1):
+    """
+    Ajusta manualmente os pesos.
+    Essa função está mantida para uso futuro, mas não é chamada atualmente.
+    """
+    global adjustable_weights
+    if method == "add":
+        adjustable_weights[feature_index] += value
+    elif method == "multiply":
+        adjustable_weights[feature_index] *= value
+    else:
+        raise ValueError("Método inválido. Use 'add' ou 'multiply'.")
 
 
-class LogisticRegressionService:
-    """Service for training and making predictions with Logistic Regression"""
+def train_logistic_regression(data, features, target,
+                              learning_rate=0.001, num_iterations=1500, batch_size=10,
+                              lambda_reg=0.001, random_state=42):
+    """
+    Treina a regressão logística usando SGD com regularização L2.
+    """
+    np.random.seed(random_state)
+    X = data[features].values
+    y = data[target].values
 
-    def __init__(self, features: List[str], target: str):
-        self.features = features
-        self.target = target
-        self.scaler: Optional[StandardScaler] = None
-        self.weights: Optional[np.ndarray] = None
+    # Padroniza as features
+    scaler = StandardScaler()
+    X_scaled = scaler.fit_transform(X)
 
-    def _sigmoid(self, z: np.ndarray) -> np.ndarray:
-        """Apply sigmoid function with numerical stability"""
-        return 1 / (1 + np.exp(-np.clip(z, -250, 250)))
+    # Adiciona uma coluna de intercepto
+    intercept = np.ones((X_scaled.shape[0], 1))
+    X_scaled_intercept = np.hstack((intercept, X_scaled))
 
-    def _prepare_data(self, data: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray]:
-        """Prepare data for model training"""
-        X = data[self.features].values
-        y = data[self.target].values
+    # Inicializa os pesos
+    weights = np.zeros(X_scaled_intercept.shape[1])
 
-        if self.scaler is None:
-            self.scaler = StandardScaler()
-            X_scaled = self.scaler.fit_transform(X)
-        else:
-            X_scaled = self.scaler.transform(X)
+    # Treinamento via Gradiente Descendente Estocástico (SGD)
+    for i in range(num_iterations):
+        indices = np.arange(X_scaled_intercept.shape[0])
+        np.random.shuffle(indices)
+        X_shuffled = X_scaled_intercept[indices]
+        y_shuffled = y[indices]
+        for start in range(0, X_shuffled.shape[0], batch_size):
+            end = start + batch_size
+            batch_X = X_shuffled[start:end]
+            batch_y = y_shuffled[start:end]
 
-        intercept = np.ones((X_scaled.shape[0], 1))
-        return np.hstack((intercept, X_scaled)), y
+            z = np.dot(batch_X, weights)
+            y_hat = sigmoid(z)
 
-    def train(self, data: pd.DataFrame, params: ModelParameters) -> ModelMetrics:
-        """Train the logistic regression model"""
-        X_scaled_intercept, y = self._prepare_data(data)
-        self.weights = np.zeros(X_scaled_intercept.shape[1])
+            # Calcula o gradiente médio do batch
+            gradient = np.dot(batch_X.T, (y_hat - batch_y)) / batch_size
+            # Aplica regularização L2 (exceto para o intercepto)
+            gradient[1:] += lambda_reg * weights[1:]
 
-        # Stochastic Gradient Descent
-        for _ in range(params.num_iterations):
-            indices = np.random.permutation(X_scaled_intercept.shape[0])
-            X_shuffled = X_scaled_intercept[indices]
-            y_shuffled = y[indices]
+            weights -= learning_rate * gradient
 
-            for start in range(0, X_shuffled.shape[0], params.batch_size):
-                end = start + params.batch_size
-                self._update_weights(
-                    X_shuffled[start:end],
-                    y_shuffled[start:end],
-                    params
-                )
+    return weights, scaler
 
-        return self._calculate_metrics(X_scaled_intercept, y)
 
-    def _update_weights(self, X_batch: np.ndarray, y_batch: np.ndarray, params: ModelParameters) -> None:
-        """Update model weights using gradient descent"""
-        y_pred = self._sigmoid(np.dot(X_batch, self.weights))
-        gradient = np.dot(X_batch.T, (y_pred - y_batch)) / params.batch_size
-        gradient[1:] += params.lambda_reg * self.weights[1:]
-        self.weights -= params.learning_rate * gradient
+def evaluate_model(X_val, y_val, features, scaler, weights):
+    """
+    Avalia o modelo no conjunto de validação.
+    Retorna as métricas: acurácia, precisão, recall, F1 Score e a matriz de confusão.
+    """
+    X = X_val[features].values
+    X_scaled = scaler.transform(X)
+    intercept = np.ones((X_scaled.shape[0], 1))
+    X_scaled_intercept = np.hstack((intercept, X_scaled))
+    probabilities = sigmoid(np.dot(X_scaled_intercept, weights))
+    predictions = (probabilities >= 0.5).astype(int)
 
-    def predict(self, data: pd.DataFrame) -> pd.DataFrame:
-        """Make predictions for new data"""
-        if self.scaler is None or self.weights is None:
-            raise ValueError("Model must be trained before making predictions")
+    acc = accuracy_score(y_val, predictions)
+    prec = precision_score(y_val, predictions, zero_division=0)
+    rec = recall_score(y_val, predictions, zero_division=0)
+    f1 = f1_score(y_val, predictions, zero_division=0)
+    cm = confusion_matrix(y_val, predictions)
 
-        X_scaled_intercept, _ = self._prepare_data(data)
-        probabilities = self._sigmoid(np.dot(X_scaled_intercept, self.weights))
+    return acc, prec, rec, f1, cm
 
-        return pd.DataFrame({
-            'Name': data.get('NOME', 'Unknown'),
-            'Risk_Score': (1 - probabilities) * 1000
-        })
 
-    def _calculate_metrics(self, X: np.ndarray, y: np.ndarray) -> ModelMetrics:
-        """Calculate model performance metrics"""
-        probabilities = self._sigmoid(np.dot(X, self.weights))
-        predictions = (probabilities >= 0.5).astype(int)
+def cross_train_model(data, features, target, params, n_splits=5, random_state=42):
+    """
+    Realiza K-Fold cross validation com os hiperparâmetros fornecidos.
+    Em cada fold:
+      - Aplica SMOTE no conjunto de treino.
+      - Treina o modelo.
+      - Avalia o desempenho no conjunto de validação.
+    Retorna as médias das métricas.
+    """
+    kf = KFold(n_splits=n_splits, shuffle=True, random_state=random_state)
+    accuracies, precisions, recalls, f1s = [], [], [], []
 
-        return ModelMetrics(
-            accuracy=accuracy_score(y, predictions),
-            precision=precision_score(y, predictions, zero_division=0),
-            recall=recall_score(y, predictions, zero_division=0),
-            f1_score=f1_score(y, predictions, zero_division=0),
-            confusion_matrix=confusion_matrix(y, predictions)
+    for train_index, val_index in kf.split(data):
+        train_fold = data.iloc[train_index].copy()
+        val_fold = data.iloc[val_index].copy()
+
+        # Aplica SMOTE no conjunto de treino
+        X_train_fold = train_fold[features]
+        y_train_fold = train_fold[target]
+        smote = SMOTE(random_state=random_state)
+        X_train_res, y_train_res = smote.fit_resample(
+            X_train_fold, y_train_fold)
+        train_fold_balanced = pd.DataFrame(X_train_res, columns=features)
+        train_fold_balanced[target] = y_train_res
+
+        # Treina o modelo com os hiperparâmetros fornecidos
+        weights, scaler = train_logistic_regression(
+            train_fold_balanced, features, target,
+            learning_rate=params["learning_rate"],
+            num_iterations=params["num_iterations"],
+            batch_size=params["batch_size"],
+            lambda_reg=params["lambda_reg"],
+            random_state=random_state
         )
-    
-    def model_to_dataframe():
-        # Buscar todos os objetos do modelo AnalysisRisk
-        queryset = AnalysisRisk.objects.all()
 
-        # Converter o QuerySet em uma lista de dicionários
-        data = list(queryset.values())
+        # Avalia no conjunto de validação
+        acc, prec, rec, f1, _ = evaluate_model(
+            val_fold, val_fold[target], features, scaler, weights)
+        accuracies.append(acc)
+        precisions.append(prec)
+        recalls.append(rec)
+        f1s.append(f1)
 
-        # Criar o DataFrame a partir da lista de dicionários
-        df = pd.DataFrame(data)
+    avg_acc = np.mean(accuracies)
+    avg_prec = np.mean(precisions)
+    avg_rec = np.mean(recalls)
+    avg_f1 = np.mean(f1s)
 
-        return df
+    print("Cross-Validation Results:")
+    print(f"Average Accuracy:  {avg_acc:.3f}")
+    print(f"Average Precision: {avg_prec:.3f}")
+    print(f"Average Recall:    {avg_rec:.3f}")
+    print(f"Average F1 Score:  {avg_f1:.3f}")
+
+    return avg_acc, avg_prec, avg_rec, avg_f1
+
+
+def grid_search_cv_logistic_regression(data, features, target, param_grid, n_splits=5, random_state=42):
+    """
+    Realiza grid search utilizando K-Fold CV para encontrar a melhor combinação
+    de hiperparâmetros com base no F1 Score.
+
+    param_grid: dicionário com listas de valores para cada hiperparâmetro.
+                Ex: {'learning_rate': [0.001, 0.005], 'num_iterations': [1500, 2000],
+                     'batch_size': [10, 20], 'lambda_reg': [0.001, 0.01]}
+
+    Retorna:
+      - best_params (dict): combinação com o melhor F1 Score médio.
+      - best_f1 (float): melhor F1 Score médio.
+    """
+    best_f1 = -np.inf
+    best_params = None
+
+    for lr, num_iter, bs, lam in product(param_grid['learning_rate'],
+                                         param_grid['num_iterations'],
+                                         param_grid['batch_size'],
+                                         param_grid['lambda_reg']):
+        params = {
+            'learning_rate': lr,
+            'num_iterations': num_iter,
+            'batch_size': bs,
+            'lambda_reg': lam
+        }
+        print("Testando parâmetros:", params)
+        _, _, _, avg_f1 = cross_train_model(
+            data, features, target, params, n_splits=n_splits, random_state=random_state)
+
+        if avg_f1 > best_f1:
+            best_f1 = avg_f1
+            best_params = params
+            print(">>> Nova melhor combinação: {} com F1 médio = {:.3f}".format(
+                best_params, best_f1))
+
+    print("\nMelhores hiperparâmetros encontrados:")
+    print(best_params)
+    print("Melhor F1 Score médio: {:.3f}".format(best_f1))
+    return best_params, best_f1
+
+
+def make_predictions(data, features, scaler, weights):
+    """
+    Realiza previsões utilizando os pesos treinados.
+    Se a coluna 'NOME' não estiver presente, utiliza "Sem Nome" como placeholder.
+    (Esta função é utilizada para dados internos, mas para externos, veja external_predict.)
+    """
+    if 'NOME' in data.columns:
+        names = data['NOME']
+    else:
+        names = pd.Series(["Sem Nome"] * data.shape[0])
+
+    X = data[features].values
+    X_scaled = scaler.transform(X)
+    intercept = np.ones((X_scaled.shape[0], 1))
+    X_scaled_intercept = np.hstack((intercept, X_scaled))
+    probabilities = sigmoid(np.dot(X_scaled_intercept, weights))
+
+    predictions = pd.DataFrame({
+        'CPF': names,  # Aqui pode ser ajustado, mas essa função é para dados internos
+        'Score (1 - Probabilidade)*1000': (1 - probabilities) * 1000
+    })
+    return predictions
+
+
+APPROVAL_THRESHOLD = 650
+COLLATERAL_THRESHOLD = 450
+
+APPROVED = "Aprovado"
+COLLATERAL = "Colateral"
+REJECTED = "Reprovado"
+
+
+def classify_score(score):
+    if score >= APPROVAL_THRESHOLD:
+        return APPROVED
+    elif score >= COLLATERAL_THRESHOLD:
+        return COLLATERAL
+    else:
+        return REJECTED
+
+
+def external_predict(external_data_input, features, scaler, weights):
+    """
+    Carrega uma planilha externa (Excel) e realiza previsões utilizando o modelo final.
+    A saída incluirá a coluna 'CPF', o score calculado e uma coluna 'resultado'
+    que classifica o score:
+      - Score >= 650: "Aprovado"
+      - Score entre 450 e 650: "Colateral"
+      - Score < 450: "Reprovado"
+
+    Parâmetros:
+      - external_data_input: caminho do arquivo Excel externo.
+      - features: lista de features que o modelo espera.
+      - scaler: objeto StandardScaler treinado no modelo.
+      - weights: vetor de pesos treinados.
+
+    Retorna um DataFrame com a coluna 'CPF', 'Score (1 - Probabilidade)*1000' e 'resultado'.
+    """
+    # Carrega os dados da planilha externa
+    external_data = pd.DataFrame([external_data_input])
+
+    # Verifica se a coluna 'CPF' existe; caso contrário, cria um placeholder
+    if RiskAnalysisTraininingColumns.CPF.value in external_data.columns:
+        cpf = external_data[RiskAnalysisTraininingColumns.CPF.value]
+    else:
+        cpf = pd.Series(["Sem CPF"] * len(external_data))
+
+    # Converte as colunas de features para numérico
+    for col in features:
+        external_data[col] = pd.to_numeric(external_data[col], errors='coerce')
+    external_data = external_data.dropna(subset=features)
+
+    # Realiza as previsões sem incluir a coluna 'NOME'
+    X = external_data[features].values
+    X_scaled = scaler.transform(X)
+    intercept = np.ones((X_scaled.shape[0], 1))
+    X_scaled_intercept = np.hstack((intercept, X_scaled))
+    probabilities = sigmoid(np.dot(X_scaled_intercept, weights))
+    score_values = (1 - probabilities) * 1000
+
+    # Cria o DataFrame de previsões com a coluna 'resultado'
+    predictions = pd.DataFrame({
+        RiskAnalysisTraininingColumns.CPF.value: cpf.values,
+        'score': score_values
+    })
+    predictions["resultado"] = predictions["score"].apply(
+        classify_score)
+    return predictions
+
+
+def remove_columns(data, columns):
+    for column in columns:
+        if column in data.columns:
+            data = data.drop(columns=[column])
+    return data
