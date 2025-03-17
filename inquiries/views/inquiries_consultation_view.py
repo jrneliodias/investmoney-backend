@@ -1,4 +1,4 @@
-from inquiries.services.inquiries_service import InquiriesService
+from inquiries.services.inquiries_service import BigDataCorpInquiriesService
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -19,7 +19,7 @@ class InquiriesConsultationAPIView(APIView):
 
     def get(self, request, cpf):
         try:
-            service = InquiriesService()
+            service = BigDataCorpInquiriesService()
             results = service.inquery_negative_history(cpf)
             if "erro" in results:
                 return Response({"erro": results["erro"]}, status=status.HTTP_400_BAD_REQUEST)

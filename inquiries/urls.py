@@ -7,7 +7,7 @@ from inquiries.views.risk_analysis_config_view import RiskAnalysisConfigListCrea
 
 urlpatterns = [
     path(
-        'inquiries/make-inquiry/<str:cpf>/',
+        'inquiries/big-data-corp/make-inquiry/<str:cpf>/',
         InquiriesConsultationAPIView.as_view(),
         name='inquiries-consultation'
     ),
