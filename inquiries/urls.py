@@ -1,9 +1,6 @@
 from django.urls import path
 
-from inquiries.views.inquiries_consultation_view import InquiriesConsultationAPIView, InquiriesListByCPFAPIView
-from inquiries.views.risk_analysis_view import AdvancedRiskAnalysisView
-from inquiries.views.risk_analysis_crud_view import RiskAnalysisListCreateView, RiskAnalysisDetailView
-from inquiries.views.risk_analysis_config_view import RiskAnalysisConfigListCreateView, RiskAnalysisConfigDetailView
+from inquiries.views import *
 
 urlpatterns = [
     path(
@@ -41,5 +38,11 @@ urlpatterns = [
         'inquiries/risk-analysis-config/<int:pk>/',
         RiskAnalysisConfigDetailView.as_view(),
         name='risk-analysis-config-detail'
+    ),
+    path(
+        'inquiries/risk-analysis-data/upload/',
+        ExcelAnalysisRiskUploadView.as_view(),
+        name='excel-analysis-risk-upload'
     )
+
 ]
