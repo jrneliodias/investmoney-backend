@@ -33,6 +33,8 @@ DEBUG = str(os.getenv('DEBUG', 'False') == 'True')
 
 ALLOWED_HOSTS = ["*"]
 
+CORS_ALLOW_ALL_ORIGINS = True
+
 CORS_ALLOWED_ORIGINS = [
     "https://main.d57knwxknmm4l.amplifyapp.com",
     "http://localhost:3000",
