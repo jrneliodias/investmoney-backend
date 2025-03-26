@@ -4,10 +4,10 @@ from rest_framework.response import Response
 from drf_yasg.utils import swagger_auto_schema
 from drawee.schemas import drawee_register_status_schema
 from dashboard.services.dashboard_summary_service import DashboardSummaryService
-from authentication.permissions import IsAdmin
+from authentication.permissions import IsAdmin, IsAssignor
 
 class DashboardSummaryView(APIView):
-    permission_classes = (permissions.IsAuthenticated, IsAdmin)
+    permission_classes = (permissions.IsAuthenticated, IsAdmin | IsAssignor)
     """
     Endpoint that retrieves the registration status for a user based on their CPF.
     """
