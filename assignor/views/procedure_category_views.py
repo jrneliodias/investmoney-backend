@@ -1,6 +1,5 @@
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
-from assignor.permissions import AssignorPermission
 from assignor.models import ProcedureCategory, Procedure, Assignor
 from assignor.serializers.procedure_category_serializer import ProcedureCategorySerializer
 from utils.pagination import CustomPagination
