@@ -1,5 +1,4 @@
 from drawee.models import Drawee
-from django.db.models import Count
 
 
 class DraweeSummaryService:
