@@ -3,6 +3,7 @@ import requests
 from app.settings import GOOGLE_API_KEY
 from rest_framework.response import Response
 
+
 class GeocodingService:
 
     def __init__(self):
@@ -25,17 +26,15 @@ class GeocodingService:
             data = response.json()
             if data["status"] == "ZERO_RESULTS":
                 return {"detail": "Endereço não encontrado"}
-            
-           
-            
+
             result = data["results"][0]
             location = result["geometry"]["location"]
 
             location_type = result["geometry"].get("location_type", "")
 
             if location_type not in ["ROOFTOP", "RANGE_INTERPOLATED"]:
-                raise ValidationError({"error": "Endereço muito genérico ou incorreto. Tente fornecer mais detalhes"})
-
+                raise ValidationError(
+                    {"error": "Endereço muito genérico ou incorreto. Tente fornecer mais detalhes"})
 
             return {
                 "latitude": location["lat"],
@@ -44,9 +43,20 @@ class GeocodingService:
             }
         except requests.exceptions.RequestException as e:
             return {"detail": f"Erro ao acessar o serviço de geolocalização: {str(e)}"}
-        
+
     @staticmethod
     def format_address(address_data):
+        invalid_fields = {
+            field: type(value).__name__
+            for field, value in address_data.items()
+            if field in ["street", "number", "city", "state", "country", "postal_code"]
+            and not isinstance(value, str)
+        }
+
+        if invalid_fields:
+            raise TypeError(
+                f"Address fields must be strings. Invalid fields: {invalid_fields}")
+
         parts = [
             address_data.get("street", ""),
             address_data.get("number", ""),

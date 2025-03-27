@@ -64,7 +64,7 @@ class AssignorDetailSerializer(serializers.ModelSerializer):
 
     def validate_phone(self, value):
         return validate_phone_number(value)
-    
+
     def get_bank_data(self, obj):
         bank_data = obj.bank_data.filter(is_deleted=False)
         if bank_data:
@@ -74,14 +74,25 @@ class AssignorDetailSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def create(self, validated_data):
         address_data = validated_data.pop('address')
-        address_data = Address.objects.create(**address_data)
+
+        if not address_data:
+            raise serializers.ValidationError(
+                "Endereço é obrigatório.")
+        # Check if address already exists
+        address = Address.objects.filter(
+            **address_data
+        ).first()
+
+    # If not found, create new address
+        if not address:
+            address = Address.objects.create(**address_data)
 
         user_fields = ['username', 'password']
         for field in user_fields:
             validated_data.pop(field, None)
 
         assignor = Assignor.objects.create(
-            address=address_data, **validated_data)
+            address=address, **validated_data)
         return assignor
 
     @transaction.atomic

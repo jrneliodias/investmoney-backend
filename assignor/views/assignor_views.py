@@ -18,6 +18,7 @@ from geolocalization.services.geocoding_service import GeocodingService
 from geolocalization.models import Geolocalization
 from rest_framework import serializers
 
+
 class AssignorCreateListView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
@@ -39,7 +40,7 @@ class AssignorCreateListView(generics.ListCreateAPIView):
             queryset = Assignor.objects.all()
         if user.groups.filter(name='assignor').exists():
             queryset = Assignor.objects.filter(user=user)
-        
+
         ordering = self.request.query_params.get('order', self.ordering)
         return queryset.order_by(ordering, self.ordering)
 
@@ -57,16 +58,16 @@ class AssignorCreateListView(generics.ListCreateAPIView):
 
         try:
             user = UserService.get_or_create_user(request.data)
-            
+
             address_data = request.data.get("address", {})
-            geocoding = GeocodingService();
+            geocoding = GeocodingService()
             location_result = geocoding.get_coordinates(address_data)
 
             print(location_result)
 
             if "error" in location_result:
                 return Response({"error": location_result["error"]}, status=status.HTTP_400_BAD_REQUEST)
-            
+
             assignor = self.perform_create(serializer, user)
 
             geolocalization = Geolocalization.objects.create(
@@ -83,7 +84,7 @@ class AssignorCreateListView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer, user):
         return serializer.save(user=user)
-    
+
     def validation_error(self, user, assignor, geolocalization):
         if assignor is not None:
             assignor.delete()
@@ -130,12 +131,12 @@ class PublicAssignorCreateView(generics.CreateAPIView):
             user = UserService.get_or_create_user(request.data)
 
             address_data = request.data.get("address", {})
-            geocoding = GeocodingService();
+            geocoding = GeocodingService()
             location_result = geocoding.get_coordinates(address_data)
 
             if "error" in location_result:
                 return Response({"error": location_result["error"]}, status=status.HTTP_400_BAD_REQUEST)
-            
+
             assignor = self.perform_create(serializer, user)
 
             geolocalization = Geolocalization.objects.create(
@@ -155,9 +156,15 @@ class PublicAssignorCreateView(generics.CreateAPIView):
         except serializers.ValidationError as e:
             self.validation_error(user, assignor, geolocalization)
             return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
+        except IntegrityError as e:
+            return Response(
+                {"detail": f"Cedente com usuário '{request.data.get('username').strip()}' já existe."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
         except Exception as e:
             self.validation_error(user, assignor, geolocalization)
-            return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return Response({'detail': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     def perform_create(self, serializer, user):
         return serializer.save(user=user)
@@ -166,7 +173,7 @@ class PublicAssignorCreateView(generics.CreateAPIView):
         try:
             return self.create(request, *args, **kwargs)
         except serializers.ValidationError as e:
-            return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": e.detail}, status=status.HTTP_400_BAD_REQUEST)
         except ValidationError as e:
             return Response({'error': e.error}, status=e.status_code)
         except IntegrityError as e:
@@ -176,7 +183,7 @@ class PublicAssignorCreateView(generics.CreateAPIView):
             )
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-        
+
     def validation_error(self, user, assignor, geolocalization):
         if assignor is not None:
             assignor.delete()
