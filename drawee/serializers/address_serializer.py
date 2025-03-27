@@ -10,3 +10,16 @@ class AddressSerializer(serializers.ModelSerializer):
 
     def validate_postal_code(self, value):
         return validate_cep(value)
+
+    def create(self, validated_data):
+        address, created = Address.objects.get_or_create(
+            street=validated_data.get('street'),
+            number=validated_data.get('number'),
+            complement=validated_data.get('complement', ''),
+            neighborhood=validated_data.get('neighborhood'),
+            city=validated_data.get('city'),
+            state=validated_data.get('state'),
+            postal_code=validated_data.get('postal_code'),
+            country=validated_data.get('country', 'Brasil'),
+        )
+        return address

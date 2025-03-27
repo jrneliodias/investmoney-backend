@@ -1,7 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User, Group
 from drawee.models import Drawee, Address, Person, Spouse, Business, Enterprise, PersonalDocument
-from assignor.models import Assignor
+from assignor.models import Assignor, ProcedureCategory, Procedure
 
 
 class Command(BaseCommand):
@@ -144,6 +144,25 @@ class Command(BaseCommand):
                 'address': address,
             }
         )
+
+        category, _ = ProcedureCategory.objects.get_or_create(
+            name="Test Category"
+        )
+
+        procedure, _ = Procedure.objects.get_or_create(
+            assignor=assignor,
+            name="Test Procedure",
+            category=category,
+            price=100.00
+        )
+
+        procedure_2, _ = Procedure.objects.get_or_create(
+            assignor=assignor,
+            name="Test Procedure 2",
+            category=category,
+            price=200.00
+        )
+
         
         self.stdout.write(self.style.SUCCESS('Assignors created successfully'))
         

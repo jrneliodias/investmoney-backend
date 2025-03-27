@@ -21,6 +21,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from messages.services.message_service import MessageService
 
+
 class PreRegisterView(generics.ListCreateAPIView):
     permission_classes = (
         permissions.IsAuthenticated,
@@ -29,7 +30,7 @@ class PreRegisterView(generics.ListCreateAPIView):
     queryset = PreRegister.objects.all()
     ordering_fields = ['created_at', 'updated_at']
     ordering = '-updated_at'
-    
+
     def get_queryset(self):
         queryset = PreRegister.objects.none()
         user = self.request.user
@@ -70,17 +71,17 @@ class PreRegisterView(generics.ListCreateAPIView):
 
         response_data = self.prepare_response_data(serializer, user)
         user_phone = response_data.get('phone')
-        
+
         message_response = self._send_drawee_login_to_user(
-                user, user_phone)
+            user, user_phone)
 
         headers = self.get_success_headers(serializer.data)
-        
+
         # return the user in the response
         serializer.data['user'] = user
         return Response(response_data, status=status.HTTP_201_CREATED, headers=headers)
-    
-    def prepare_response_data(self, serializer,user):
+
+    def prepare_response_data(self, serializer, user):
         user_data = UserSerializer(user).data
         response_data = serializer.data
         response_data['user'] = user_data
@@ -116,13 +117,15 @@ class PreRegisterView(generics.ListCreateAPIView):
     def _send_drawee_login_to_user(self, user, user_phone):
         message_service = MessageService(self.request)
         try:
-            message_response = message_service.send_credentials_to_user(user,user_phone)
+            message_response = message_service.send_credentials_to_user(
+                user, user_phone)
             return message_response
 
         except Exception as e:
             raise serializers.ValidationError(
-            {"message_error": f"Pre-registration created and user created, but failed to send email: {str(e)}"}
-        )
+                {"message_error":
+                    f"Pre-registration created and user created, but failed to send email: {str(e)}"}
+            )
 
 
 class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):
