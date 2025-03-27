@@ -21,27 +21,36 @@ class PreRegisterSummaryService:
         status_counts = [
             {
                 'status':status,
-                'count':PreRegister.objects.filter(status=status).count()
+                'total':PreRegister.objects.filter(status=status).count()
             }
             for status in ['pending', 'approved', 'rejected']
         ]
 
         assignor_counts = (Assignor 
                            .objects
-                           .annotate(count=Count('pre_register', distinct=True))
-                           .values('fantasy_name', 'count')
+                           .annotate(total=Count('pre_register', distinct=True))
+                           .values('fantasy_name', 'total')
                            .order_by('fantasy_name'))
 
         return {
             'total': total,
-            'status_counts': status_counts,
-            'assignor_counts': assignor_counts
+            'status_totals': status_counts,
+            'assignor_totals': assignor_counts
         }
 
     def get_assignor_pre_register_count_summary(self, user):
         total = PreRegister.objects.filter(assignor=user.assignor_profile).count()
-        status_counts = PreRegister.objects.filter(assignor=user.assignor_profile).values('status').annotate(count=Count('id'))
+
+        status_counts = [
+            {
+                'status':status,
+                'total':PreRegister.objects.filter(status=status).count()
+            }
+            for status in ['pending', 'approved', 'rejected']
+        ]
+
         return {
             'total': total,
-            'status_counts': status_counts
+            'status_totals': status_counts,
+            'assignor_totals': None
         }

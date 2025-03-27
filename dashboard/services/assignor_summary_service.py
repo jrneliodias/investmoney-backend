@@ -23,8 +23,8 @@ class AssignorSummaryService:
 
             return [
                 {
-                    'name': assignor['fantasy_name'],
-                    'count': assignor['drawee_count']
+                    'fantasy_name': assignor['fantasy_name'],
+                    'total': assignor['drawee_count']
                 }
                 for assignor in assignors
             ]
