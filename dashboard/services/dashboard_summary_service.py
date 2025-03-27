@@ -18,17 +18,27 @@ class DashboardSummaryService:
         self.procedure_summary_service = procedure_summary_service or ProcedureSummaryService()
 
     def get_dashboard_summary(self, user):
-        assignors = self.assignor_summary_service.get_assignor_count_summary(
-            user)
-        assignor_drawee_count = self.assignor_summary_service.get_assignor_drawee_count_summary(
-            user)
+        assignors = (
+            self.assignor_summary_service
+            .get_assignor_count_summary(user)
+        )
+        assignor_drawee_count = (
+            self.assignor_summary_service
+            .get_assignor_drawee_count_summary(user)
+        )
         drawees = self.drawee_summary_service.get_drawee_count_summary(user)
-        pre_register_summary = self.pre_register_summary_service.get_pre_register_count_summary(
-            user)
-        procedure_summary = self.procedure_summary_service.get_admin_procedure_count_summary(
-            user)
-        assignor_procedure_summary = self.procedure_summary_service.get_assignor_procedure_count_summary(
-            user)
+        pre_register_summary = (
+            self.pre_register_summary_service
+            .get_admin_pre_register_count_summary()
+        )
+        procedure_summary = (
+            self.procedure_summary_service
+            .get_admin_procedure_by_assignor_summary(user)
+        )
+        assignor_procedure_summary = (
+            self.procedure_summary_service
+            .get_assignor_procedure_count_summary(user)
+        )
         return {
             "admin_summary": {
                 "assignors_total": assignors,
@@ -41,5 +51,5 @@ class DashboardSummaryService:
                 "total": pre_register_summary["total"],
                 "status_totals": pre_register_summary["status_totals"]
             },
-            "assignor_procedure_summary": assignor_procedure_summary
+            "assignor_procedure_totals": assignor_procedure_summary
         }
