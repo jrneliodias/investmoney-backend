@@ -27,9 +27,13 @@ class DashboardSummaryService:
             .get_assignor_drawee_count_summary(user)
         )
         drawees = self.drawee_summary_service.get_drawee_count_summary(user)
-        pre_register_summary = (
+        admin_pre_register_summary = (
             self.pre_register_summary_service
             .get_admin_pre_register_count_summary()
+        )
+        assignor_pre_register_summary = (
+            self.pre_register_summary_service
+            .get_assignor_pre_register_count_summary(user)
         )
         procedure_summary = (
             self.procedure_summary_service
@@ -43,13 +47,10 @@ class DashboardSummaryService:
             "admin_summary": {
                 "assignors_total": assignors,
                 "assignor_drawee_totals": assignor_drawee_count,
-                "pre_register_summary": pre_register_summary["assignor_totals"],
+                "pre_register_summary": admin_pre_register_summary,
                 "procedure_summary": procedure_summary
             },
             "drawees_total": drawees,
-            "pre_register_summary": {
-                "total": pre_register_summary["total"],
-                "status_totals": pre_register_summary["status_totals"]
-            },
+            "assignor_pre_register_summary": assignor_pre_register_summary,
             "assignor_procedure_totals": assignor_procedure_summary
         }

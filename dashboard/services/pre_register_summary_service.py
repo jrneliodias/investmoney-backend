@@ -39,13 +39,17 @@ class PreRegisterSummaryService:
         }
 
     def get_assignor_pre_register_count_summary(self, user):
-        total = PreRegister.objects.filter(
-            assignor=user.assignor_profile).count()
+        if not user.groups.filter(name='assignor').exists():
+            return None
+
+        pre_registers = PreRegister.objects.filter(
+            assignor=user.assignor_profile)
+        total = pre_registers.count()
 
         status_counts = [
             {
                 'status': status,
-                'total': PreRegister.objects.filter(status=status).count()
+                'total': pre_registers.filter(status=status).count()
             }
             for status in ['pending', 'approved', 'rejected']
         ]
