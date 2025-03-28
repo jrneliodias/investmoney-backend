@@ -14,7 +14,9 @@ class PreRegisterSummaryService:
             return self.get_assignor_pre_register_count_summary(user)
         return None
 
-    def get_admin_pre_register_count_summary(self):
+    def get_admin_pre_register_count_summary(self, user):
+        if not user.groups.filter(name='admin').exists():
+            return None
 
         total = PreRegister.objects.count()
 

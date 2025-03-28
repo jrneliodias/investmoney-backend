@@ -29,7 +29,7 @@ class DashboardSummaryService:
         drawees = self.drawee_summary_service.get_drawee_count_summary(user)
         admin_pre_register_summary = (
             self.pre_register_summary_service
-            .get_admin_pre_register_count_summary()
+            .get_admin_pre_register_count_summary(user)
         )
         assignor_pre_register_summary = (
             self.pre_register_summary_service
