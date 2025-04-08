@@ -1,5 +1,10 @@
 from decimal import Decimal, getcontext
 
+from contracts.models.drawee_contract import DraweeContract
+from drawee.models import PersonalDocument
+from utils.enums.drawee_contract_status import DraweeContractStatus
+
+
 class ContractService:
 
     def __init__(self):
@@ -7,7 +12,7 @@ class ContractService:
         self.grace_period = 0
         self.installment_quantity = 12
 
-    def calculate_installments(self, PV, tax_fees = None, grace_period = None, installment_quantity = None):
+    def calculate_installments(self, PV, tax_fees=None, grace_period=None, installment_quantity=None):
         if tax_fees is None:
             tax_fees = self.tax_fees
         if grace_period is None:
@@ -28,3 +33,34 @@ class ContractService:
         PMT = PV * no_grace_period_factor * grace_period_factor
 
         return PMT
+
+    def get_contract_by_cpf(self, cpf):
+        """
+        Get a contract by CPF identification number.
+
+        Args:
+            cpf (str): The CPF number to search for
+
+        Returns:
+            Contract or None: The contract if found, None otherwise
+        """
+
+        try:
+            document = PersonalDocument.objects.get(
+                type_doc='CPF', identification_number=cpf)
+            person = document.user
+            drawee = person.drawee
+            contract = DraweeContract.objects.get(drawee=drawee)
+
+            return contract
+        except PersonalDocument.DoesNotExist:
+            raise ValueError(
+                "CPF não encontrado. Verifiquei se o CPF foi digitado corretamente e pertence a um sacado cadastrado.")
+        except DraweeContract.DoesNotExist:
+            raise ValueError(
+                "Contrato não encontrado. O sacado registrado com o cpf informado ainda nao possui contrato cadastrado.")
+
+    def approve_contract(self, contract: DraweeContract, score: float):
+        if score >= 650:
+            contract.status = DraweeContractStatus.APPROVED
+            contract.save()
