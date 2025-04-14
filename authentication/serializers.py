@@ -39,7 +39,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             }
 
     def add_drawee_data(self, data):
-        drawee = PreRegister.objects.filter(user=self.user).first()
+        drawee = PreRegister.objects.filter(cpf=self.user.username).first()
         if drawee is not None:
             data['drawee'] = {
                 'id': drawee.id,
