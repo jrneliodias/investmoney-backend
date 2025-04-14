@@ -21,7 +21,6 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def add_related_group_data(self, data):
         groups = data.get('groups', [])
-        print(groups)
 
         if 'assignor' in groups:
             self.add_assignor_data(data)
