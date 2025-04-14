@@ -67,7 +67,7 @@ class MessageService():
             )
         except Exception as e:
             raise serializers.ValidationError(
-                {f"Erro ao enviar mensagem de whatsapp: {str(e)}"})
+                f"Erro ao enviar mensagem de whatsapp: {str(e)}")
 
         try:
             self.sendgrid_service.send_email(
@@ -77,7 +77,7 @@ class MessageService():
             )
         except Exception as e:
             raise serializers.ValidationError(
-                {f"Erro ao enviar email: {e}"})
+                f"Erro ao enviar email: {e}")
 
     def send_credentials_email_to_user(self, username, email, subject):
         password = username[:5]
