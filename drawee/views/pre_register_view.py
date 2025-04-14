@@ -116,16 +116,10 @@ class PreRegisterView(generics.ListCreateAPIView):
 
     def _send_drawee_login_to_user(self, user, user_phone):
         message_service = MessageService(self.request)
-        try:
-            message_response = message_service.send_credentials_to_user(
-                user, user_phone)
-            return message_response
 
-        except Exception as e:
-            raise serializers.ValidationError(
-                {"message_error":
-                    f"Pre-registration created and user created, but failed to send email: {str(e)}"}
-            )
+        message_response = message_service.send_credentials_to_user(
+            user, user_phone)
+        return message_response
 
 
 class PreRegisterUpdateView(generics.RetrieveUpdateAPIView):
