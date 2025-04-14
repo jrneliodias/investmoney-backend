@@ -85,7 +85,7 @@ class PreRegisterView(generics.ListCreateAPIView):
         except Exception as e:
             return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         except serializers.ValidationError as e:
-            return Response({"detail": e.detail}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(e.detail, status=status.HTTP_400_BAD_REQUEST)
 
     def prepare_response_data(self, serializer, user):
         user_data = UserSerializer(user).data
