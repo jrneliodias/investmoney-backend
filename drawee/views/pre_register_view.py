@@ -59,27 +59,31 @@ class PreRegisterView(generics.ListCreateAPIView):
         return super().get(request, *args, **kwargs)
 
     def post(self, request):
-        assignor_id = self._get_assignor_id(request)
-        if not assignor_id:
-            return Response({"detail": "Assignor id is required."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            assignor_id = self._get_assignor_id(request)
+            if not assignor_id:
+                return Response({"detail": "Assignor id is required."}, status=status.HTTP_400_BAD_REQUEST)
 
-        request.data['assignor'] = assignor_id
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        self.perform_create(serializer)
-        user = self._create_user(request)
+            request.data['assignor'] = assignor_id
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            self.perform_create(serializer)
+            user = self._create_user(request)
 
-        response_data = self.prepare_response_data(serializer, user)
-        user_phone = response_data.get('phone')
+            response_data = self.prepare_response_data(serializer, user)
+            user_phone = response_data.get('phone')
 
-        message_response = self._send_drawee_login_to_user(
-            user, user_phone)
+            message_response = self._send_drawee_login_to_user(
+                user, user_phone)
 
-        headers = self.get_success_headers(serializer.data)
+            headers = self.get_success_headers(serializer.data)
 
-        # return the user in the response
-        serializer.data['user'] = user
-        return Response(response_data, status=status.HTTP_201_CREATED, headers=headers)
+            # return the user in the response
+            serializer.data['user'] = user
+            return Response(response_data, status=status.HTTP_201_CREATED, headers=headers)
+
+        except Exception as e:
+            return Response({"detail": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     def prepare_response_data(self, serializer, user):
         user_data = UserSerializer(user).data
