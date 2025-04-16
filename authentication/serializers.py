@@ -3,7 +3,7 @@ from django.contrib.auth.models import User, Group
 from rest_framework import serializers
 from enum import Enum
 from assignor.models import Assignor
-from drawee.models import PreRegister
+from drawee.models import PreRegister, Drawee
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
@@ -38,12 +38,24 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             }
 
     def add_drawee_data(self, data):
-        drawee = PreRegister.objects.filter(cpf=self.user.username).first()
-        if drawee is not None:
-            data['drawee'] = {
-                'id': drawee.id,
-                'full_name': drawee.name,
-            }
+        drawee = Drawee.objects.filter(user=self.user).first()
+        pre_register = PreRegister.objects.filter(
+            cpf=self.user.username).first()
+
+        drawee_data = {
+            'pre_register_id': None,
+            'full_name': None,
+            'drawee_id': None
+        }
+
+        if pre_register:
+            drawee_data['pre_register_id'] = pre_register.id
+            drawee_data['full_name'] = pre_register.name
+
+        if drawee:
+            drawee_data['drawee_id'] = drawee.id
+
+        data['drawee'] = drawee_data
 
 
 class UserGroup(Enum):
